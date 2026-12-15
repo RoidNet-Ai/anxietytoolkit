@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Store art for Anxiety Toolkit.
 
-Ten in-app screens at 1080x2290, composed on the approved template: brand
+The screens in the frames are the app's own: test/capture_screens_test.dart
+pumps the real pages at a phone viewport and writes 1080x2290 PNGs into
+fastlane/screenshots/<locale>/raw/. This script only composes them on the
+approved template: brand
 gradient, two soft glows, uppercase keyword pill, ExtraBold headline with one
 accent word, bold subline with air under it, and the app's own screen bleeding
 off the bottom. EN + AR, iPhone, iPad and Play sets. Nothing is uploaded.
@@ -70,239 +73,9 @@ def _nav(d, lang, active=0):
            anchor="mm")
 
 
-# ---------------------------------------------------------------- screens
-def scr_now(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["nowKicker"], T[lang]["nowTitle"])
-    y = 250
-    for title, sub, tone in T[lang]["needs"]:
-        _c(d, [40, y, W - 40, y + 200], CARD if tone == 0 else CARD2, r=32)
-        d.ellipse([88, y + 60, 168, y + 140], fill=TEAL)
-        _t(d, (128, y + 100), "•", K.font(lang, 40, "black"), (255, 255, 255),
-           lang, anchor="mm")
-        _t(d, (200, y + 48), title, K.font(lang, 36, "black"), INK, lang)
-        yy = y + 104
-        for line in K.wrap(d, sub, K.font(lang, 28), lang, W - 320):
-            _t(d, (200, yy), line, K.font(lang, 28), MUTED, lang)
-            yy += 40
-        y += 220
-
-    _c(d, [40, y + 10, W - 40, y + 470], CARD)
-    _t(d, (96, y + 56), T[lang]["checkInTitle"], K.font(lang, 34, "bold"), INK,
-       lang)
-    _t(d, (96, y + 104), T[lang]["checkInBody"], K.font(lang, 26), MUTED, lang)
-    for i, label in enumerate(T[lang]["checkButtons"]):
-        x = 96 + i * 420
-        d.rounded_rectangle([x, y + 160, x + 390, y + 260], radius=50,
-                            fill=TEAL if i == 0 else CARD2)
-        _t(d, (x + 195, y + 210), label, K.font(lang, 28, "bold"),
-           (255, 255, 255) if i == 0 else MUTED, lang, anchor="mm")
-    _t(d, (96, y + 320), T[lang]["panicFreeDays"], K.font(lang, 28), MUTED, lang)
-    _t(d, (W - 96, y + 306), "14", K.font(lang, 52, "black"), TEAL, lang,
-       anchor="ra")
-    _nav(d, lang, 0)
-    return img
-
-
-def scr_breathe(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["breatheKicker"], T[lang]["breatheTitle"])
-    for i, chip in enumerate(T[lang]["chips"]):
-        x = 56 + i * 250
-        d.rounded_rectangle([x, 220, x + 230, 300], radius=40,
-                            fill=TEAL if i == 0 else CARD2)
-        _t(d, (x + 115, 260), chip, K.font(lang, 26, "bold"),
-           (255, 255, 255) if i == 0 else MUTED, lang, anchor="mm")
-    cx, cy = W / 2, 900
-    d.ellipse([cx - 300, cy - 300, cx + 300, cy + 300], fill=(0xE3, 0xEE, 0xE9))
-    d.ellipse([cx - 230, cy - 230, cx + 230, cy + 230], fill=(0xC2, 0xE2, 0xDB))
-    d.ellipse([cx - 150, cy - 150, cx + 150, cy + 150], fill=AQUA)
-    _t(d, (cx, cy - 30), T[lang]["exhale"], K.font(lang, 44, "black"),
-       (255, 255, 255), lang, anchor="mm")
-    _t(d, (cx, cy + 40), "6", K.font(lang, 64, "black"), (255, 255, 255), lang,
-       anchor="mm")
-    _t(d, (cx, cy + 300), T[lang]["cycles"], K.font(lang, 28), MUTED, lang,
-       anchor="mm")
-    yy = 1290
-    for line in K.wrap(d, T[lang]["breatheNote"], K.font(lang, 32), lang,
-                       W - 112):
-        _t(d, (56, yy), line, K.font(lang, 32), INK, lang)
-        yy += 46
-    _button(d, 56, 1520, W - 112, 104, T[lang]["stop"], K.font(lang, 36, "black"),
-            lang)
-    _c(d, [40, 1680, W - 40, 1900], CARD)
-    _t(d, (96, 1726), T[lang]["freeLabel"], K.font(lang, 30, "bold"), TEAL, lang)
-    _t(d, (96, 1786), T[lang]["freeBody"], K.font(lang, 26), MUTED, lang)
-    return img
-
-
-def scr_thought(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["toolKicker"], T[lang]["thoughtTitle"])
-    _t(d, (56, 220), T[lang]["thoughtSub"], K.font(lang, 28), MUTED, lang)
-    y = 290
-    for label, value in T[lang]["thoughtFields"]:
-        _field(d, lang, 56, y, W - 112, label, value, h=150)
-        y += 230
-    _button(d, 56, 1900, W - 112, 100, T[lang]["save"], K.font(lang, 36, "black"),
-            lang)
-    return img
-
-
-def scr_ground(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["groundKicker"], T[lang]["groundTitle"])
-    _t(d, (56, 220), T[lang]["groundSub"], K.font(lang, 28), MUTED, lang)
-    _t(d, (56, 300), "4", K.font(lang, 120, "black"), AQUA, lang)
-    _t(d, (56, 440), T[lang]["groundStep"], K.font(lang, 44, "black"), INK, lang)
-    y = 540
-    for i in range(4):
-        _c(d, [56, y, W - 56, y + 110], CARD, r=26)
-        _t(d, (100, y + 40), T[lang]["groundPlaceholder"], K.font(lang, 28),
-           MUTED, lang)
-        y += 130
-    _button(d, 56, 1120, W - 112, 100, T[lang]["next"], K.font(lang, 36, "black"),
-            lang)
-    _t(d, (W / 2, 1270), "2 / 5", K.font(lang, 28), MUTED, lang, anchor="mm")
-    _c(d, [40, 1340, W - 40, 1700], CARD)
-    _t(d, (96, 1390), T[lang]["groundWhy"], K.font(lang, 32, "bold"), INK, lang)
-    yy = 1446
-    for line in K.wrap(d, T[lang]["groundWhyBody"], K.font(lang, 28), lang,
-                       W - 192):
-        _t(d, (96, yy), line, K.font(lang, 28), MUTED, lang)
-        yy += 42
-    return img
-
-
-def scr_learn(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["learnKicker"], T[lang]["learnTitle"])
-    _t(d, (56, 220), T[lang]["learnSub"], K.font(lang, 28), MUTED, lang)
-    y = 290
-    for stage, rows in T[lang]["stages"]:
-        _t(d, (56, y), stage, K.font(lang, 34, "black"), INK, lang)
-        y += 64
-        for idx, name, done in rows:
-            _c(d, [40, y, W - 40, y + 128], CARD, r=28)
-            d.ellipse([88, y + 34, 148, y + 94],
-                      fill=TEAL if done else CARD2)
-            _t(d, (118, y + 64), idx, K.font(lang, 30, "black"),
-               (255, 255, 255) if done else MUTED, lang, anchor="mm")
-            _t(d, (176, y + 36), name, K.font(lang, 32, "bold"), INK, lang)
-            _t(d, (176, y + 84), T[lang]["lesson"], K.font(lang, 24), MUTED, lang)
-            y += 144
-        y += 14
-    return img
-
-
-def scr_lesson(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _t(d, (56, 84), T[lang]["stageLabel"], K.font(lang, 30, "bold"), AQUA, lang)
-    _t(d, (56, 130), T[lang]["lessonTitle"], K.font(lang, 60, "black"), INK, lang)
-    y = 250
-    for para in T[lang]["lessonBody"]:
-        for line in K.wrap(d, para, K.font(lang, 32), lang, W - 112):
-            _t(d, (56, y), line, K.font(lang, 32), INK, lang)
-            y += 46
-        y += 24
-    _c(d, [40, y + 10, W - 40, y + 400], CARD2)
-    _t(d, (96, y + 56), T[lang]["lessonAction"], K.font(lang, 30, "bold"), TEAL,
-       lang)
-    yy = y + 116
-    for line in K.wrap(d, T[lang]["actionBody"], K.font(lang, 34), lang,
-                       W - 192):
-        _t(d, (96, yy), line, K.font(lang, 34), INK, lang)
-        yy += 48
-    _button(d, 56, y + 440, W - 112, 100, T[lang]["markRead"],
-            K.font(lang, 34, "black"), lang)
-    return img
-
-
-def scr_panic(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["toolKicker"], T[lang]["panicTitle"])
-    _t(d, (56, 220), T[lang]["panicSub"], K.font(lang, 28), MUTED, lang)
-    y = 300
-    for label, value in T[lang]["panicFields"]:
-        _field(d, lang, 56, y, W - 112, label, value, h=140)
-        y += 220
-    _button(d, 56, 1740, W - 112, 100, T[lang]["save"], K.font(lang, 36, "black"),
-            lang)
-    _c(d, [40, 1880, W - 40, 2000], CARD)
-    _t(d, (96, 1920), T[lang]["panicPattern"], K.font(lang, 28), MUTED, lang)
-    return img
-
-
-def scr_ladder(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["toolKicker"], T[lang]["ladderTitle"])
-    _t(d, (56, 220), T[lang]["ladderSub"], K.font(lang, 28), MUTED, lang)
-    y = 300
-    for step, fear, done in T[lang]["ladderSteps"]:
-        _c(d, [40, y, W - 40, y + 170], CARD, r=30)
-        d.rounded_rectangle([96, y + 40, 176, y + 120], radius=24,
-                            fill=TEAL if done else CARD2)
-        _t(d, (136, y + 80), fear, K.font(lang, 32, "black"),
-           (255, 255, 255) if done else MUTED, lang, anchor="mm")
-        _t(d, (204, y + 46), step, K.font(lang, 32, "bold"), INK, lang)
-        _t(d, (204, y + 100), T[lang]["fearLabel"], K.font(lang, 24), MUTED, lang)
-        y += 190
-    _button(d, 56, 1560, W - 112, 100, T[lang]["ladderAdd"],
-            K.font(lang, 34, "black"), lang)
-    _c(d, [40, 1700, W - 40, 2000], CARD2)
-    _t(d, (96, 1750), T[lang]["ladderWhy"], K.font(lang, 30, "bold"), TEAL, lang)
-    yy = 1806
-    for line in K.wrap(d, T[lang]["ladderWhyBody"], K.font(lang, 28), lang,
-                       W - 192):
-        _t(d, (96, yy), line, K.font(lang, 28), MUTED, lang)
-        yy += 42
-    return img
-
-
-def scr_stats(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["statsKicker"], T[lang]["statsTitle"])
-    y = 260
-    for label, value in T[lang]["stats"]:
-        _c(d, [40, y, W - 40, y + 190], CARD, r=32)
-        _t(d, (96, y + 44), label, K.font(lang, 30), MUTED, lang)
-        _t(d, (96, y + 96), value, K.font(lang, 64, "black"), TEAL, lang)
-        y += 210
-    _c(d, [40, y, W - 40, y + 380], CARD2)
-    _t(d, (96, y + 50), T[lang]["statsNote"], K.font(lang, 30, "bold"), TEAL,
-       lang)
-    yy = y + 110
-    for line in T[lang]["statsNoteBody"]:
-        _t(d, (96, yy), line, K.font(lang, 28), MUTED, lang)
-        yy += 56
-    return img
-
-
-def scr_settings(lang):
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    _header(d, lang, T[lang]["setKicker"], T[lang]["settingsTitle"])
-    y = 250
-    for row, value in T[lang]["settingsRows"]:
-        _c(d, [40, y, W - 40, y + 128], CARD, r=28)
-        _t(d, (96, y + 46), row, K.font(lang, 32, "bold"), INK, lang)
-        _t(d, (W - 96, y + 46), value, K.font(lang, 30), MUTED, lang,
-           anchor="ra")
-        y += 144
-    return img
-
-
-SCREENS = [scr_now, scr_breathe, scr_thought, scr_ground, scr_learn,
-           scr_lesson, scr_panic, scr_ladder, scr_stats, scr_settings]
+# The captured screens, in frame order, written by
+# test/capture_screens_test.dart from the real widget tree.
+CAPTURES = [f"{i:02d}" for i in range(1, 11)]
 
 # ---------------------------------------------------------------- copy
 T = {
@@ -508,14 +281,14 @@ FRAMES = {
          "5-4-3-2-1, out loud"),
         ("18 LESSONS", [[("CBT skills,", False)], [("in order.", True)]],
          "Four stages, one a day"),
-        ("THE BODY FIRST", [[("The long", False)], [("exhale.", True)]],
-         "The one part of the alarm you steer"),
+        ("ONE LESSON", [[("Read it, then", False)], [("use it.", True)]],
+         "A lesson, not a lecture"),
         ("PANIC LOG", [[("See the", False)], [("pattern.", True)]],
          "A record beats a memory"),
         ("EXPOSURE", [[("Small steps,", False)], [("repeated.", True)]],
          "Stay until the fear falls"),
-        ("PROGRESS", [[("Counted,", False)], [("not scored.", True)]],
-         "No streaks to break"),
+        ("SETTINGS", [[("Quiet by", False)], [("default.", True)]],
+         "On the phone, nothing synced"),
         ("YOUR TOOLKIT", [[("Every practice", False)], [("stays free.", True)]],
          "No paywall in front of help"),
     ],
@@ -530,14 +303,14 @@ FRAMES = {
          "5-4-3-2-1 بصوت مسموع"),
         ("18 درسًا", [[("مهارات معرفية،", False)], [("بالترتيب.", True)]],
          "أربع مراحل، درس في اليوم"),
-        ("الجسم أولًا", [[("الزفير", False)], [("الطويل.", True)]],
-         "الجزء الوحيد الذي توجّهه"),
+        ("درس واحد", [[("اقرأه ثم", False)], [("استخدمه.", True)]],
+         "درس لا محاضرة"),
         ("سجل الهلع", [[("انظر إلى", False)], [("النمط.", True)]],
          "السجل أفضل من الذاكرة"),
         ("التعرّض", [[("خطوات صغيرة،", False)], [("متكررة.", True)]],
          "ابقَ حتى يهبط الخوف"),
-        ("التقدم", [[("عدد،", False)], [("لا نقاط.", True)]],
-         "بلا سلاسل تنكسر"),
+        ("الإعدادات", [[("هادئ", False)], [("بطبعه.", True)]],
+         "على الهاتف، بلا مزامنة"),
         ("عُدّتك", [[("كل تمرين", False)], [("مجاني.", True)]],
          "لا دفع أمام المساعدة"),
     ],
@@ -568,9 +341,19 @@ def save(img, path):
 
 def main():
     for lang in ("en", "ar"):
-        shots = [fn(lang) for fn in SCREENS]
         loc = "en-US" if lang == "en" else "ar-SA"
         play = "en-US" if lang == "en" else "ar"
+        shots = []
+        for name in CAPTURES:
+            path = f"{ROOT}/fastlane/screenshots/{loc}/raw/{name}.png"
+            if not os.path.exists(path):
+                raise SystemExit(
+                    f"missing capture {path}: run flutter test "
+                    f"test/capture_screens_test.dart first")
+            shot = Image.open(path).convert("RGB")
+            if shot.width != 1080 or shot.height < 1200:
+                raise SystemExit(f"{path} is {shot.size}, expected 1080 wide")
+            shots.append(shot)
         for i, shot in enumerate(shots, start=1):
             save(shot, f"{ROOT}/fastlane/screenshots/{loc}/raw/{i:02d}.png")
         for i, shot in enumerate(shots):
