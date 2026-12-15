@@ -1,0 +1,351 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'digits.dart';
+
+/// String table. All user-facing text goes through here so a locale can be
+/// added later by adding one more map. Arabic is written as Arabic, not as a
+/// translation of English word order.
+class Strings {
+  Strings(this.code);
+  final String code;
+
+  static Strings of(BuildContext context) =>
+      Strings(Localizations.localeOf(context).languageCode);
+
+  String t(String key, [Map<String, String> args = const {}]) {
+    var value = (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
+    args.forEach((k, v) => value = value.replaceAll('{$k}', v));
+    return d(value);
+  }
+
+  /// A numeral the user will read: Latin digits 0-9 in every language,
+  /// Arabic included (owner rule 2026-12-15).
+  String d(String value) => latinDigits(value);
+
+  static String _arabicForm(int n) {
+    if (n == 0) return 'zero';
+    if (n == 1) return 'one';
+    if (n == 2) return 'two';
+    final rest = n % 100;
+    if (rest >= 3 && rest <= 10) return 'few';
+    if (rest >= 11 && rest <= 99) return 'many';
+    return 'other';
+  }
+
+  String plural(String key, int n, [Map<String, String> args = const {}]) {
+    final form = code == 'ar' ? _arabicForm(n) : (n == 1 ? 'one' : 'other');
+    final table = _table[code] ?? _table['en']!;
+    final candidate = '${key}_$form';
+    return t(table.containsKey(candidate) ? candidate : key,
+        {...args, 'n': '$n'});
+  }
+
+  /// "2 min" from a second count, in either language.
+  String seconds(int n) {
+    if (code == 'ar') return d('$n ثانية');
+    return d('$n s');
+  }
+
+  String minutes(int n) => code == 'ar' ? d('$n دقيقة') : d('$n min');
+
+  static Map<String, String> get arabicTable => _table['ar']!;
+
+  static Iterable<String> get debugKeys =>
+      _table.values.expand((m) => m.keys).toSet();
+
+  static const Map<String, Map<String, String>> _table = {
+    'en': {
+      'appName': 'Anxiety Toolkit',
+      'adLabel': 'Ad',
+      'tabToday': 'Now',
+      'tabTools': 'Tools',
+      'tabLearn': 'Learn',
+      'tabSettings': 'Settings',
+      'pressBackAgain': 'Press back again to exit',
+      'back': 'Back',
+      'next': 'Next',
+      'cancel': 'Cancel',
+      'ok': 'OK',
+      'close': 'Close',
+      'save': 'Save',
+      'continue': 'Continue',
+      'done': 'Done',
+      'delete': 'Delete',
+      // onboarding
+      'welcomeTitle': 'Something to do with it',
+      'welcomeSub':
+          'A set of CBT skills for panic and worry: breathing that works, grounding, thought records, and a ladder back to the things you avoid.',
+      'welcomeB1': 'Practices that work in the moment, always free',
+      'welcomeB2': '18 lessons in four stages',
+      'welcomeB3': 'Everything stays on this phone',
+      'onboardingDone': 'Start',
+      // now / home
+      'nowKicker': 'Right now',
+      'nowTitle': 'What do you need?',
+      'needCalm': 'I need to calm down',
+      'needCalmSub': 'A breathing practice, two to five minutes',
+      'needGround': 'I am spiralling',
+      'needGroundSub': '5-4-3-2-1, back to the room',
+      'needThink': 'A thought is stuck',
+      'needThinkSub': 'Take it apart on paper',
+      'needLog': 'I had a panic attack',
+      'needLogSub': 'Log it, and see the pattern',
+      'checkInTitle': 'Today',
+      'checkInBody': 'One tap. No streaks to break.',
+      'checkInFree': 'A day without panic',
+      'checkInPanic': 'A day with panic',
+      'checkInDone': 'Logged for today',
+      'panicFreeDays': 'Days without panic',
+      'breathingSessions': 'Breathing practices',
+      'lessonsRead': 'Lessons read',
+      'todayLesson': 'Today\'s lesson',
+      'openLesson': 'Read it',
+      'progress': '{a} of {b} lessons read',
+      // breathe
+      'breatheTitle': 'Breathe',
+      'breatheSub': 'Pick a pattern and follow the circle.',
+      'start': 'Start',
+      'stop': 'Stop',
+      'inhale': 'In',
+      'hold': 'Hold',
+      'exhale': 'Out',
+      'cyclesLeft': '{n} left',
+      'breatheDone': 'Done. Notice what changed, even a little.',
+      'practiceFree': 'Always free',
+      // tools
+      'toolsTitle': 'Tools',
+      'toolsSub': 'Written exercises. They work better than thinking harder.',
+      'history': 'Saved entries',
+      'noEntries': 'Nothing saved yet',
+      'entrySaved': 'Saved',
+      'entryDelete': 'Delete this entry',
+      'fieldRequired': 'Fill the first two fields at least',
+      'groundTitle': '5-4-3-2-1',
+      'groundSub': 'Name them out loud if you can.',
+      'groundDone': 'Next',
+      'groundFinished': 'You are back in the room.',
+      'ladderTitle': 'The ladder',
+      'ladderSub': 'The steps you are working up to.',
+      'ladderEmpty': 'No steps yet. Add the smallest one first.',
+      'ladderAdd': 'Add a step',
+      'ladderFear': 'How much fear (0-10)',
+      'ladderDone': 'Mark as done',
+      // learn
+      'learnTitle': 'The programme',
+      'learnSub': '18 lessons in four stages. One a day is enough.',
+      'learnFree': '{a} of {b} lessons free',
+      'lessonLocked': 'Locked',
+      'lessonLockedBody':
+          'This lesson is part of the paid programme. Watch a short ad to open it, or unlock everything once.',
+      'lessonUnlockAd': 'Watch an ad to open this lesson',
+      'lessonUnlockPro': 'See the one-time unlock',
+      'lessonNumber': 'Lesson {n}',
+      'lessonAction': 'Today',
+      'lessonDone': 'Mark as read',
+      'lessonRead': 'Read',
+      'stageNumber': 'Stage {n}',
+      // settings
+      'settingsTitle': 'Settings',
+      'settingsTheme': 'Appearance',
+      'themeSystem': 'System',
+      'themeLight': 'Light',
+      'themeDark': 'Dark',
+      'settingsLanguage': 'Language',
+      'langSystem': 'Device language',
+      'settingsAbout': 'About & health note',
+      'settingsPrivacy': 'Privacy',
+      'settingsPrivacyBody':
+          'Your entries, lessons and check-ins stay on this device. No account, no server copy. Ads (Google AdMob) and the optional one-time unlock (RevenueCat and your store) are the only network services. Unlocking removes all ads.',
+      'settingsReset': 'Reset everything',
+      'settingsResetConfirm':
+          'This clears your entries, your lessons and your settings on this device. Continue?',
+      'settingsResetYes': 'Reset',
+      'developedBy': 'Developed by RoidNet',
+      'website': 'Website',
+      'contactWhatsapp': 'Contact us on WhatsApp',
+      'share': 'Share the app',
+      'rate': 'Rate the app',
+      'privacyPolicy': 'Privacy policy',
+      'termsOfUse': 'Terms of use',
+      // paywall
+      'paywallTitle': 'Unlock the whole programme',
+      'paywallSub':
+          'One payment, no subscription, no renewal. It removes every ad too.',
+      'paywallBullet1': 'All 18 lessons, including the exposure work',
+      'paywallBullet2': 'Every practice and every tool stays free',
+      'paywallBullet3': 'No ads, ever',
+      'paywallCta': 'Unlock once',
+      'paywallRestore': 'Restore a purchase',
+      'paywallLater': 'Not now',
+      'paywallLoading': 'Loading the store...',
+      'paywallError':
+          'The store is not reachable right now. Every practice still works.',
+      // disclaimer
+      'disclaimerTitle': 'Before you start',
+      'disclaimerBody':
+          'This app teaches self-help skills from cognitive behavioural therapy. It is not therapy, it does not diagnose anything, and it does not replace care from a doctor or a therapist.\n\nIf you have thoughts of harming yourself, are in crisis, or feel unsafe, contact your local emergency number or a crisis line now. This app cannot help with an emergency.\n\nSee a professional if anxiety stops you working or leaving the house, if your mood has been low for weeks, if you are using alcohol or drugs to cope, or if you have thoughts of ending your life. Those are not failures of effort.',
+      'disclaimerAccept': 'I understand',
+      // plurals
+      'lessons_one': '{n} lesson',
+      'lessons_other': '{n} lessons',
+      'lessons_zero': 'No lessons',
+      'lessons_two': 'Two lessons',
+      'lessons_few': '{n} lessons',
+      'lessons_many': '{n} lessons',
+      'days_one': 'one day',
+      'days_other': '{n} days',
+      'days_two': 'two days',
+      'days_few': '{n} days',
+      'days_many': '{n} days',
+      'days_zero': 'no days',
+    },
+    'ar': {
+      'appName': 'عدة القلق',
+      'adLabel': 'إعلان',
+      'tabToday': 'الآن',
+      'tabTools': 'أدوات',
+      'tabLearn': 'تعلّم',
+      'tabSettings': 'الإعدادات',
+      'pressBackAgain': 'اضغط رجوع مرة أخرى للخروج',
+      'back': 'رجوع',
+      'next': 'التالي',
+      'cancel': 'إلغاء',
+      'ok': 'حسنًا',
+      'close': 'إغلاق',
+      'save': 'حفظ',
+      'continue': 'متابعة',
+      'done': 'تم',
+      'delete': 'حذف',
+      'welcomeTitle': 'شيء تفعله به',
+      'welcomeSub':
+          'مجموعة مهارات معرفية سلوكية للهلع والقلق: تنفس يعمل، وتأريض، وسجل أفكار، وسلّم يعيدك إلى ما تتجنبه.',
+      'welcomeB1': 'تمارين تعمل في اللحظة، ومجانية دائمًا',
+      'welcomeB2': '18 درسًا في أربع مراحل',
+      'welcomeB3': 'كل شيء يبقى على هذا الهاتف',
+      'onboardingDone': 'ابدأ',
+      'nowKicker': 'الآن',
+      'nowTitle': 'ماذا تحتاج؟',
+      'needCalm': 'أحتاج أن أهدأ',
+      'needCalmSub': 'تمرين تنفس، من دقيقتين إلى خمس',
+      'needGround': 'أفقد السيطرة',
+      'needGroundSub': '5-4-3-2-1، عودة إلى الغرفة',
+      'needThink': 'فكرة عالقة',
+      'needThinkSub': 'فكّكها على ورق',
+      'needLog': 'مررت بنوبة هلع',
+      'needLogSub': 'سجّلها، وانظر إلى النمط',
+      'checkInTitle': 'اليوم',
+      'checkInBody': 'ضغطة واحدة. بلا سلاسل تنكسر.',
+      'checkInFree': 'يوم بلا هلع',
+      'checkInPanic': 'يوم مع هلع',
+      'checkInDone': 'مسجّل لليوم',
+      'panicFreeDays': 'أيام بلا هلع',
+      'breathingSessions': 'تمارين التنفس',
+      'lessonsRead': 'الدروس المقروءة',
+      'todayLesson': 'درس اليوم',
+      'openLesson': 'اقرأه',
+      'progress': '{a} من {b} درسًا مقروءًا',
+      'breatheTitle': 'تنفّس',
+      'breatheSub': 'اختر نمطًا واتبع الدائرة.',
+      'start': 'ابدأ',
+      'stop': 'إيقاف',
+      'inhale': 'شهيق',
+      'hold': 'حبس',
+      'exhale': 'زفير',
+      'cyclesLeft': 'بقي {n}',
+      'breatheDone': 'تم. لاحظ ما تغيّر، ولو قليلًا.',
+      'practiceFree': 'مجاني دائمًا',
+      'toolsTitle': 'أدوات',
+      'toolsSub': 'تمارين مكتوبة. تعمل أفضل من التفكير الأكثر.',
+      'history': 'السجلات المحفوظة',
+      'noEntries': 'لا شيء محفوظ بعد',
+      'entrySaved': 'حُفظ',
+      'entryDelete': 'احذف هذا السجل',
+      'fieldRequired': 'املأ الحقلين الأولين على الأقل',
+      'groundTitle': '5-4-3-2-1',
+      'groundSub': 'سمّها بصوت مسموع إن أمكن.',
+      'groundDone': 'التالي',
+      'groundFinished': 'عدت إلى الغرفة.',
+      'ladderTitle': 'السلّم',
+      'ladderSub': 'الدرجات التي تعمل للوصول إليها.',
+      'ladderEmpty': 'لا درجات بعد. أضف الأصغر أولًا.',
+      'ladderAdd': 'أضف درجة',
+      'ladderFear': 'مقدار الخوف (0-10)',
+      'ladderDone': 'ضع علامة منفّذة',
+      'learnTitle': 'البرنامج',
+      'learnSub': '18 درسًا في أربع مراحل. درس واحد في اليوم يكفي.',
+      'learnFree': '{a} من {b} درسًا مجانًا',
+      'lessonLocked': 'مقفل',
+      'lessonLockedBody':
+          'هذا الدرس جزء من البرنامج المدفوع. شاهد إعلانًا قصيرًا لفتحه، أو افتح كل شيء مرة واحدة.',
+      'lessonUnlockAd': 'شاهد إعلانًا لفتح هذا الدرس',
+      'lessonUnlockPro': 'اطّلع على الفتح مرة واحدة',
+      'lessonNumber': 'الدرس {n}',
+      'lessonAction': 'اليوم',
+      'lessonDone': 'ضع علامة مقروء',
+      'lessonRead': 'مقروء',
+      'stageNumber': 'المرحلة {n}',
+      'settingsTitle': 'الإعدادات',
+      'settingsTheme': 'المظهر',
+      'themeSystem': 'النظام',
+      'themeLight': 'فاتح',
+      'themeDark': 'داكن',
+      'settingsLanguage': 'اللغة',
+      'langSystem': 'لغة الجهاز',
+      'settingsAbout': 'عن التطبيق وملاحظة صحية',
+      'settingsPrivacy': 'الخصوصية',
+      'settingsPrivacyBody':
+          'سجلاتك ودروسك وتسجيلاتك تبقى على هذا الجهاز. لا حساب ولا نسخة على خادم. الإعلانات (Google AdMob) والفتح الاختياري مرة واحدة (RevenueCat ومتجرك) هما الخدمتان الوحيدتان عبر الشبكة. الفتح يزيل كل الإعلانات.',
+      'settingsReset': 'إعادة ضبط كل شيء',
+      'settingsResetConfirm':
+          'هذا يمسح سجلاتك ودروسك وإعداداتك على هذا الجهاز. هل تريد المتابعة؟',
+      'settingsResetYes': 'إعادة الضبط',
+      'developedBy': 'تطوير RoidNet',
+      'website': 'الموقع',
+      'contactWhatsapp': 'تواصل معنا على واتساب',
+      'share': 'شارك التطبيق',
+      'rate': 'قيّم التطبيق',
+      'privacyPolicy': 'سياسة الخصوصية',
+      'termsOfUse': 'شروط الاستخدام',
+      'paywallTitle': 'افتح البرنامج كاملًا',
+      'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد. وتزيل كل الإعلانات أيضًا.',
+      'paywallBullet1': 'كل الدروس الـ18، بما فيها عمل التعرّض',
+      'paywallBullet2': 'كل تمرين وكل أداة تبقى مجانية',
+      'paywallBullet3': 'بلا إعلانات إطلاقًا',
+      'paywallCta': 'افتح مرة واحدة',
+      'paywallRestore': 'استعادة عملية شراء',
+      'paywallLater': 'ليس الآن',
+      'paywallLoading': 'جارٍ تحميل المتجر...',
+      'paywallError': 'المتجر غير متاح الآن. كل التمارين تعمل كما هي.',
+      'disclaimerTitle': 'قبل أن تبدأ',
+      'disclaimerBody':
+          'يعلّمك هذا التطبيق مهارات مساعدة ذاتية من العلاج المعرفي السلوكي. وهو ليس علاجًا نفسيًا، ولا يشخّص أي حالة، ولا يُغني عن رعاية طبيب أو معالج.\n\nإن جاءتك أفكار بإيذاء نفسك، أو كنت في أزمة، أو شعرت بأنك غير آمن، فاتصل برقم الطوارئ في بلدك أو بخط أزمات الآن. هذا التطبيق لا يستطيع المساعدة في حالة طارئة.\n\nراجع مختصًا إذا منعك القلق من العمل أو الخروج من البيت، أو كان مزاجك منخفضًا منذ أسابيع، أو كنت تستخدم الكحول أو المخدرات للتكيّف، أو جاءتك أفكار بإنهاء حياتك. هذه ليست فشلًا في الجهد.',
+      'disclaimerAccept': 'أفهم ذلك',
+      'lessons_one': 'درس واحد',
+      'lessons_other': '{n} درسًا',
+      'lessons_zero': 'لا دروس',
+      'lessons_two': 'درسان',
+      'lessons_few': '{n} دروس',
+      'lessons_many': '{n} درسًا',
+      'days_one': 'يوم واحد',
+      'days_other': '{n} يومًا',
+      'days_two': 'يومان',
+      'days_few': '{n} أيام',
+      'days_many': '{n} يومًا',
+      'days_zero': 'لا أيام',
+    },
+  };
+}
+
+extension Tr on BuildContext {
+  String tr(String key, [Map<String, String> args = const {}]) =>
+      Strings.of(this).t(key, args);
+
+  String plural(String key, int n, [Map<String, String> args = const {}]) =>
+      Strings.of(this).plural(key, n, args);
+
+  String d(String value) => latinDigits(value);
+
+  String seconds(int n) => Strings.of(this).seconds(n);
+
+  String minutes(int n) => Strings.of(this).minutes(n);
+}

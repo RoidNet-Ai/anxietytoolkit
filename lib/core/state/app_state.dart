@@ -1,0 +1,244 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/tools.dart';
+
+final prefsProvider = Provider<SharedPreferences>(
+    (_) => throw UnimplementedError('override in main()'));
+
+/// One written entry: which exercise it belongs to, the answers, and when.
+class Entry {
+  const Entry({
+    required this.exerciseId,
+    required this.date,
+    required this.values,
+  });
+
+  final String exerciseId;
+  final String date;
+  final List<String> values;
+
+  Map<String, dynamic> toJson() => {
+        'exerciseId': exerciseId,
+        'date': date,
+        'values': values,
+      };
+
+  static Entry fromJson(Map<String, dynamic> j) => Entry(
+        exerciseId: j['exerciseId'] as String? ?? '',
+        date: j['date'] as String? ?? '',
+        values: ((j['values'] as List?) ?? const []).map((e) => '$e').toList(),
+      );
+}
+
+/// Everything the app remembers. The entries are the record a person can read
+/// back in a calm hour, so they are stored whole, not summarised.
+class ToolkitState {
+  const ToolkitState({
+    this.themeCode = 'system',
+    this.localeCode = 'system',
+    this.onboarded = false,
+    this.disclaimerAccepted = false,
+    this.paywallShown = false,
+    this.entries = const <Entry>[],
+    this.readLessons = const <int>[],
+    this.rewardedExtra = 0,
+    this.breathingSessions = 0,
+    this.breathingSeconds = 0,
+    this.panicFreeDays = 0,
+    this.lastCheckIn = '',
+  });
+
+  final String themeCode;
+  final String localeCode;
+  final bool onboarded;
+  final bool disclaimerAccepted;
+  final bool paywallShown;
+  final List<Entry> entries;
+  final List<int> readLessons;
+  final int rewardedExtra;
+  final int breathingSessions;
+  final int breathingSeconds;
+
+  /// Days the person marked as no panic. A count of good days, not a streak
+  /// that punishes a bad one.
+  final int panicFreeDays;
+  final String lastCheckIn;
+
+  List<Entry> entriesFor(String exerciseId) =>
+      entries.where((e) => e.exerciseId == exerciseId).toList().reversed.toList();
+
+  bool checkedInToday(String day) => lastCheckIn == day;
+
+  ToolkitState copyWith({
+    String? themeCode,
+    String? localeCode,
+    bool? onboarded,
+    bool? disclaimerAccepted,
+    bool? paywallShown,
+    List<Entry>? entries,
+    List<int>? readLessons,
+    int? rewardedExtra,
+    int? breathingSessions,
+    int? breathingSeconds,
+    int? panicFreeDays,
+    String? lastCheckIn,
+  }) =>
+      ToolkitState(
+        themeCode: themeCode ?? this.themeCode,
+        localeCode: localeCode ?? this.localeCode,
+        onboarded: onboarded ?? this.onboarded,
+        disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
+        paywallShown: paywallShown ?? this.paywallShown,
+        entries: entries ?? this.entries,
+        readLessons: readLessons ?? this.readLessons,
+        rewardedExtra: rewardedExtra ?? this.rewardedExtra,
+        breathingSessions: breathingSessions ?? this.breathingSessions,
+        breathingSeconds: breathingSeconds ?? this.breathingSeconds,
+        panicFreeDays: panicFreeDays ?? this.panicFreeDays,
+        lastCheckIn: lastCheckIn ?? this.lastCheckIn,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'themeCode': themeCode,
+        'localeCode': localeCode,
+        'onboarded': onboarded,
+        'disclaimerAccepted': disclaimerAccepted,
+        'paywallShown': paywallShown,
+        'entries': entries.map((e) => e.toJson()).toList(),
+        'readLessons': readLessons,
+        'rewardedExtra': rewardedExtra,
+        'breathingSessions': breathingSessions,
+        'breathingSeconds': breathingSeconds,
+        'panicFreeDays': panicFreeDays,
+        'lastCheckIn': lastCheckIn,
+      };
+
+  static ToolkitState fromJson(Map<String, dynamic> j) => ToolkitState(
+        themeCode: j['themeCode'] as String? ?? 'system',
+        localeCode: j['localeCode'] as String? ?? 'system',
+        onboarded: j['onboarded'] as bool? ?? false,
+        disclaimerAccepted: j['disclaimerAccepted'] as bool? ?? false,
+        paywallShown: j['paywallShown'] as bool? ?? false,
+        entries: ((j['entries'] as List?) ?? const [])
+            .map((e) => Entry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+        readLessons: ((j['readLessons'] as List?) ?? const [])
+            .map((e) => (e as num).toInt())
+            .toList(),
+        rewardedExtra: (j['rewardedExtra'] as num?)?.toInt() ?? 0,
+        breathingSessions: (j['breathingSessions'] as num?)?.toInt() ?? 0,
+        breathingSeconds: (j['breathingSeconds'] as num?)?.toInt() ?? 0,
+        panicFreeDays: (j['panicFreeDays'] as num?)?.toInt() ?? 0,
+        lastCheckIn: j['lastCheckIn'] as String? ?? '',
+      );
+}
+
+class ToolkitNotifier extends Notifier<ToolkitState> {
+  static const _key = 'anxietytoolkit_state_v1';
+
+  @override
+  ToolkitState build() {
+    final prefs = ref.watch(prefsProvider);
+    final raw = prefs.getString(_key);
+    if (raw == null) return const ToolkitState();
+    try {
+      return ToolkitState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const ToolkitState();
+    }
+  }
+
+  Future<void> _save() async {
+    await ref.read(prefsProvider).setString(_key, jsonEncode(state.toJson()));
+  }
+
+  Future<void> setTheme(String code) async {
+    state = state.copyWith(themeCode: code);
+    await _save();
+  }
+
+  Future<void> setLocale(String code) async {
+    state = state.copyWith(localeCode: code);
+    await _save();
+  }
+
+  Future<void> setOnboarded() async {
+    state = state.copyWith(onboarded: true);
+    await _save();
+  }
+
+  Future<void> acceptDisclaimer() async {
+    state = state.copyWith(disclaimerAccepted: true);
+    await _save();
+  }
+
+  Future<void> markPaywallShown() async {
+    state = state.copyWith(paywallShown: true);
+    await _save();
+  }
+
+  Future<void> addEntry(String exerciseId, List<String> values) async {
+    final list = List<Entry>.from(state.entries)
+      ..add(Entry(
+        exerciseId: exerciseId,
+        date: dayKey(DateTime.now()),
+        values: values,
+      ));
+    state = state.copyWith(entries: list);
+    await _save();
+  }
+
+  Future<void> removeEntry(Entry entry) async {
+    final list = List<Entry>.from(state.entries)..remove(entry);
+    state = state.copyWith(entries: list);
+    await _save();
+  }
+
+  Future<void> markLessonRead(int index) async {
+    if (state.readLessons.contains(index)) return;
+    final list = List<int>.from(state.readLessons)..add(index);
+    state = state.copyWith(readLessons: list);
+    await _save();
+  }
+
+  Future<void> addRewardedLesson() async {
+    state = state.copyWith(rewardedExtra: state.rewardedExtra + 1);
+    await _save();
+  }
+
+  Future<void> logBreathing(BreathingPattern pattern) async {
+    state = state.copyWith(
+      breathingSessions: state.breathingSessions + 1,
+      breathingSeconds: state.breathingSeconds + pattern.totalSeconds,
+    );
+    await _save();
+  }
+
+  /// The daily check-in: one tap for a day without panic, one for a day with.
+  Future<void> checkIn({required bool panicFree}) async {
+    final today = dayKey(DateTime.now());
+    if (state.lastCheckIn == today) return;
+    state = state.copyWith(
+      lastCheckIn: today,
+      panicFreeDays: panicFree ? state.panicFreeDays + 1 : state.panicFreeDays,
+    );
+    await _save();
+  }
+
+  Future<void> resetAll() async {
+    state = ToolkitState(
+      paywallShown: state.paywallShown,
+      rewardedExtra: state.rewardedExtra,
+    );
+    await _save();
+  }
+}
+
+final toolkitProvider =
+    NotifierProvider<ToolkitNotifier, ToolkitState>(ToolkitNotifier.new);
+
+String dayKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
