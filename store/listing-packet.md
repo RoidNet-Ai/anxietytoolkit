@@ -16,7 +16,7 @@ Rootd carries 1M+ installs and 38.7K Play ratings. نوبة هلع is about 6,60
 - Title (30/30): Anxiety Toolkit: Panic & Worry
 - Subtitle, iOS (29/30): CBT tools for panic and worry
 - Short description, Play (69/80): CBT tools for panic and worry: breathing, grounding, thought records.
-- Promotional text, iOS (133/170): Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 28 CBT lessons.
+- Promotional text, iOS (133/170): Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 80 CBT lessons.
 - Keywords, iOS (85/100): anxiety,panic attack,cbt,grounding,breathing,thought record,worry,exposure,panic help
 - Play tags: anxiety, panic, CBT, grounding
 
@@ -31,7 +31,7 @@ The practices are free, always. A paywall in front of a breathing exercise would
 ✅ A worry window: fifteen minutes a day for everything you are carrying, with one next step for what can be acted on.
 ✅ A panic log, so a terrifying hour becomes a pattern you can read.
 ✅ An exposure ladder: the thing you avoid, broken into steps, with how much fear you expected and what actually happened.
-✅ 28 lessons in four stages: what anxiety is doing, the body first, the thoughts, and doing the things you have been avoiding.
+✅ 80 lessons in eight stages: what anxiety is doing, the body first, the thoughts, and doing the things you have been avoiding.
 ✅ A one-tap daily check-in that counts days without panic. A count, not a streak: a bad day does not erase the good ones.
 
 Everything stays on your phone. No account, no sign-in, no server copy, and it works offline.
@@ -69,7 +69,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 - Title (23/30): عدة القلق: الهلع والخوف
 - Subtitle, iOS (24/30): أدوات لنوبة الهلع والقلق
 - Short description, Play (63/80): أدوات معرفية سلوكية لنوبة الهلع والقلق: تنفس وتأريض وسجل أفكار.
-- Promotional text, iOS (115/170): تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 28 درسًا معرفيًا سلوكيًا لنوبة الهلع والقلق.
+- Promotional text, iOS (115/170): تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 80 درسًا معرفيًا سلوكيًا لنوبة الهلع والقلق.
 - Keywords, iOS (55/100): نوبة هلع,القلق,علاج القلق,تنفس,تأريض,سجل أفكار,خوف,رهاب
 - Play tags: نوبة هلع, القلق, علاج القلق
 
@@ -84,7 +84,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 ✅ موعد قلق: خمس عشرة دقيقة يوميًا لكل ما تحمله، مع خطوة تالية واحدة لما يمكن التصرف فيه.
 ✅ سجل هلع، حتى تتحول ساعة مرعبة إلى نمط يمكنك قراءته.
 ✅ سلّم تعرّض: الشيء الذي تتجنبه، مقسّمًا إلى درجات، مع مقدار الخوف المتوقع وما حدث فعلًا.
-✅ 28 درسًا في أربع مراحل: ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي كنت تتجنبها.
+✅ 80 درسًا في ثماني مراحل: ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي كنت تتجنبها.
 ✅ تسجيل يومي بضغطة واحدة يعدّ الأيام بلا هلع. عدد لا سلسلة: اليوم السيئ لا يمحو الأيام الجيدة.
 
 كل شيء يبقى على هاتفك. لا حساب ولا تسجيل دخول ولا نسخة على خادم، ويعمل دون إنترنت.
@@ -105,7 +105,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 الأفكار على ورق
 ما حدث، والفكرة، وما يدعمها وما يعارضها، وجملة أعدل.
 
-28 درسًا في أربع مراحل
+80 درسًا في ثماني مراحل
 ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي تتجنبها.
 
 عدد لا نقاط

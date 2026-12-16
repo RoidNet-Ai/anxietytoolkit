@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anxietytoolkit/core/data/lessons.dart';
+import 'package:anxietytoolkit/core/billing/gating.dart';
 import 'package:anxietytoolkit/core/data/counts.dart';
 
 /// Writes store/counts.json, which the art script reads, so a count in a frame
@@ -33,5 +34,24 @@ void main() {
       expect(m.group(1), '$lessonCount', reason: path);
     }
     expect(stated, greaterThan(0));
+  });
+
+  test('the listing docs state the real lesson count and the real free split',
+      () {
+    final free = freeStepsFor(lessonCount);
+    const allowed = {80, 28};
+    for (final path in ['store/listing.md', 'store/listing-packet.md']) {
+      final text = File(path).readAsStringSync();
+      for (final m in RegExp(r'(\d+)\s*(?:lessons|درسًا|دروس)')
+          .allMatches(text)) {
+        expect(allowed, contains(int.parse(m.group(1)!)),
+            reason: '$path says ${m.group(0)}; the programme has '
+                '$lessonCount lessons, $free of them free');
+      }
+      expect(text.contains('four stages'), isFalse, reason: path);
+      expect(text.contains('أربع مراحل'), isFalse, reason: path);
+      expect(text, contains('$lessonCount'), reason: path);
+    }
+    expect(free, 28);
   });
 }
