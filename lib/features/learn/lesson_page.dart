@@ -57,6 +57,9 @@ class LessonPage extends ConsumerWidget {
                   child: Pill(
                     label: ar ? stage.titleAr : stage.titleEn,
                     icon: Icons.auto_stories_rounded,
+                    // Solid, so the drawing underneath cannot show through
+                    // the label and mark the words.
+                    solid: true,
                   ),
                 ),
               ],

@@ -140,8 +140,7 @@ class _ToolCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   exercise.sub(arabic),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  // Full wrap: the card grows instead of cutting a word off.
                   style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
                 ),
               ],

@@ -1,3 +1,4 @@
+import '../l10n/bidi.dart';
 /// The practices the app runs: breathing patterns with real timings, a
 /// grounding sequence, and the short exercises that fit in a pocket.
 class BreathingPattern {
@@ -27,7 +28,7 @@ class BreathingPattern {
   final int holdOut;
   final int cycles;
 
-  String name(bool ar) => ar ? nameAr : nameEn;
+  String name(bool ar) => ar ? bidiNumbers(nameAr) : nameEn;
   String note(bool ar) => ar ? noteAr : noteEn;
 
   int get cycleSeconds => inhale + holdIn + exhale + holdOut;

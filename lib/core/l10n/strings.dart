@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'bidi.dart';
 import 'digits.dart';
 
 /// String table. All user-facing text goes through here so a locale can be
@@ -20,7 +21,7 @@ class Strings {
 
   /// A numeral the user will read: Latin digits 0-9 in every language,
   /// Arabic included (owner rule 2026-12-15).
-  String d(String value) => latinDigits(value);
+  String d(String value) => bidiNumbers(latinDigits(value));
 
   static String _arabicForm(int n) {
     if (n == 0) return 'zero';
@@ -379,7 +380,7 @@ extension Tr on BuildContext {
   String plural(String key, int n, [Map<String, String> args = const {}]) =>
       Strings.of(this).plural(key, n, args);
 
-  String d(String value) => latinDigits(value);
+  String d(String value) => bidiNumbers(latinDigits(value));
 
   String seconds(int n) => Strings.of(this).seconds(n);
 

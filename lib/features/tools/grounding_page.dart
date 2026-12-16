@@ -76,8 +76,22 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                   TextField(
                     controller: c,
                     textInputAction: TextInputAction.next,
+                    // The count sits in the leading slot, which follows the
+                    // reading direction: right in Arabic, left in English.
+                    // A prefixText stays on the left in Arabic, where the
+                    // reader meets the number last instead of first.
                     decoration: InputDecoration(
-                      prefixText: '${context.d('${i + 1}')}  ',
+                      prefixIcon: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                            start: 14, end: 2),
+                        child: Text(
+                          context.d('${i + 1}'),
+                          style: theme.textTheme.bodyLarge
+                              ?.copyWith(color: p.inkSoft),
+                        ),
+                      ),
+                      prefixIconConstraints: const BoxConstraints(
+                          minWidth: 40, minHeight: 0),
                     ),
                   ),
                   const SizedBox(height: 10),

@@ -185,14 +185,16 @@ class Pill extends StatelessWidget {
             Icon(icon, size: 15, color: solid ? p.paper : p.plum),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: solid ? p.paper : p.plum,
+          // Flexible so a long label wraps inside the pill instead of
+          // running off the edge when the reader has large text turned on.
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: solid ? p.paper : p.plum,
+              ),
             ),
           ),
         ],

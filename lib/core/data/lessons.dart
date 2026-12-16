@@ -1,3 +1,4 @@
+import '../l10n/bidi.dart';
 import 'lessons_deep.dart';
 import 'lessons_deep2.dart';
 import 'lessons_deep3.dart';
@@ -34,8 +35,8 @@ class Lesson {
   final String actionAr;
 
   String title(bool ar) => ar ? titleAr : titleEn;
-  String body(bool ar) => ar ? bodyAr : bodyEn;
-  String action(bool ar) => ar ? actionAr : actionEn;
+  String body(bool ar) => ar ? bidiNumbers(bodyAr) : bodyEn;
+  String action(bool ar) => ar ? bidiNumbers(actionAr) : actionEn;
 }
 
 const int lessonCount = 80;
