@@ -307,7 +307,7 @@ FRAMES = {'en': [('WHEN IT HITS',
          'On the phone, nothing synced'),
         ('YOUR TOOLKIT',
          [[('Every practice', False)], [('stays free.', True)]],
-         'No paywall in front of help')],
+         'No unlock in front of a practice')],
  'ar': [('حين يشتدّ',
          [[('الهلع والقلق،', False)], [('وطريق للخروج.', True)]],
          'تنفس وتأريض و{n} درسًا'),
@@ -330,7 +330,7 @@ FRAMES = {'en': [('WHEN IT HITS',
          'على الهاتف، بلا مزامنة'),
         ('عُدّتك',
          [[('كل تمرين', False)], [('مجاني.', True)]],
-         'لا دفع أمام المساعدة')]}
+         'لا قفل أمام أي تمرين')]}
 
 SUBS = {
     "en": ("Anxiety Toolkit", "CBT skills for panic and worry",
