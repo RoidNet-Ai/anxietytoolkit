@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
+import '../../core/l10n/bidi.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -91,8 +92,8 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                 const SizedBox(height: 10),
                 Text(
                   context.tr('stepOf', {
-                    'a': context.d('${_step + 1}'),
-                    'b': context.d('${groundingSteps.length}'),
+                    'a': bidiIsolated(context.d('${_step + 1}')),
+                    'b': bidiIsolated(context.d('${groundingSteps.length}')),
                   }),
                   style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
                 ),

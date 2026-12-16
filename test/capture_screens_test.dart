@@ -85,6 +85,7 @@ Future<void> _capture(
   required String path,
   required bool arabic,
   required Widget page,
+  Future<void> Function(WidgetTester tester)? seed,
 }) async {
   final key = GlobalKey();
   final prefs = await SharedPreferences.getInstance();
@@ -110,6 +111,10 @@ Future<void> _capture(
   );
   await tester.pump(const Duration(milliseconds: 200));
   await tester.pump(const Duration(milliseconds: 600));
+  if (seed != null) {
+    await seed(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 
   final boundary =
       tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
@@ -159,6 +164,29 @@ void main() {
           path: 'fastlane/screenshots/$loc/raw/$index.png',
           arabic: arabic,
           page: build(),
+          seed: index == '03'
+              ? (t) async {
+                  final answers = arabic
+                      ? const [
+                          'المصباح فوق الطاولة',
+                          'الباب الخشبي',
+                          'الشباك المفتوح',
+                          'صوت المفتاح',
+                          'رائحة القهوة',
+                        ]
+                      : const [
+                          'The lamp on the desk',
+                          'The wooden door',
+                          'The open window',
+                          'Keys in the bowl',
+                          'Coffee from the kitchen',
+                        ];
+                  final fields = find.byType(TextField);
+                  for (var i = 0; i < answers.length; i++) {
+                    await t.enterText(fields.at(i), answers[i]);
+                  }
+                }
+              : null,
         );
       });
     }
