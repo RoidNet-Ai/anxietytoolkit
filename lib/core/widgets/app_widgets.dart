@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../art/illustration.dart';
@@ -33,6 +35,103 @@ class SceneChip extends StatelessWidget {
       child: Illustration(scene: scene, height: size.height, showGround: false),
     );
   }
+}
+
+/// The app itself: the bell from the launcher icon, drawn flat.
+///
+/// The launcher icon is generated from store/icon_mark.py by
+/// skills/tools/make_icons.py; this is the same geometry in Dart, for the one
+/// place inside the app that shows the app's own mark. Filled shapes only: a
+/// mark built from strokes closes up at small sizes, which is why the old
+/// three-arc fan read as a WiFi symbol at 48 px.
+class AppMarkBadge extends StatelessWidget {
+  const AppMarkBadge({super.key, this.size = const Size(84, 66)});
+
+  final Size size;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    return Container(
+      width: size.width,
+      height: size.height,
+      decoration: BoxDecoration(
+        color: p.cardDeep,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(painter: _BellPainter(colour: p.plum)),
+    );
+  }
+}
+
+class _BellPainter extends CustomPainter {
+  const _BellPainter({required this.colour});
+
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = size.height * 0.80; // glyph height inside the tile
+    const bodyV = 0.64, w0 = 0.076, w1 = 0.300, ry = 0.060;
+    const lipH = 0.036, seam = 0.098, band = 0.017, cr = 0.052;
+    const ro = 0.062, ri = 0.030, rcy = -0.075;
+    final lipBot = bodyV + lipH * 0.55;
+    final cly = lipBot + cr - 0.006; // clapper rests on the rim
+    const top = -0.175;
+    final bot = cly + cr;
+    final vc = (top + bot) / 2;
+
+    double x(double u) => u * g;
+    double y(double v) => (v - vc) * g;
+    double w(double t) =>
+        w0 + (w1 - w0) * math.pow(math.sin(t * math.pi / 2), 0.85).toDouble();
+
+    final body = Path();
+    for (var i = 0; i <= 200; i++) {
+      final t = 1 - i / 200; // left side, bottom to top
+      i == 0
+          ? body.moveTo(x(-w(t)), y(bodyV * t))
+          : body.lineTo(x(-w(t)), y(bodyV * t));
+    }
+    for (var i = 1; i < 80; i++) {
+      final a = math.pi + math.pi * i / 80; // dome
+      body.lineTo(x(w0 * math.cos(a)), y(ry * math.sin(a)));
+    }
+    for (var i = 0; i <= 200; i++) {
+      final t = i / 200; // right side, top to bottom
+      body.lineTo(x(w(t)), y(bodyV * t));
+    }
+    body.close();
+
+    final lip = Path()
+      ..addRRect(RRect.fromLTRBR(x(-0.336), y(bodyV - lipH * 0.45), x(0.336),
+          y(lipBot), Radius.circular(g * 0.013)));
+    final clapper = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x(0), y(cly)), radius: cr * g));
+    final ring = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x(0), y(rcy)), radius: ro * g));
+    final hole = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x(0), y(rcy)), radius: ri * g));
+    final seamBand = Path()
+      ..addRect(Rect.fromLTRB(-g, y(seam - band / 2), g, y(seam + band / 2)));
+
+    var bell = Path.combine(PathOperation.union, body, lip);
+    bell = Path.combine(PathOperation.union, bell, clapper);
+    bell = Path.combine(PathOperation.union, bell, ring);
+    bell = Path.combine(PathOperation.difference, bell, hole);
+    bell = Path.combine(PathOperation.difference, bell, seamBand);
+
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-5 * math.pi / 180);
+    canvas.drawPath(bell, Paint()..color = colour);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BellPainter old) => old.colour != colour;
 }
 
 /// The top of a page: label, heading, and one plain sentence under it.

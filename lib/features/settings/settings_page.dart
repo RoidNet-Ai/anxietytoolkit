@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/art/illustration.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
@@ -34,7 +33,7 @@ class SettingsPage extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const SceneChip(scene: Scene.knot, size: Size(84, 66)),
+              const AppMarkBadge(size: Size(84, 66)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

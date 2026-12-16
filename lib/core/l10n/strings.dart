@@ -76,7 +76,7 @@ class Strings {
       // onboarding
       'welcomeTitle': 'Something to do with it',
       'welcomeSub':
-          'A set of CBT skills for panic and worry: breathing that works, grounding, thought records, and a ladder back to the things you avoid.',
+          'A set of CBT skills for panic and worry: breathing that works, grounding (coming back to the room through your five senses), thought records, and a ladder back to the things you avoid.',
       'welcomeB1': 'Practices that work in the moment, always free',
       'welcomeB2': '{n} lessons in {s} stages',
       'welcomeB3': 'Everything stays on this phone',
@@ -238,7 +238,7 @@ class Strings {
       'delete': 'حذف',
       'welcomeTitle': 'شيء تفعله به',
       'welcomeSub':
-          'مجموعة مهارات معرفية سلوكية للهلع والقلق: تنفس يعمل، وتأريض، وسجل أفكار، وسلّم يعيدك إلى ما تتجنبه.',
+          'مجموعة مهارات معرفية سلوكية للهلع والقلق: تنفس يعمل، وتأريض (العودة إلى الغرفة بالحواس الخمس)، وسجل أفكار، وسلّم يعيدك إلى ما تتجنبه.',
       'welcomeB1': 'تمارين تعمل في اللحظة، ومجانية دائمًا',
       'welcomeB2': '{n} درسًا في {s} مراحل',
       'welcomeB3': 'كل شيء يبقى على هذا الهاتف',
@@ -254,7 +254,7 @@ class Strings {
       'needLog': 'مررت بنوبة هلع',
       'needLogSub': 'سجّلها، وانظر إلى النمط',
       'checkInTitle': 'اليوم',
-      'checkInBody': 'ضغطة واحدة. بلا سلاسل تنكسر.',
+      'checkInBody': 'ضغطة واحدة. بلا سلسلة أيام.',
       'checkInFree': 'يوم بلا هلع',
       'checkInPanic': 'يوم مع هلع',
       'checkInDone': 'مسجّل لليوم',
