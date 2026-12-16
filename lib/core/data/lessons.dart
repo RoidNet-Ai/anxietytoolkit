@@ -1,3 +1,5 @@
+import 'lessons_extra.dart';
+
 /// The programme: 18 lessons in four stages. Each says one thing to understand
 /// and one thing to do today, because understanding alone does not move anxiety.
 class Lesson {
@@ -26,7 +28,7 @@ class Lesson {
   String action(bool ar) => ar ? actionAr : actionEn;
 }
 
-const int lessonCount = 18;
+const int lessonCount = 28;
 
 class Stage {
   const Stage(this.number, this.titleEn, this.titleAr, this.subEn, this.subAr);
@@ -48,7 +50,7 @@ const List<Stage> stages = [
       'The ladder, panic, setbacks, getting help', 'السلّم والهلع والانتكاسات وطلب المساعدة'),
 ];
 
-const List<Lesson> lessons = [
+const List<Lesson> lessonsCore = [
   Lesson(
     index: 1,
     stage: 1,
@@ -302,3 +304,6 @@ const List<Lesson> lessons = [
         'احفظ رقمًا واحدًا تتصل به إن ساءت الأمور: شخصًا أو طبيبًا أو خط أزمات.',
   ),
 ];
+
+/// The whole programme: the first eighteen, then ten that go deeper.
+const List<Lesson> lessons = [...lessonsCore, ...lessonsExtra];

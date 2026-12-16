@@ -6,9 +6,9 @@ import 'package:anxietytoolkit/core/data/tools.dart';
 import 'package:anxietytoolkit/core/state/app_state.dart';
 
 void main() {
-  test('the programme is 18 lessons in four stages', () {
+  test('the programme is 28 lessons in four stages', () {
     expect(lessons.length, lessonCount);
-    expect(lessons.length, 18);
+    expect(lessons.length, 28);
     expect(stages.length, 4);
     final stageNumbers = lessons.map((l) => l.stage).toSet();
     expect(stageNumbers, {1, 2, 3, 4});
