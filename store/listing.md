@@ -21,7 +21,7 @@
   `pro_lifetime_discount` covers the second paywall.
 
 ## Store images
-- Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 10 at 1320x2868,
+- Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 8 at 1320x2868,
   `designed-1179x2556/` 10, `ipad13/` 10 at 2064x2752, plus header and search.
 - Google Play: `fastlane/metadata/android/{en-US,ar}/images/` 8 phone frames at
   1080x1920, feature graphic 1024x500, icon 1024.
