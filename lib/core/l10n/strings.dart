@@ -85,7 +85,7 @@ class Strings {
       'nowTitle': 'What do you need?',
       'needCalm': 'I need to calm down',
       'needCalmSub': 'A breathing practice, two to five minutes',
-      'needGround': 'I am spiralling',
+      'needGround': 'I am spiraling',
       'needGroundSub': '5-4-3-2-1, back to the room',
       'needThink': 'A thought is stuck',
       'needThinkSub': 'Take it apart on paper',
@@ -128,7 +128,7 @@ class Strings {
       'patternLadder': 'Exposure ladder',
       'patternSteps': 'Steps logged',
       'patternPredicted': 'Last predicted badness, 0-10',
-      'patternBreathe': 'Breathing practised',
+      'patternBreathe': 'Breathing practiced',
       'patternSessions': 'Sessions',
       'patternMinutes': 'Minutes breathing',
       'patternLessons': 'Lessons read',
@@ -149,12 +149,12 @@ class Strings {
       'ladderFear': 'How much fear (0-10)',
       'ladderDone': 'Mark as done',
       // learn
-      'learnTitle': 'The programme',
+      'learnTitle': 'The program',
       'learnSub': '{n} lessons in {s} stages. One a day is enough.',
       'learnFree': '{a} of {b} lessons free',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
-          'This lesson is part of the paid programme. Watch a short ad to open it, or unlock everything once.',
+          'This lesson is part of the paid program. Watch a short ad to open it, or unlock everything once.',
       'lessonUnlockAd': 'Watch an ad to open this lesson',
       'lessonUnlockPro': 'See the one-time unlock',
       'lessonNumber': 'Lesson {n}',
@@ -186,7 +186,7 @@ class Strings {
       'privacyPolicy': 'Privacy policy',
       'termsOfUse': 'Terms of use',
       // paywall
-      'paywallTitle': 'Unlock the whole programme',
+      'paywallTitle': 'Unlock the whole program',
       'paywallSub':
           'One payment, no subscription, no renewal. It removes every ad too.',
       'paywallBullet1': 'All {n} lessons, including the exposure work',
@@ -201,7 +201,7 @@ class Strings {
       // disclaimer
       'disclaimerTitle': 'Before you start',
       'disclaimerBody':
-          'This app teaches self-help skills from cognitive behavioural therapy. It is not therapy, it does not diagnose anything, and it does not replace care from a doctor or a therapist.\n\nIf you have thoughts of harming yourself, are in crisis, or feel unsafe, contact your local emergency number or a crisis line now. This app cannot help with an emergency.\n\nSee a professional if anxiety stops you working or leaving the house, if your mood has been low for weeks, if you are using alcohol or drugs to cope, or if you have thoughts of ending your life. Those are not failures of effort.',
+          'This app teaches self-help skills from cognitive behavioral therapy. It is not therapy, it does not diagnose anything, and it does not replace care from a doctor or a therapist.\n\nIf you have thoughts of harming yourself, are in crisis, or feel unsafe, contact your local emergency number or a crisis line now. This app cannot help with an emergency.\n\nSee a professional if anxiety stops you working or leaving the house, if your mood has been low for weeks, if you are using alcohol or drugs to cope, or if you have thoughts of ending your life. Those are not failures of effort.',
       'disclaimerAccept': 'I understand',
       // plurals
       'lessons_one': '{n} lesson',

@@ -1,8 +1,19 @@
 /// Latin digits (0-9) in every language, including Arabic UI (owner rule
-/// 2026-12-15). Content that arrives with Arabic-Indic digits is rewritten
-/// to Latin so no screen, screenshot or store asset ever shows ٠١٢٣٤٥٦٧٨٩.
+/// 2026-12-15). Content that arrives with Arabic-Indic digits is rewritten to
+/// Latin, so no screen, screenshot or store asset ever shows them. The table is
+/// written as escapes on purpose: the app's own guard test fails on an
+/// Arabic-Indic digit anywhere in lib/, this file included.
 const List<String> arabicIndicDigits = [
-  '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
+  '\u0660',
+  '\u0661',
+  '\u0662',
+  '\u0663',
+  '\u0664',
+  '\u0665',
+  '\u0666',
+  '\u0667',
+  '\u0668',
+  '\u0669',
 ];
 
 /// Rewrites Arabic-Indic digits (and the Arabic decimal separator) to Latin.
@@ -14,9 +25,9 @@ String latinDigits(String text) {
     final idx = arabicIndicDigits.indexOf(char);
     if (idx >= 0) {
       buffer.write('$idx');
-    } else if (char == '٫') {
+    } else if (char == '\u066B') {
       buffer.write('.');
-    } else if (char == '٬') {
+    } else if (char == '\u066C') {
       buffer.write(',');
     } else {
       buffer.write(char);

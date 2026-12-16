@@ -39,9 +39,11 @@ class AppConfig {
   static String getWhatsappUrl(String languageCode) {
     final isArabic = languageCode == 'ar';
     final appName = isArabic ? appNameAr : appNameEn;
+    // The owner's approved app-development text, verbatim (standing rule
+    // 2026-12-15): the app name goes in the middle, nothing else changes.
     final message = isArabic
-        ? 'السلام عليكم، أرغب بتطوير تطبيق خاص بي، وأود الاستفسار عن التفاصيل والتكلفة. وصلت إليكم من تطبيق $appName.'
-        : 'Hello, I would like to develop my own app and ask about the details and cost. I found you through the $appName app.';
+        ? 'السلام عليكم، أنا قادم من تطبيق $appName وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
+        : 'Hello, I am coming from $appName app and I want to inquire about custom app development services.';
     return 'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(message)}';
   }
 }

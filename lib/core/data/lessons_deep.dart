@@ -1,6 +1,6 @@
 import 'lessons.dart';
 
-/// The deeper half of the programme: fifty-two lessons written after the first
+/// The deeper half of the program: fifty-two lessons written after the first
 /// twenty-eight, so the course runs months instead of weeks and the questions
 /// people actually ask get their own lesson.
 const List<Lesson> lessonsDeep = [

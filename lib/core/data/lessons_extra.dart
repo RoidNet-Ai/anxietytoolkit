@@ -22,10 +22,10 @@ const List<Lesson> lessonsExtra = [
     titleEn: 'The things you do to feel safe',
     titleAr: 'الأشياء التي تفعلها لتحسّ بالأمان',
     bodyEn:
-        'Sitting near the door. Carrying water. Checking your pulse. Holding someone\'s arm. Leaving early. None of these is foolish; each one lowers the fear for a few minutes, which is exactly why it survives.\n\nThe cost is the lesson it teaches. If the fear falls while you are holding the water bottle, your brain credits the bottle, not you. The next time the bottle is not there, the fear comes back bigger.\n\nDropping a safety behaviour is an exposure in itself, and it is often the step that makes the other steps work. Pick the smallest one you can give up this week.',
+        'Sitting near the door. Carrying water. Checking your pulse. Holding someone\'s arm. Leaving early. None of these is foolish; each one lowers the fear for a few minutes, which is exactly why it survives.\n\nThe cost is the lesson it teaches. If the fear falls while you are holding the water bottle, your brain credits the bottle, not you. The next time the bottle is not there, the fear comes back bigger.\n\nDropping a safety behavior is an exposure in itself, and it is often the step that makes the other steps work. Pick the smallest one you can give up this week.',
     bodyAr:
         'الجلوس قرب الباب. حمل زجاجة ماء. فحص النبض. التمسك بذراع أحد. الخروج مبكرًا. لا شيء من هذا غبي؛ كل واحد ينزل بالخوف دقائق، ولهذا بالضبط يستمر.\n\nالثمن هو الدرس الذي يعلّمه. إن نزل الخوف وأنت تحمل الزجاجة، ينسب دماغك الفضل للزجاجة لا لك. وفي المرة التالية التي تغيب فيها الزجاجة يعود الخوف أكبر.\n\nترك سلوك أمان هو تعرّض بحد ذاته، وهو غالبًا الخطوة التي تجعل بقية الخطوات تعمل. اختر أصغر واحد تستطيع تركه هذا الأسبوع.',
-    actionEn: 'Name your top three safety behaviours, and drop the smallest one for one week.',
+    actionEn: 'Name your top three safety behaviors, and drop the smallest one for one week.',
     actionAr: 'سمِّ أعلى ثلاثة سلوكيات أمان عندك، واترك أصغرها أسبوعًا.',
   ),
   Lesson(
@@ -73,7 +73,7 @@ const List<Lesson> lessonsExtra = [
         'A panic attack often comes with over-breathing: fast, shallow breaths that wash out carbon dioxide. That is what produces the dizziness, the tingling hands and the tight chest. Taking a big deep breath at that moment can make all three worse.\n\nThe fix is not a bigger breath, it is a slower one, and a longer exhale than inhale. Four in, six out, through the nose, is enough. The long exhale is the part that slows the heart.\n\nIf you feel dizzy, do not lie down and do not breathe into a paper bag. Sit, put your feet flat, and let the exhale be the long half.',
     bodyAr:
         'نوبة الهلع تأتي غالبًا مع فرط تنفس: أنفاس سريعة سطحية تغسل ثاني أكسيد الكربون. وهذا ما يُنتج الدوار والتنميل في اليدين وضيق الصدر. وأخذ نفس عميق كبير في تلك اللحظة قد يزيد الثلاثة سوءًا.\n\nالحل ليس نفسًا أكبر، بل نفسًا أبطأ، وزفيرًا أطول من الشهيق. أربعة داخلًا، وستة خارجًا، من الأنف، يكفي. والزفير الطويل هو الجزء الذي يُبطئ القلب.\n\nإن شعرت بالدوار، لا تستلقِ ولا تتنفس في كيس ورقي. اجلس، وألصق قدميك بالأرض، واجعل الزفير النصف الطويل.',
-    actionEn: 'Practise four in, six out for two minutes now, sitting, so it is familiar before you need it.',
+    actionEn: 'Practice four in, six out for two minutes now, sitting, so it is familiar before you need it.',
     actionAr: 'تدرّب على أربعة داخلًا وستة خارجًا دقيقتين الآن، جالسًا، ليكون مألوفًا قبل أن تحتاجه.',
   ),
   Lesson(
@@ -118,7 +118,7 @@ const List<Lesson> lessonsExtra = [
     titleEn: 'A maintenance week',
     titleAr: 'أسبوع الصيانة',
     bodyEn:
-        'Skills fade if they are never used, and they fade fastest in a good stretch, which is exactly when it is easy to practise.\n\nA maintenance week is small and fixed: one breathing practice a day, one worry slot, one ladder step you have already done, and the log filled in when something happens. Twenty minutes a day, and it keeps the tools where you can reach them.\n\nPut it in the calendar as a repeating week, not as a resolution. The people who keep the gains are the ones who kept the smallest version of the practice.',
+        'Skills fade if they are never used, and they fade fastest in a good stretch, which is exactly when it is easy to practice.\n\nA maintenance week is small and fixed: one breathing practice a day, one worry slot, one ladder step you have already done, and the log filled in when something happens. Twenty minutes a day, and it keeps the tools where you can reach them.\n\nPut it in the calendar as a repeating week, not as a resolution. The people who keep the gains are the ones who kept the smallest version of the practice.',
     bodyAr:
         'المهارات تذبل إن لم تُستخدم، وتذبل أسرع في الفترات الجيدة، وهي بالضبط الوقت السهل للتدريب.\n\nأسبوع الصيانة صغير وثابت: تمرين تنفس واحد يوميًا، وموعد قلق واحد، وخطوة سلّم واحدة أدّيتها من قبل، والسجل يُملأ حين يحدث شيء. عشرون دقيقة يوميًا، وهي تُبقي الأدوات في متناول يدك.\n\nضعه في التقويم كأسبوع متكرر، لا كعزم. الذين يحفظون المكسب هم الذين حفظوا أصغر نسخة من التمرين.',
     actionEn: 'Put four lines in next week\'s calendar: breath, worry slot, one ladder step, log.',

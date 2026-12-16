@@ -9,7 +9,7 @@ import 'lessons_deep8.dart';
 import 'lessons_deep9.dart';
 import 'lessons_extra.dart';
 
-/// The programme: 80 lessons in eight stages, about four months at one a day.
+/// The program: 80 lessons in eight stages, about four months at one a day.
 /// Each lesson says one thing to understand and one thing to do today, because
 /// understanding alone does not move anxiety.
 class Lesson {
@@ -62,7 +62,7 @@ const List<Stage> stages = [
       'Uncertainty, perfection, control, comparison',
       'اللايقين والكمال والسيطرة والمقارنة'),
   Stage(5, 'Doing the things', 'فعل الأشياء',
-      'Avoidance, the ladder, safety behaviours',
+      'Avoidance, the ladder, safety behaviors',
       'التجنب والسلّم وسلوكيات الأمان'),
   Stage(6, 'Panic itself', 'الهلع نفسه',
       'The wave, the body test, the way back',
@@ -124,7 +124,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'What this toolkit is',
     titleAr: 'ما هذه العُدّة',
     bodyEn:
-        'This is a set of skills from cognitive behavioural therapy: breathing, grounding, thought records, worry time, and a graded return to the things you avoid. It is not therapy, and it does not replace a therapist or a doctor.\n\nWhat it can do is give you something to do at 3 a.m. and a structure to practise in daylight. Skills work by repetition, not by reading. One breathing practice a day and one written record when something is loud is enough to start, and it is more than most people do.',
+        'This is a set of skills from cognitive behavioral therapy: breathing, grounding, thought records, worry time, and a graded return to the things you avoid. It is not therapy, and it does not replace a therapist or a doctor.\n\nWhat it can do is give you something to do at 3 a.m. and a structure to practice in daylight. Skills work by repetition, not by reading. One breathing practice a day and one written record when something is loud is enough to start, and it is more than most people do.',
     bodyAr:
         'هذه مجموعة مهارات من العلاج المعرفي السلوكي: التنفس والتأريض وسجل الأفكار وموعد القلق والعودة المتدرجة إلى ما تتجنبه. ليست علاجًا نفسيًا، ولا تُغني عن معالج أو طبيب.\n\nما تستطيع فعله هو أن تعطيك شيئًا تفعله في الثالثة فجرًا، وبنية تتدرّب عليها في النهار. المهارات تعمل بالتكرار لا بالقراءة. تمرين تنفس واحد يوميًا وسجل واحد حين يشتد شيء يكفيان للبدء، وهما أكثر مما يفعله معظم الناس.',
     actionEn:
@@ -138,7 +138,7 @@ const List<Lesson> lessonsCore = [
     titleEn: 'The long exhale',
     titleAr: 'الزفير الطويل',
     bodyEn:
-        'Breathing is the one part of the alarm you can steer. A fast, shallow breath tells the body to stay ready; a slow breath with a long exhale tells it the danger has passed. The exhale is the brake, and it is why four in and six out works better than a deep breath held.\n\nIt will not stop a panic attack in its tracks, and it is not supposed to. What it does is lower the peak, shorten the tail, and give your hands something to do. Practise it when you are calm, so that at the bad moment it is a habit rather than a decision.',
+        'Breathing is the one part of the alarm you can steer. A fast, shallow breath tells the body to stay ready; a slow breath with a long exhale tells it the danger has passed. The exhale is the brake, and it is why four in and six out works better than a deep breath held.\n\nIt will not stop a panic attack in its tracks, and it is not supposed to. What it does is lower the peak, shorten the tail, and give your hands something to do. Practice it when you are calm, so that at the bad moment it is a habit rather than a decision.',
     bodyAr:
         'التنفس هو الجزء الوحيد من الإنذار الذي يمكنك توجيهه. التنفس السريع السطحي يقول للجسم ابقَ مستعدًا، والتنفس البطيء مع زفير طويل يقول له إن الخطر مضى. الزفير هو الفرامل، ولهذا يعمل شهيق أربع وزفير ست أفضل من شهيق عميق محبوس.\n\nلن يوقف نوبة الهلع في منتصفها، وليس مطلوبًا منه ذلك. ما يفعله أنه يخفض القمة ويقصّر الذيل ويعطي يديك شيئًا لتفعله. تدرّب عليه وأنت هادئ، حتى يكون في اللحظة الصعبة عادة لا قرارًا.',
     actionEn:
@@ -330,7 +330,7 @@ const List<Lesson> lessonsCore = [
   ),
 ];
 
-/// The whole programme, in order. The three files are written separately so a
+/// The whole program, in order. The three files are written separately so a
 /// stage can grow without touching the others; the index is what orders them.
 final List<Lesson> lessons = <Lesson>[
   ...lessonsCore,

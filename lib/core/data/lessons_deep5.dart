@@ -1,6 +1,6 @@
 import 'lessons.dart';
 
-/// Stage 5: avoidance, the ladder, and the safety behaviours that quietly keep
+/// Stage 5: avoidance, the ladder, and the safety behaviors that quietly keep
 /// the fear alive.
 const List<Lesson> lessonsDeep5 = [
   Lesson(
@@ -48,7 +48,7 @@ const List<Lesson> lessonsDeep5 = [
   Lesson(
     index: 50,
     stage: 5,
-    titleEn: 'The safety behaviours you do not notice',
+    titleEn: 'The safety behaviors you do not notice',
     titleAr: 'سلوكيات الأمان التي لا تلاحظها',
     bodyEn:
         'The obvious ones are leaving early or not going. The ones that keep panic alive are smaller and quieter: the water bottle in the bag, the phone in your hand, sitting where you can see the exit, checking your pulse, keeping the tablets in your pocket that you never take.\n\nNone of these is dangerous, and none is a moral failing. The problem is what they teach. If you always carry the bottle and always get through it, the alarm learns that you got through it because of the bottle. The situation stays dangerous and the bottle stays necessary.\n\nPick the smallest one and drop it for one exposure, then two. Keep the ones you actually need for now. You are not collecting proof of bravery; you are removing the explanations the alarm uses to stay afraid.',

@@ -285,7 +285,7 @@ const List<WrittenExercise> writtenExercises = [
   ),
   WrittenExercise(
     id: 'safety_audit',
-    titleEn: 'Safety behaviours',
+    titleEn: 'Safety behaviors',
     titleAr: 'سلوكيات الأمان',
     subEn: 'The small things you carry so it cannot happen.',
     subAr: 'الأشياء الصغيرة التي تحملها كي لا يحدث.',

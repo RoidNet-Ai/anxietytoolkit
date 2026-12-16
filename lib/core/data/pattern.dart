@@ -6,7 +6,8 @@ import '../state/app_state.dart';
 /// field that asks for one. Nothing is inferred that they did not write.
 
 /// The first number in a line of text, or null when there is none. Arabic-Indic
-/// digits are read as Latin first, so "12" and "١٢" both give 12.
+/// digits are read as Latin first, so a number written in Latin or in
+/// Arabic-Indic numerals both give the same value.
 int? numberIn(String text) {
   final match = RegExp(r'\d+').firstMatch(latinDigits(text));
   if (match == null) return null;
