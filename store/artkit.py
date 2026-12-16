@@ -218,6 +218,56 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
     return img.convert("RGB")
 
 
+def zoom_img(screen: Image.Image, W: int, H: int, palette, lang: str,
+             line: str, boxes: list[tuple[int, int, int, int]],
+             box_ref_width: int = 2160) -> Image.Image:
+    """One frame that zooms elements of a single screen until they fill it.
+
+    Each box is cropped from the capture, scaled to the frame's full width and
+    stacked with a hair of air between, so nothing is upscaled much past 2x and
+    no dead space from the screen's own layout is carried into the frame. One
+    short line sits above the stack. Boxes are in the capture's own pixels,
+    measured against `box_ref_width` (raw 13 is captured at 6x, the rest at 3x).
+    """
+    top, bottom, accent, text_col = palette
+    u = W / 1320.0
+    img = decorate(vertical(W, H, top, bottom), accent, 2)
+    d = ImageDraw.Draw(img)
+
+    size = int(70 * u)
+    f = font(lang, size, "black")
+    while size > int(44 * u) and tw(d, line, f, lang) > W * 0.86:
+        size -= int(2 * u)
+        f = font(lang, size, "black")
+    y = int(104 * u)
+    for row in wrap(d, line, f, lang, int(W * 0.86)):
+        d.text((W / 2, y), row, font=f, fill=text_col + (255,),
+               anchor="ma", **_kw(lang))
+        y += int(size * (1.16 if lang == "en" else 1.36))
+    y += int(52 * u)
+
+    k = screen.width / float(box_ref_width)
+    crops = [screen.crop(tuple(int(v * k) for v in box)) for box in boxes]
+    # One scale for every strip, so the zoomed parts keep their true relative
+    # sizes: the widest crop sets the frame width.
+    n = len(crops)
+    min_gap = int(24 * u)
+    avail = H - y - min_gap * (n - 1)
+    scale = W / float(max(c.width for c in crops))
+    heights = [int(c.height * scale) for c in crops]
+    if sum(heights) > avail:
+        scale *= avail / float(sum(heights))
+        heights = [int(c.height * scale) for c in crops]
+    # Whatever height is left becomes the air between strips, so the stack
+    # lands on the bottom edge instead of leaving bare ground under it.
+    gap = min_gap + max(0, (avail - sum(heights)) // max(1, n - 1))
+    oy = y
+    for crop, h in zip(crops, heights):
+        img.paste(crop.resize((W, h), Image.LANCZOS), (0, oy))
+        oy += h + gap
+    return img.convert("RGB")
+
+
 def header_img(W: int, H: int, palette, lang: str, title_lines: list[str],
                sub: str, chips: list[str], screens: list[Image.Image]) -> Image.Image:
     top, bottom, accent, text_col = palette

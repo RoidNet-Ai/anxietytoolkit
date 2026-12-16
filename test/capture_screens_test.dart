@@ -86,6 +86,7 @@ Future<void> _capture(
   required bool arabic,
   required Widget page,
   Future<void> Function(WidgetTester tester)? seed,
+  double pixelRatio = 3.0,
 }) async {
   final key = GlobalKey();
   final prefs = await SharedPreferences.getInstance();
@@ -120,7 +121,7 @@ Future<void> _capture(
       tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
   final file = File(path);
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     expect(bytes, isNotNull);
     file.parent.createSync(recursive: true);
@@ -152,6 +153,7 @@ void main() {
       ('10', () => const PatternPage()),
       ('11', () => const PaywallPage()),
       ('12', () => const OnboardingPage()),
+      ('13', () => const BreathePage()),
     ];
 
     for (final (index, build) in screens) {
@@ -164,7 +166,20 @@ void main() {
           path: 'fastlane/screenshots/$loc/raw/$index.png',
           arabic: arabic,
           page: build(),
-          seed: index == '03'
+          pixelRatio: index == '13' ? 6.0 : 3.0,
+          seed: index == '13'
+              ? (t) async {
+                  // a session mid-practice: tap Start, then let the clock run
+                  // so the phase, the count and the circle are all live
+                  final start = find.byType(FilledButton).first;
+                  await t.ensureVisible(start);
+                  await t.pump(const Duration(milliseconds: 200));
+                  await t.tap(start);
+                  for (var i = 0; i < 6; i++) {
+                    await t.pump(const Duration(seconds: 1));
+                  }
+                }
+              : index == '03'
               ? (t) async {
                   final answers = arabic
                       ? const [

@@ -240,7 +240,7 @@ class _CheckIn extends ConsumerWidget {
                       side: BorderSide(color: p.plum, width: 1.6),
                       foregroundColor: p.plum,
                       shape: const StadiumBorder(),
-                      textStyle: const TextStyle(
+                      textStyle: theme.textTheme.labelLarge?.copyWith(
                           fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                     child: Text(context.tr('checkInPanic')),

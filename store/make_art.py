@@ -332,6 +332,18 @@ FRAMES = {'en': [('WHEN IT HITS',
          [[('كل تمرين', False)], [('مجاني.', True)]],
          'لا قفل أمام أي تمرين')]}
 
+# The zoom frame: one element blown up until it fills the frame. Raw 13 is the
+# breathe screen mid-count, captured at 6x; the box is the circle plus the
+# phase and the count, in that capture's own pixels.
+ZOOM = {
+    "en": ("It counts each breath for you.",
+           [(700, 380, 1520, 1420), (700, 1600, 1520, 2230)]),
+    # The Arabic count block sits a little lower on the screen, so its box
+    # reaches further down to keep "10 left" clear of the frame's edge.
+    "ar": ("يعدّ الأنفاس عنك.",
+           [(700, 380, 1520, 1420), (700, 1590, 1520, 2270)]),
+}
+
 SUBS = {
     "en": ("Anxiety Toolkit", "CBT skills for panic and worry",
            f"{COUNTS['n']} lessons · breathing · tools"),
@@ -344,6 +356,23 @@ def save(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.convert("RGB").save(path, "PNG", compress_level=3)
     print(f"{os.path.relpath(path, ROOT)}  {img.width}x{img.height}")
+
+
+def _payload(lang, i):
+    """The pill, headline runs and subline for frame i, counts filled in."""
+    pill, lines, sub = FRAMES[lang][i]
+    return (fill(pill),
+            [[(fill(t), a) for t, a in line] for line in lines],
+            fill(sub))
+
+
+def _frame(kind, payload, shot, W, H, lang, bleed=0.80):
+    """Render one frame at one size, whichever kind it is."""
+    if kind == "zoom":
+        line, boxes = payload
+        return K.zoom_img(shot, W, H, STORE, lang, line, boxes)
+    pill, lines, sub = payload
+    return K.compose(shot, W, H, STORE, pill, lines, sub, lang, bleed=bleed)
 
 
 def main():
@@ -363,20 +392,21 @@ def main():
             shots.append(shot)
         for i, shot in enumerate(shots, start=1):
             save(shot, f"{ROOT}/fastlane/screenshots/{loc}/raw/{i:02d}.png")
-        for i, shot in enumerate(shots):
-            pill, lines, sub = FRAMES[lang][i]
-            pill, sub = fill(pill), fill(sub)
-            lines = [[(fill(t), a) for t, a in line] for line in lines]
-            save(K.compose(shot, 1320, 2868, STORE, pill, lines, sub, lang),
+        # The zoom frame is published second, where a stranger reads it.
+        frames = [("shot", _payload(lang, i), shot)
+                  for i, shot in enumerate(shots)]
+        frames.insert(1, ("zoom", ZOOM[lang], Image.open(
+            f"{ROOT}/fastlane/screenshots/{loc}/raw/13.png").convert("RGB")))
+        for i, (kind, payload, shot) in enumerate(frames):
+            save(_frame(kind, payload, shot, 1320, 2868, lang),
                  f"{ROOT}/fastlane/screenshots/{loc}/designed/{i + 1:02d}.png")
-            save(K.compose(shot, 1179, 2556, STORE, pill, lines, sub, lang),
-                 f"{ROOT}/fastlane/screenshots/{loc}/designed-1179x2556/{i + 1:02d}.png")
-            save(K.compose(shot, 2064, 2752, STORE, pill, lines, sub, lang,
-                           bleed=0.72),
+            save(_frame(kind, payload, shot, 1179, 2556, lang),
+                 f"{ROOT}/fastlane/screenshots/{loc}/designed-1179x2556/"
+                 f"{i + 1:02d}.png")
+            save(_frame(kind, payload, shot, 2064, 2752, lang, bleed=0.72),
                  f"{ROOT}/fastlane/screenshots/{loc}/ipad13/{i + 1:02d}.png")
             if i < 8:
-                save(K.compose(shot, 1080, 1920, STORE, pill, lines, sub, lang,
-                               bleed=0.78),
+                save(_frame(kind, payload, shot, 1080, 1920, lang, bleed=0.78),
                      f"{ROOT}/fastlane/metadata/android/{play}/images/"
                      f"phoneScreenshots/designed/{i + 1:02d}.png")
         brand, tagline, chips = SUBS[lang]
