@@ -349,14 +349,3 @@ def trim_bottom(img: Image.Image, pad: int = 40) -> Image.Image:
             break
         last -= 1
     return img.crop((0, 0, w, min(h, last + pad)))
-
-
-def icon_img(size: int, palette, glyph_drawer) -> Image.Image:
-    """App icon: rounded-square brand gradient with a simple drawn glyph."""
-    top, bottom, accent, _ = palette
-    base = vertical(size, size, top, bottom).convert("RGBA")
-    glow = radial_glow(int(size * 1.2), (255, 255, 255), 40)
-    base.alpha_composite(glow, (int(-size * 0.1), int(-size * 0.2)))
-    d = ImageDraw.Draw(base)
-    glyph_drawer(d, size, accent)
-    return rounded(base, int(size * 0.225))
