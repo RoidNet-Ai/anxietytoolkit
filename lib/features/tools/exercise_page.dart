@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/tool_art.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -15,6 +16,9 @@ class ExercisePage extends ConsumerStatefulWidget {
 }
 
 class _ExercisePageState extends ConsumerState<ExercisePage> {
+  /// One field per screen, so a thought record is four short steps instead of a
+  /// form that looks like homework.
+  int _step = 0;
   late final WrittenExercise _exercise;
   late final List<TextEditingController> _controllers;
 
@@ -68,19 +72,59 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
         children: [
           Text(_exercise.sub(ar), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 14),
-          for (var i = 0; i < fields.length; i++) ...[
-            TextField(
-              controller: _controllers[i],
-              minLines: 1,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: fields[i],
-                border: const OutlineInputBorder(),
-              ),
+          ToolArt(figure: figureForTool(_exercise.id), height: 120),
+          const SizedBox(height: 10),
+          Text(
+            context.tr('stepOf', {
+              'a': '${_step + 1}',
+              'b': '${fields.length}',
+            }),
+            style: theme.textTheme.labelLarge
+                ?.copyWith(color: theme.colorScheme.primary),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: (_step + 1) / fields.length,
+              minHeight: 8,
+              backgroundColor:
+                  theme.colorScheme.primary.withValues(alpha: 0.15),
             ),
-            const SizedBox(height: 12),
-          ],
-          FilledButton(onPressed: _save, child: Text(context.tr('save'))),
+          ),
+          const SizedBox(height: 14),
+          Text(fields[_step], style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _controllers[_step],
+            minLines: 3,
+            maxLines: 6,
+            decoration: const InputDecoration(border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              if (_step > 0) ...[
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => setState(() => _step -= 1),
+                    child: Text(context.tr('back')),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: FilledButton(
+                  onPressed: _step == fields.length - 1
+                      ? _save
+                      : () => setState(() => _step += 1),
+                  child: Text(_step == fields.length - 1
+                      ? context.tr('save')
+                      : context.tr('next')),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 22),
           Text(context.tr('history'), style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
