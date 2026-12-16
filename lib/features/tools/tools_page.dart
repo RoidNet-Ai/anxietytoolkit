@@ -148,7 +148,7 @@ class _ToolCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (count > 0)
-            Pill(label: context.d('$count'))
+            Pill(label: context.plural('entries', count))
           else
             Icon(Icons.arrow_forward_ios_rounded, size: 15, color: p.plum),
         ],

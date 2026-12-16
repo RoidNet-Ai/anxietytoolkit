@@ -217,6 +217,8 @@ class Strings {
       'days_two': 'two days',
       'days_few': '{n} days',
       'days_many': '{n} days',
+      'entries_one': '1 entry',
+      'entries_other': '{n} entries',
       'days_zero': 'no days',
     },
     'ar': {
@@ -370,6 +372,11 @@ class Strings {
       'days_two': 'يومان',
       'days_few': '{n} أيام',
       'days_many': '{n} يومًا',
+      'entries_one': 'مدخل واحد',
+      'entries_other': '{n} مدخل',
+      'entries_two': 'مدخلان',
+      'entries_few': '{n} مدخلات',
+      'entries_many': '{n} مدخلًا',
       'days_zero': 'لا أيام',
     },
   };

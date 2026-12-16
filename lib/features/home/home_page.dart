@@ -201,8 +201,10 @@ class _CheckIn extends ConsumerWidget {
                   ],
                 ),
               ),
+              // The pill counts days, so it says days: a bare 14 beside a sun
+              // leaves the reader to guess what is being counted.
               Pill(
-                label: context.d('${state.panicFreeDays}'),
+                label: context.plural('days', state.panicFreeDays),
                 icon: Icons.wb_sunny_outlined,
                 solid: true,
               ),
