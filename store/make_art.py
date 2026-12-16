@@ -336,12 +336,13 @@ FRAMES = {'en': [('WHEN IT HITS',
 # breathe screen mid-count, captured at 6x; the box is the circle plus the
 # phase and the count, in that capture's own pixels.
 ZOOM = {
+    # Both languages crop the same region of the screen: the circle, and the
+    # count block below it. The circle and the count are pixels from the live
+    # session; the divider between the two strips is the brand ground.
     "en": ("It counts each breath for you.",
-           [(790, 470, 1430, 1110), (660, 1555, 1560, 2215)]),
-    # The Arabic count block sits a little lower on the screen, so its box
-    # reaches further down to keep "cycles left" clear of the frame's edge.
+           [(790, 300, 1430, 1110), (660, 1460, 1560, 2205)]),
     "ar": ("يعدّ الأنفاس عنك.",
-           [(790, 470, 1430, 1110), (640, 1540, 1580, 2195)]),
+           [(790, 300, 1430, 1110), (660, 1460, 1560, 2205)]),
 }
 
 SUBS = {

@@ -248,30 +248,27 @@ def zoom_img(screen: Image.Image, W: int, H: int, palette, lang: str,
     y += int(52 * u)
 
     k = screen.width / float(box_ref_width)
-    gap = int(min_gap * u)
+    gap_min = int(min_gap * u)
     n = len(boxes)
-    strip_h = (H - y - gap * (n - 1)) / float(n)
-    aspect = strip_h / W
     cores = [tuple(v * k for v in box) for box in boxes]
-    wc = max(max(c[2] - c[0], (c[3] - c[1]) / aspect) for c in cores)
-    wc = min(wc, float(screen.width))
-    ch = min(wc * aspect, float(screen.height))
-    crops = []
-    pad = ch * 0.03
-    for x0, y0, x1, y1 in cores:
-        cx = (x0 + x1) / 2
-        cx = min(max(cx, wc / 2), screen.width - wc / 2)
-        # The spare height goes above the part, not below it: whatever follows
-        # it on the screen (a paragraph of notes) must not creep into the frame.
-        bottom = min(y1 + pad, float(screen.height))
-        top = max(bottom - ch, 0.0)
-        crops.append(screen.crop((int(cx - wc / 2), int(top),
-                                  int(cx + wc / 2), int(top + ch))))
-    hh = int(strip_h)
+    spans = [c[3] - c[1] for c in cores]
+    # One scale for every part, so their true relative sizes hold. It is capped
+    # by the widest part (which must fit the frame's width) and by the height
+    # the parts need together; whatever height is left becomes the divider.
+    scale = min(W / max(c[2] - c[0] for c in cores),
+                (H - y - gap_min * (n - 1)) / sum(spans))
+    wc = W / scale
+    heights = [int(sp * scale) for sp in spans]
+    gap = gap_min + int(max(0, (H - y - sum(heights) - gap_min * (n - 1))
+                            / max(1, n - 1)))
     oy = y
-    for crop in crops:
-        img.paste(crop.resize((W, hh), Image.LANCZOS), (0, oy))
-        oy += hh + gap
+    for (x0, y0, x1, y1), h in zip(cores, heights):
+        cx = min(max((x0 + x1) / 2, wc / 2), screen.width - wc / 2)
+        top = min(max(y0, 0.0), screen.height - h / scale)
+        crop = screen.crop((int(cx - wc / 2), int(top),
+                            int(cx + wc / 2), int(top + h / scale)))
+        img.paste(crop.resize((W, h), Image.LANCZOS), (0, oy))
+        oy += h + gap
     return img.convert("RGB")
 
 
