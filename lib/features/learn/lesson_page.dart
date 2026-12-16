@@ -35,7 +35,6 @@ class LessonPage extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Container(
-            height: 152,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(26),
               border: Border.all(color: p.line),
@@ -46,20 +45,34 @@ class LessonPage extends ConsumerWidget {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const PaperGrain(spacing: 18, opacity: 0.06),
-                Illustration(scene: sceneForStage(lesson.stage), height: 152),
-                PositionedDirectional(
-                  start: 14,
-                  bottom: 12,
-                  child: Pill(
-                    label: ar ? stage.titleAr : stage.titleEn,
-                    icon: Icons.auto_stories_rounded,
-                    // Solid, so the drawing underneath cannot show through
-                    // the label and mark the words.
-                    solid: true,
+                // The drawing is the subject of the panel, so nothing sits on
+                // top of it: the stage label goes under the art.
+                // The drawing fills the panel width, so its ground reaches the
+                // panel edges instead of sitting in a box inside them.
+                AspectRatio(
+                  aspectRatio: 320 / 190,
+                  child: ClipRect(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const PaperGrain(spacing: 18, opacity: 0.06),
+                        Illustration(
+                            scene: sceneForStage(lesson.stage), height: 152),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 12),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Pill(
+                      label: ar ? stage.titleAr : stage.titleEn,
+                      icon: Icons.auto_stories_rounded,
+                    ),
                   ),
                 ),
               ],
