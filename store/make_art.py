@@ -134,7 +134,7 @@ T = {
         "next": "Next",
         "groundWhy": "Why counting works",
         "groundWhyBody": "It occupies the part of the mind that was predicting, and forces the senses to report.",
-        "learnKicker": "18 lessons",
+        "learnKicker": f"{COUNTS['n']} lessons",
         "learnTitle": "The programme",
         "learnSub": "Four stages. One lesson a day is enough.",
         "stages": [
@@ -228,7 +228,7 @@ T = {
         "next": "التالي",
         "groundWhy": "لماذا يعمل العدّ",
         "groundWhyBody": "يشغل الجزء الذي كان يتوقع، ويجبر الحواس على الإبلاغ.",
-        "learnKicker": "18 درسًا",
+        "learnKicker": f"{COUNTS['n']} درسًا",
         "learnTitle": "البرنامج",
         "learnSub": "أربع مراحل. درس واحد في اليوم يكفي.",
         "stages": [
@@ -329,9 +329,9 @@ FRAMES = {'en': [('RIGHT NOW',
 
 SUBS = {
     "en": ("Anxiety Toolkit", "Something to do with it",
-           "18 lessons · breathing · tools"),
+           f"{COUNTS['n']} lessons · breathing · tools"),
     "ar": ("عدة القلق", "شيء تفعله به",
-           "18 درسًا · تنفس · أدوات"),
+           f"{COUNTS['n']} درسًا · تنفس · أدوات"),
 }
 
 
@@ -385,9 +385,9 @@ def main():
                      f"phoneScreenshots/designed/{i + 1:02d}.png")
         brand, tagline, chips = SUBS[lang]
         save(K.header_img(3840, 1646, STORE, lang, [brand], tagline,
-                          ["18 lessons", "Always free", "EN + AR"]
+                          [f"{COUNTS['n']} lessons", "Always free", "EN + AR"]
                           if lang == "en"
-                          else ["18 درسًا", "مجاني", "عربي وإنجليزي"],
+                          else [f"{COUNTS['n']} درسًا", "مجاني", "عربي وإنجليزي"],
                           shots),
              f"{ROOT}/fastlane/screenshots/{loc}/designed/header-3840x1646.png")
         save(K.search_img(3840, 2560, STORE, lang, tagline,
