@@ -8,3 +8,7 @@ android/key.properties
 *.jks
 *.keystore
 play-sa.json
+
+# python bytecode from the store art scripts
+__pycache__/
+*.pyc
