@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import '../../core/data/counts.dart';
 import '../../core/state/app_state.dart';
 
 /// First run: what the toolkit is, and one button. No sign-up, no questions,
@@ -44,7 +45,7 @@ class OnboardingPage extends ConsumerWidget {
                               color: theme.colorScheme.primary, size: 28),
                           const SizedBox(width: 12),
                           Expanded(
-                              child: Text(context.tr(k),
+                              child: Text(context.tr(k, copyCounts),
                                   style: theme.textTheme.bodyLarge)),
                         ],
                       ),

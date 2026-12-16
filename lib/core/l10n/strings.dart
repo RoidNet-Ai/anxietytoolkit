@@ -76,7 +76,7 @@ class Strings {
       'welcomeSub':
           'A set of CBT skills for panic and worry: breathing that works, grounding, thought records, and a ladder back to the things you avoid.',
       'welcomeB1': 'Practices that work in the moment, always free',
-      'welcomeB2': '18 lessons in four stages',
+      'welcomeB2': '{n} lessons in {s} stages',
       'welcomeB3': 'Everything stays on this phone',
       'onboardingDone': 'Start',
       // now / home
@@ -149,7 +149,7 @@ class Strings {
       'ladderDone': 'Mark as done',
       // learn
       'learnTitle': 'The programme',
-      'learnSub': '18 lessons in four stages. One a day is enough.',
+      'learnSub': '{n} lessons in {s} stages. One a day is enough.',
       'learnFree': '{a} of {b} lessons free',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
@@ -188,7 +188,7 @@ class Strings {
       'paywallTitle': 'Unlock the whole programme',
       'paywallSub':
           'One payment, no subscription, no renewal. It removes every ad too.',
-      'paywallBullet1': 'All 18 lessons, including the exposure work',
+      'paywallBullet1': 'All {n} lessons, including the exposure work',
       'paywallBullet2': 'Every practice and every tool stays free',
       'paywallBullet3': 'No ads, ever',
       'paywallCta': 'Unlock once',
@@ -237,7 +237,7 @@ class Strings {
       'welcomeSub':
           'مجموعة مهارات معرفية سلوكية للهلع والقلق: تنفس يعمل، وتأريض، وسجل أفكار، وسلّم يعيدك إلى ما تتجنبه.',
       'welcomeB1': 'تمارين تعمل في اللحظة، ومجانية دائمًا',
-      'welcomeB2': '18 درسًا في أربع مراحل',
+      'welcomeB2': '{n} درسًا في {s} مراحل',
       'welcomeB3': 'كل شيء يبقى على هذا الهاتف',
       'onboardingDone': 'ابدأ',
       'nowKicker': 'الآن',
@@ -342,7 +342,7 @@ class Strings {
       'termsOfUse': 'شروط الاستخدام',
       'paywallTitle': 'افتح البرنامج كاملًا',
       'paywallSub': 'دفعة واحدة، بلا اشتراك ولا تجديد. وتزيل كل الإعلانات أيضًا.',
-      'paywallBullet1': 'كل الدروس الـ18، بما فيها عمل التعرّض',
+      'paywallBullet1': 'كل الدروس الـ{n}، بما فيها عمل التعرّض',
       'paywallBullet2': 'كل تمرين وكل أداة تبقى مجانية',
       'paywallBullet3': 'بلا إعلانات إطلاقًا',
       'paywallCta': 'افتح مرة واحدة',

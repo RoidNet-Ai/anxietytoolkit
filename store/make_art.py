@@ -11,6 +11,7 @@ off the bottom. EN + AR, iPhone, iPad and Play sets. Nothing is uploaded.
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -20,6 +21,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import artkit as K  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Counts come from store/counts.json, written by test/counts_test.dart from the
+# app's own data, so a number in a frame cannot drift from the app.
+COUNTS = json.load(open(f"{ROOT}/store/counts.json", encoding="utf-8"))
+
+
+def fill(text):
+    """Formats {n}-style placeholders in a frame line from COUNTS."""
+    return text.format(**COUNTS) if isinstance(text, str) else text
+
 
 # ---------------------------------------------------------------- brand
 STORE = ((0x0B, 0x2F, 0x31), (0x1D, 0x5C, 0x59), (0x7F, 0xD8, 0xC8),
@@ -278,7 +289,7 @@ FRAMES = {'en': [('RIGHT NOW',
         ('GROUNDING',
          [[('Back in', False)], [('the room.', True)]],
          '5-4-3-2-1, out loud'),
-        ('18 LESSONS',
+        ('{n} LESSONS',
          [[('CBT skills,', False)], [('in order.', True)]],
          'Four stages, one a day'),
         ('YOUR RECORD',
@@ -358,6 +369,8 @@ def main():
             save(shot, f"{ROOT}/fastlane/screenshots/{loc}/raw/{i:02d}.png")
         for i, shot in enumerate(shots):
             pill, lines, sub = FRAMES[lang][i]
+            pill, sub = fill(pill), fill(sub)
+            lines = [[(fill(t), a) for t, a in line] for line in lines]
             save(K.compose(shot, 1320, 2868, STORE, pill, lines, sub, lang),
                  f"{ROOT}/fastlane/screenshots/{loc}/designed/{i + 1:02d}.png")
             save(K.compose(shot, 1179, 2556, STORE, pill, lines, sub, lang),

@@ -6,6 +6,7 @@ import '../../core/ads/rewarded_ad.dart';
 import '../../core/billing/billing.dart';
 import '../../core/billing/gating.dart';
 import '../../core/data/lessons.dart';
+import '../../core/data/counts.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 
@@ -26,7 +27,8 @@ class LearnPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(context.tr('learnSub'), style: theme.textTheme.bodyMedium),
+          Text(context.tr('learnSub', copyCounts),
+              style: theme.textTheme.bodyMedium),
           const SizedBox(height: 4),
           Text(
             context.tr('learnFree', {
