@@ -27,7 +27,6 @@ const Map<String, Set<String>> _homographs = {
   'افحص': {'أفحص', 'افحص'},
   'اهدا': {'أهدأ', 'اهدأ'}, // calmer / calm down
   'احتاج': {'أحتاج', 'احتاج'}, // I need / he needed
-  'اقرا': {'اقرأ', 'إقرأ'}, // read / the academy's name
 };
 
 /// Words that must carry a hamza wherever they appear.
@@ -39,6 +38,13 @@ const List<String> _mustHaveHamza = [
   'إعداد', 'الإعدادات', 'إرسال', 'الإرسال', 'إنذار', 'الإنذار', 'إيقاع',
   'مسؤول', 'رؤية', 'مئتان', 'مسألة', 'الأسئلة', 'أشياء', 'الأشياء',
 ];
+
+/// Spellings that are always wrong, whatever else appears: the imperative of
+/// قرأ takes a bare alef, the form the academy writes its own name with
+/// (roidnet.com/links/iqra.html reads «أكاديمية اقرأ وارتق»).
+const Map<String, String> _neverSpellings = {
+  'إقرأ': 'اقرأ',
+};
 
 String _key(String word) => word
     .replaceAll('أ', 'ا')
@@ -105,6 +111,17 @@ void main() {
     }
     expect(failures, isEmpty,
         reason: 'same word spelled more than one way: ${failures.join('; ')}');
+  });
+
+  test('no word carries a hamza it should not', () {
+    final failures = <String>[];
+    for (final entry in _neverSpellings.entries) {
+      if (all.contains(entry.key)) {
+        failures.add('«${entry.key}» should be «${entry.value}» '
+            '(${_where(byFile, {entry.key})})');
+      }
+    }
+    expect(failures, isEmpty, reason: failures.join('; '));
   });
 
   test('a word that needs a hamza never loses it', () {

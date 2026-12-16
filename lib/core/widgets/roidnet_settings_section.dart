@@ -32,7 +32,7 @@ const Map<String, Map<String, String>> _roidnetStrings = {
     'shareText': 'جرّب هذا التطبيق:',
     'apps': 'المزيد من تطبيقات رويد نت',
     'channel': 'قناة تطبيقاتنا (واتساب)',
-    'iqra': 'دورات أكاديمية إقرأ',
+    'iqra': 'دورات أكاديمية اقرأ',
     'privacy': 'سياسة الخصوصية',
     'terms': 'شروط الاستخدام',
     'dev': 'تطوير RoidNet',
