@@ -306,7 +306,7 @@ class Strings {
       'ladderFear': 'مقدار الخوف (0-10)',
       'ladderDone': 'ضع علامة منفّذة',
       'learnTitle': 'البرنامج',
-      'learnSub': '18 درسًا في أربع مراحل. درس واحد في اليوم يكفي.',
+      'learnSub': '{n} درسًا في {s} مراحل. درس واحد في اليوم يكفي.',
       'learnFree': '{a} من {b} درسًا مجانًا',
       'lessonLocked': 'مقفل',
       'lessonLockedBody':
