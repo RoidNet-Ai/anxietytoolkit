@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/tool_art.dart';
 import '../../core/data/tools.dart';
+import '../../core/l10n/bidi.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 
@@ -148,10 +149,26 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
                           i++)
                         if (entry.values[i].isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              '${fields[i]}: ${entry.values[i]}',
-                              style: theme.textTheme.bodyMedium,
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // The label on its own line, the answer under
+                                // it and bidi-isolated, so an English answer
+                                // inside an Arabic screen keeps its own
+                                // direction and wraps instead of clipping.
+                                Text(
+                                  fields[i],
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                      color: theme.colorScheme.primary),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  bidiIsolated(entry.values[i]),
+                                  style: theme.textTheme.bodyMedium,
+                                  softWrap: true,
+                                ),
+                              ],
                             ),
                           ),
                       Align(

@@ -30,6 +30,11 @@ const double _height = 2290;
 /// A used app, so the screens show real content instead of empty states.
 String _seed() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "entries": [{"exerciseId": "panic_log", "date": "2026-08-14", "values": ["On the tram", "heart racing", "I am going to collapse", "18 minutes", "counted backwards from 100"]}, {"exerciseId": "panic_log", "date": "2026-09-09", "values": ["Supermarket queue", "tight chest", "they will see me", "12 minutes", "left and walked outside"]}, {"exerciseId": "panic_log", "date": "2026-10-21", "values": ["At my desk", "dizzy", "something is wrong with me", "9 minutes", "slow exhale, told my manager"]}, {"exerciseId": "panic_log", "date": "2026-11-18", "values": ["Cinema, before the film", "hot face", "I will have to run out", "7 minutes", "stayed, long exhale"]}, {"exerciseId": "panic_log", "date": "2026-12-06", "values": ["Bus home", "tight chest", "here it comes again", "5 minutes", "long exhale, stayed on the bus"]}, {"exerciseId": "ladder_step", "date": "2026-11-02", "values": ["Supermarket", "Go in for one item at a quiet hour", "7", "Queued, no panic", "The queue was fine"]}, {"exerciseId": "ladder_step", "date": "2026-11-30", "values": ["Supermarket", "Full weekly shop at 6pm", "6", "Shaky but stayed", "Shaky passes"]}, {"exerciseId": "ladder_step", "date": "2026-12-13", "values": ["Cinema", "Sit at the aisle for a whole film", "5", "Stayed to the end", "Aisle seat is enough"]}], "readLessons": [1, 2, 3, 4, 5, 6, 7, 8], "rewardedExtra": 0, "breathingSessions": 23, "breathingSeconds": 940, "panicFreeDays": 14, "lastCheckIn": "2026-12-15"});
 
+
+/// The same record in Arabic, so an Arabic screenshot shows Arabic answers
+/// instead of English answers inside Arabic labels.
+String _seedAr() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "entries": [{"exerciseId": "panic_log", "date": "2026-08-14", "values": ["في الترام", "تسارع القلب", "سأسقط", "18 دقيقة", "عدّ عكسي من 100"]}, {"exerciseId": "panic_log", "date": "2026-09-09", "values": ["طابور السوق", "ضيق في الصدر", "سيرونني", "12 دقيقة", "خرجت ومشيت في الخارج"]}, {"exerciseId": "panic_log", "date": "2026-10-21", "values": ["على مكتبي", "دوار", "شيء خطأ في جسدي", "9 دقائق", "نفس طويل، وأخبرت مديري"]}, {"exerciseId": "panic_log", "date": "2026-11-18", "values": ["السينما قبل الفيلم", "حرارة في الوجه", "سأضطر للخروج", "7 دقائق", "بقيت، ونفس طويل"]}, {"exerciseId": "panic_log", "date": "2026-12-06", "values": ["في الباص إلى البيت", "ضيق في الصدر", "ها هي تأتي مرة أخرى", "5 دقائق", "نفس طويل، وبقيت في الباص"]}, {"exerciseId": "ladder_step", "date": "2026-11-02", "values": ["السوق", "ادخل لشراء شيء واحد في ساعة هادئة", "7", "وقفت في الطابور بلا هلع", "الطابور كان عاديًا"]}, {"exerciseId": "ladder_step", "date": "2026-11-30", "values": ["السوق", "تسوّق الأسبوع كاملًا في السادسة مساءً", "6", "ارتجفت لكنني بقيت", "الارتجاف يمر"]}, {"exerciseId": "ladder_step", "date": "2026-12-13", "values": ["السينما", "اجلس عند الممر لفيلم كامل", "5", "بقيت حتى النهاية", "مقعد الممر يكفي"]}], "readLessons": [1, 2, 3, 4, 5, 6, 7, 8], "rewardedExtra": 0, "breathingSessions": 23, "breathingSeconds": 940, "panicFreeDays": 14, "lastCheckIn": "2026-12-15"});
+
 /// Material icons are not in the test bundle, so a capture without this draws
 /// empty squares where every icon should be. The font ships with the SDK.
 Future<void> _loadIconFont() async {
@@ -136,7 +141,7 @@ void main() {
     for (final (index, build) in screens) {
       testWidgets('capture $loc $index', (tester) async {
         SharedPreferences.setMockInitialValues({
-          'anxietytoolkit_state_v1': _seed(),
+          'anxietytoolkit_state_v1': arabic ? _seedAr() : _seed(),
         });
         await _capture(
           tester,
