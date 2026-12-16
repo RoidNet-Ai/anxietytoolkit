@@ -351,6 +351,7 @@ class AppTheme {
       bodySmall: t(null, size: 13.5, height: 1.5),
       labelLarge: t(null, size: 14, weight: FontWeight.w800, height: 1.2),
       labelMedium: t(null, size: 12.5, weight: FontWeight.w700, height: 1.2),
+      labelSmall: t(null, size: 11.5, weight: FontWeight.w700, height: 1.3),
     ).apply(fontFamilyFallback: fallback);
 
     return base.copyWith(

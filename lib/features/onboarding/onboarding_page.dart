@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/illustration.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/data/counts.dart';
 import '../../core/state/app_state.dart';
@@ -22,8 +23,7 @@ class OnboardingPage extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                 children: [
-                  Icon(Icons.spa_outlined,
-                      size: 72, color: theme.colorScheme.primary),
+                  const ScenePanel(scene: Scene.sunrise, height: 190),
                   const SizedBox(height: 24),
                   Text(context.tr('welcomeTitle'),
                       style: theme.textTheme.headlineMedium),
@@ -41,8 +41,8 @@ class OnboardingPage extends ConsumerWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.check_circle,
-                              color: theme.colorScheme.primary, size: 28),
+                          Icon(Icons.check_circle_rounded,
+                              color: theme.colorScheme.primary, size: 26),
                           const SizedBox(width: 12),
                           Expanded(
                               child: Text(context.tr(k, copyCounts),
@@ -55,13 +55,16 @@ class OnboardingPage extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: FilledButton(
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
                 onPressed: () async {
                   await ref.read(toolkitProvider.notifier).setOnboarded();
                   if (!context.mounted) return;
                   context.go('/disclaimer');
-                },
-                child: Text(context.tr('onboardingDone')),
+                  },
+                  child: Text(context.tr('onboardingDone')),
+                ),
               ),
             ),
           ],

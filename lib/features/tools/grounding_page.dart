@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_widgets.dart';
 
 /// 5-4-3-2-1, one sense at a time, with a field for each thing so the eyes and
 /// hands are busy as well as the attention.
@@ -36,50 +39,64 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final finished = _step >= groundingSteps.length;
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('groundTitle'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: finished
             ? [
-                const SizedBox(height: 40),
-                Icon(Icons.spa_outlined,
-                    size: 64, color: theme.colorScheme.primary),
+                const ScenePanel(scene: Scene.sunrise, height: 170),
                 const SizedBox(height: 18),
                 Text(context.tr('groundFinished'),
-                    style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 20),
+                    style: theme.textTheme.displaySmall),
+                const SizedBox(height: 18),
                 FilledButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(context.tr('done')),
                 ),
               ]
             : [
-                Text(context.tr('groundSub'),
-                    style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 10),
                 Text(
-                  '${groundingSteps[_step].count}',
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(color: theme.colorScheme.primary),
+                  context.tr('groundSub'),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
                 ),
-                Text(
-                  ar ? groundingSteps[_step].ar : groundingSteps[_step].en,
-                  style: theme.textTheme.headlineSmall,
+                const SizedBox(height: 12),
+                _CountCard(
+                  count: groundingSteps[_step].count,
+                  label: ar
+                      ? groundingSteps[_step].ar
+                      : groundingSteps[_step].en,
                 ),
                 const SizedBox(height: 16),
-                for (final c in _controllersFor(_step)) ...[
+                for (final (i, c) in _controllersFor(_step).indexed) ...[
                   TextField(
                     controller: c,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      prefixText: '${context.d('${i + 1}')}  ',
                     ),
                   ),
                   const SizedBox(height: 10),
                 ],
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: (_step + 1) / groundingSteps.length,
+                  ),
+                ),
                 const SizedBox(height: 10),
+                Text(
+                  context.tr('stepOf', {
+                    'a': context.d('${_step + 1}'),
+                    'b': context.d('${groundingSteps.length}'),
+                  }),
+                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+                ),
+                const SizedBox(height: 14),
                 FilledButton(
                   onPressed: () => setState(() => _step += 1),
                   child: Text(context.tr(
@@ -87,13 +104,58 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                           ? 'done'
                           : 'groundDone')),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  '${_step + 1} / ${groundingSteps.length}',
-                  style: theme.textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
               ],
+      ),
+    );
+  }
+}
+
+/// The count for this sense, drawn as the things themselves: five dots to
+/// count, then four, then three.
+class _CountCard extends StatelessWidget {
+  const _CountCard({required this.count, required this.label});
+
+  final int count;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = AppPalette.of(context);
+    return PaperCard(
+      tinted: true,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(context.d('$count'), style: AppType.display1(p.plum)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(label, style: theme.textTheme.titleLarge),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < count; i++)
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p.apricot.withValues(alpha: 0.85),
+                    border: Border.all(color: p.plum.withValues(alpha: 0.35)),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

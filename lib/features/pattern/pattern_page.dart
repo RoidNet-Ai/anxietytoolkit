@@ -78,9 +78,11 @@ class PatternPage extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Container(
-                                      height: 58 * (entry.value / peak),
+                                      height: 4 + 54 * (entry.value / peak),
                                       decoration: BoxDecoration(
-                                        color: theme.colorScheme.primary,
+                                        color: entry.value == 0
+                                            ? theme.colorScheme.primaryContainer
+                                            : theme.colorScheme.primary,
                                         borderRadius:
                                             const BorderRadius.vertical(
                                                 top: Radius.circular(4)),
@@ -118,6 +120,9 @@ class PatternPage extends ConsumerWidget {
                       _row(context, 'patternPredicted',
                           context.d('$predicted')),
                     const SizedBox(height: 12),
+                    Text(context.tr('patternBreathe'),
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 6),
                     _row(context, 'patternSessions',
                         context.d('${state.breathingSessions}')),
                     _row(context, 'patternMinutes',

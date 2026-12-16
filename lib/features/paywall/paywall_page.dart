@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/illustration.dart';
 import '../../core/billing/billing.dart';
 import '../../core/l10n/strings.dart';
 
@@ -43,8 +44,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
         children: [
-          Icon(Icons.nightlight_round,
-              size: 64, color: theme.colorScheme.primary),
+          const ScenePanel(scene: Scene.openDoor, height: 170),
           const SizedBox(height: 18),
           Text(context.tr('paywallTitle'),
               style: theme.textTheme.headlineMedium),

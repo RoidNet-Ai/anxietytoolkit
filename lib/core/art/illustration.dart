@@ -573,9 +573,9 @@ class ScenePainter extends CustomPainter {
     // A bloom opening: the shape the breath makes, six petals at a time.
     final centre = Offset(_w * 0.5, 96);
     for (var ring = 2; ring >= 0; ring--) {
-      final distance = 20.0 + ring * 20;
-      final petalW = 34.0 - ring * 6;
-      final petalH = 20.0 - ring * 3;
+      final distance = 30.0 + ring * 30;
+      final petalW = 52.0 - ring * 9;
+      final petalH = 30.0 - ring * 4;
       final tone = ring == 0
           ? palette.apricot
           : ring == 1
@@ -595,10 +595,10 @@ class ScenePainter extends CustomPainter {
         c.restore();
       }
     }
-    c.drawCircle(centre, 13, _fill(palette.plum));
+    c.drawCircle(centre, 18, _fill(palette.plum));
     c.drawCircle(
         centre,
-        34,
+        46,
         Paint()
           ..color = palette.plum.withValues(alpha: 0.30)
           ..style = PaintingStyle.stroke
