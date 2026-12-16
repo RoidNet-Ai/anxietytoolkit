@@ -220,14 +220,15 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
 
 def zoom_img(screen: Image.Image, W: int, H: int, palette, lang: str,
              line: str, boxes: list[tuple[int, int, int, int]],
-             box_ref_width: int = 2160) -> Image.Image:
-    """One frame that zooms elements of a single screen until they fill it.
+             box_ref_width: int = 2160, min_gap: int = 24) -> Image.Image:
+    """One frame that zooms parts of a single screen until they fill it.
 
-    Each box is cropped from the capture, scaled to the frame's full width and
-    stacked with a hair of air between, so nothing is upscaled much past 2x and
-    no dead space from the screen's own layout is carried into the frame. One
-    short line sits above the stack. Boxes are in the capture's own pixels,
+    Each box is the tight bounds of one part in the capture's own pixels,
     measured against `box_ref_width` (raw 13 is captured at 6x, the rest at 3x).
+    Every part gets an equal share of the frame's height and the same scale, so
+    their true relative sizes hold, and each crop is widened to that share's
+    aspect around the part's centre rather than leaving ground at the sides.
+    One short line sits above the stack.
     """
     top, bottom, accent, text_col = palette
     u = W / 1320.0
@@ -247,24 +248,30 @@ def zoom_img(screen: Image.Image, W: int, H: int, palette, lang: str,
     y += int(52 * u)
 
     k = screen.width / float(box_ref_width)
-    crops = [screen.crop(tuple(int(v * k) for v in box)) for box in boxes]
-    # One scale for every strip, so the zoomed parts keep their true relative
-    # sizes: the widest crop sets the frame width.
-    n = len(crops)
-    min_gap = int(24 * u)
-    avail = H - y - min_gap * (n - 1)
-    scale = W / float(max(c.width for c in crops))
-    heights = [int(c.height * scale) for c in crops]
-    if sum(heights) > avail:
-        scale *= avail / float(sum(heights))
-        heights = [int(c.height * scale) for c in crops]
-    # Whatever height is left becomes the air between strips, so the stack
-    # lands on the bottom edge instead of leaving bare ground under it.
-    gap = min_gap + max(0, (avail - sum(heights)) // max(1, n - 1))
+    gap = int(min_gap * u)
+    n = len(boxes)
+    strip_h = (H - y - gap * (n - 1)) / float(n)
+    aspect = strip_h / W
+    cores = [tuple(v * k for v in box) for box in boxes]
+    wc = max(max(c[2] - c[0], (c[3] - c[1]) / aspect) for c in cores)
+    wc = min(wc, float(screen.width))
+    ch = min(wc * aspect, float(screen.height))
+    crops = []
+    pad = ch * 0.03
+    for x0, y0, x1, y1 in cores:
+        cx = (x0 + x1) / 2
+        cx = min(max(cx, wc / 2), screen.width - wc / 2)
+        # The spare height goes above the part, not below it: whatever follows
+        # it on the screen (a paragraph of notes) must not creep into the frame.
+        bottom = min(y1 + pad, float(screen.height))
+        top = max(bottom - ch, 0.0)
+        crops.append(screen.crop((int(cx - wc / 2), int(top),
+                                  int(cx + wc / 2), int(top + ch))))
+    hh = int(strip_h)
     oy = y
-    for crop, h in zip(crops, heights):
-        img.paste(crop.resize((W, h), Image.LANCZOS), (0, oy))
-        oy += h + gap
+    for crop in crops:
+        img.paste(crop.resize((W, hh), Image.LANCZOS), (0, oy))
+        oy += hh + gap
     return img.convert("RGB")
 
 

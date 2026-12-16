@@ -142,8 +142,17 @@ class _BreathePageState extends ConsumerState<BreathePage> {
             style: theme.textTheme.displaySmall,
           ),
           if (_running) ...[
-            Text(
-              context.d('$_secondsLeft'),
+            // The count is seconds left in this phase, so it says so: "4
+            // seconds", not a bare four that only the caption could explain.
+            Text.rich(
+              TextSpan(children: [
+                TextSpan(text: context.d('$_secondsLeft')),
+                TextSpan(
+                  text: ' ${context.tr('seconds')}',
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(color: p.inkSoft),
+                ),
+              ]),
               textAlign: TextAlign.center,
               style: AppType.display1(p.plum),
             ),

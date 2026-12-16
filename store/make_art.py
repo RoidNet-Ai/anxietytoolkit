@@ -337,11 +337,11 @@ FRAMES = {'en': [('WHEN IT HITS',
 # phase and the count, in that capture's own pixels.
 ZOOM = {
     "en": ("It counts each breath for you.",
-           [(700, 380, 1520, 1420), (700, 1600, 1520, 2230)]),
+           [(790, 470, 1430, 1110), (660, 1555, 1560, 2215)]),
     # The Arabic count block sits a little lower on the screen, so its box
-    # reaches further down to keep "10 left" clear of the frame's edge.
+    # reaches further down to keep "cycles left" clear of the frame's edge.
     "ar": ("يعدّ الأنفاس عنك.",
-           [(700, 380, 1520, 1420), (700, 1590, 1520, 2270)]),
+           [(790, 470, 1430, 1110), (640, 1540, 1580, 2195)]),
 }
 
 SUBS = {
