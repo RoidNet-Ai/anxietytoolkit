@@ -125,14 +125,12 @@ void main() {
     final screens = <(String, Widget Function())>[
       ('01', () => const HomePage()),
       ('02', () => const BreathePage()),
-      ('03', () => const ExercisePage(exerciseId: 'thought_record')),
-      ('04', () => const GroundingPage()),
-      ('05', () => const LearnPage()),
-      ('06', () => const PatternPage()),
-      ('07', () => const ExercisePage(exerciseId: 'panic_log')),
-      ('08', () => const ExercisePage(exerciseId: 'ladder_step')),
-      ('09', () => const SettingsPage()),
-      ('10', () => const ToolsPage()),
+      ('03', () => const GroundingPage()),
+      ('04', () => const LearnPage()),
+      ('05', () => const PatternPage()),
+      ('06', () => const ExercisePage(exerciseId: 'panic_log')),
+      ('07', () => const SettingsPage()),
+      ('08', () => const ToolsPage()),
     ];
 
     for (final (index, build) in screens) {
