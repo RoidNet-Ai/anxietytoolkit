@@ -1,11 +1,12 @@
 # Anxiety Toolkit: Panic & Worry — listing packet
 
-Everything the store forms ask for, in both languages. The copy here is the same
-copy that sits in `fastlane/metadata`, so the packet and the upload cannot drift.
+Every field the store forms ask for, in both languages. This copy is the same
+copy that sits in `fastlane/metadata`, so the packet and the upload cannot
+drift apart.
 
 ## Identity
-- Bundle / application id: `com.roidnet.anxietytoolkit`
-- Version: 1.0.0 (version code 1)
+- Application id: `com.roidnet.anxietytoolkit`
+- Version: 1.2.0 (version code 3)
 - Play category: Health & Fitness
 - App Store primary category: Health & Fitness
 
@@ -13,7 +14,7 @@ copy that sits in `fastlane/metadata`, so the packet and the upload cannot drift
 - Title (30/30): Anxiety Toolkit: Panic & Worry
 - Subtitle, iOS (29/30): CBT tools for panic and worry
 - Short description, Play (69/80): CBT tools for panic and worry: breathing, grounding, thought records.
-- Promotional text, iOS (133/170): Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 18 CBT lessons.
+- Promotional text, iOS (133/170): Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 28 CBT lessons.
 - Keywords, iOS (95/100): anxiety,panic attack,cbt,grounding,breathing,thought record,worry,exposure,panic help,calm down
 - Play tags: anxiety, panic, CBT, grounding, breathing
 
@@ -28,7 +29,7 @@ The practices are free, always. A paywall in front of a breathing exercise would
 ✅ A worry window: fifteen minutes a day for everything you are carrying, with one next step for what can be acted on.
 ✅ A panic log, so a terrifying hour becomes a pattern you can read.
 ✅ An exposure ladder: the thing you avoid, broken into steps, with how much fear you expected and what actually happened.
-✅ 18 lessons in four stages: what anxiety is doing, the body first, the thoughts, and doing the things you have been avoiding.
+✅ 28 lessons in four stages: what anxiety is doing, the body first, the thoughts, and doing the things you have been avoiding.
 ✅ A one-tap daily check-in that counts days without panic. A count, not a streak: a bad day does not erase the good ones.
 
 Everything stays on your phone. No account, no sign-in, no server copy, and it works offline.
@@ -66,7 +67,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 - Title (23/30): عدة القلق: الهلع والخوف
 - Subtitle, iOS (18/30): أدوات للهلع والقلق
 - Short description, Play (57/80): أدوات معرفية سلوكية للهلع والقلق: تنفس وتأريض وسجل أفكار.
-- Promotional text, iOS (96/170): تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 18 درسًا معرفيًا سلوكيًا.
+- Promotional text, iOS (96/170): تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 28 درسًا معرفيًا سلوكيًا.
 - Keywords, iOS (63/100): القلق,نوبة هلع,تنفس,تأريض,سجل أفكار,خوف,رهاب,استرخاء,علاج القلق
 - Play tags: القلق, نوبة هلع, تنفس
 
@@ -81,7 +82,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 ✅ موعد قلق: خمس عشرة دقيقة يوميًا لكل ما تحمله، مع خطوة تالية واحدة لما يمكن التصرف فيه.
 ✅ سجل هلع، حتى تتحول ساعة مرعبة إلى نمط يمكنك قراءته.
 ✅ سلّم تعرّض: الشيء الذي تتجنبه، مقسّمًا إلى درجات، مع مقدار الخوف المتوقع وما حدث فعلًا.
-✅ 18 درسًا في أربع مراحل: ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي كنت تتجنبها.
+✅ 28 درسًا في أربع مراحل: ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي كنت تتجنبها.
 ✅ تسجيل يومي بضغطة واحدة يعدّ الأيام بلا هلع. عدد لا سلسلة: اليوم السيئ لا يمحو الأيام الجيدة.
 
 كل شيء يبقى على هاتفك. لا حساب ولا تسجيل دخول ولا نسخة على خادم، ويعمل دون إنترنت.
@@ -102,7 +103,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 الأفكار على ورق
 ما حدث، والفكرة، وما يدعمها وما يعارضها، وجملة أعدل.
 
-18 درسًا في أربع مراحل
+28 درسًا في أربع مراحل
 ما يفعله القلق، والجسم أولًا، والأفكار، وفعل الأشياء التي تتجنبها.
 
 عدد لا نقاط
@@ -115,17 +116,14 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 
 مساعدة ذاتية فقط: ليست علاجًا ولا تشخيصًا ولا بديلًا عن طبيب أو معالج. في الأزمة اتصل برقم الطوارئ أو بخط أزمات.
 
-## Keywords, and where they come from
-The set is taken from the competitor reading in `docs/store/research.md`, not
-from guessing: it uses the terms the category leaders rank on, plus the
-long-tail task words the research found people actually search, and the Arabic
-set is the same intent written in Arabic rather than translated word for word.
+## Where the keywords come from
+Taken from the competitor reading in `docs/store/research.md`: the terms the
+category leaders rank on, plus the long-tail task words the reviews imply. No
+keyword tool was used, and there is no search-volume figure behind any of these
+words. That is a known gap, not a claim.
 
-## Content rating and policy items that need a human answer
-- Ads: AdMob integrated with empty ids, so ads stay off; if ids are filled, declare "Contains ads" and the advertising ID.
-- Purchases: one non-consumable, pro_lifetime, unlocking later lessons only; Restore a purchase is on the paywall.
-- Crisis handling: the app must not imply it replaces emergency care. Check that the description and the in-app disclaimer both say so before submitting.
-- Data safety: local only. What a person writes in a panic log never leaves the phone.
-
-## Rating answer
-Everyone / 3+ (IARC questionnaire). Mental-health content: the app is a self-help toolkit, not treatment, and the copy says so. Every practice stays free, which is also the category-safety point.
+## Content rating and policy items for a human
+- Ads: AdMob is wired with empty ids, so no ad loads in this build. If ids are filled: Play "Contains ads" plus the advertising ID in data safety; iOS ATT only if tracking is enabled.
+- Purchases: one non-consumable `pro_lifetime`, with Restore a purchase on the paywall, which Apple requires.
+- Data safety: nothing leaves the phone except the store and RevenueCat. No account, no analytics, no crash reporting.
+- Health or safety copy: the descriptions carry the same warnings the app shows, and no diagnosis or treatment claim appears anywhere.
