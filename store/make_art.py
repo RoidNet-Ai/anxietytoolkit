@@ -284,7 +284,7 @@ T = {
     },
 }
 
-FRAMES = {'en': [('RIGHT NOW',
+FRAMES = {'en': [('WHEN IT HITS',
          [[('Panic and worry,', False)], [('with a way through.', True)]],
          'Breathing, grounding, {n} lessons'),
         ('BREATHE',
@@ -308,7 +308,7 @@ FRAMES = {'en': [('RIGHT NOW',
         ('YOUR TOOLKIT',
          [[('Every practice', False)], [('stays free.', True)]],
          'No paywall in front of help')],
- 'ar': [('الآن',
+ 'ar': [('حين يشتدّ',
          [[('الهلع والقلق،', False)], [('وطريق للخروج.', True)]],
          'تنفس وتأريض و{n} درسًا'),
         ('تنفّس',
