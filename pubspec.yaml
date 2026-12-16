@@ -47,3 +47,10 @@ flutter:
         - asset: assets/fonts/noto/NotoSans-Regular.ttf
         - asset: assets/fonts/noto/NotoSans-Bold.ttf
           weight: 700
+    # The display face: a book serif in English, a Naskh in Arabic, so a
+    # heading keeps the same voice in both languages. SIL OFL 1.1 (OFL.txt).
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri/Amiri-Regular.ttf
+        - asset: assets/fonts/amiri/Amiri-Bold.ttf
+          weight: 700

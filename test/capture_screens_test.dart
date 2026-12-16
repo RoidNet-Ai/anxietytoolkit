@@ -16,6 +16,7 @@ import 'package:anxietytoolkit/core/theme/app_theme.dart';
 import 'package:anxietytoolkit/features/breathe/breathe_page.dart';
 import 'package:anxietytoolkit/features/home/home_page.dart';
 import 'package:anxietytoolkit/features/learn/learn_page.dart';
+import 'package:anxietytoolkit/features/learn/lesson_page.dart';
 import 'package:anxietytoolkit/features/pattern/pattern_page.dart';
 import 'package:anxietytoolkit/features/settings/settings_page.dart';
 import 'package:anxietytoolkit/features/tools/exercise_page.dart';
@@ -62,6 +63,10 @@ Future<void> _loadFonts() async {
       'assets/fonts/almarai/Almarai-Regular.ttf',
       'assets/fonts/almarai/Almarai-Bold.ttf',
       'assets/fonts/almarai/Almarai-ExtraBold.ttf',
+    ],
+    'Amiri': [
+      'assets/fonts/amiri/Amiri-Regular.ttf',
+      'assets/fonts/amiri/Amiri-Bold.ttf',
     ],
   };
   for (final entry in families.entries) {
@@ -136,6 +141,7 @@ void main() {
       ('06', () => const ExercisePage(exerciseId: 'panic_log')),
       ('07', () => const SettingsPage()),
       ('08', () => const ToolsPage()),
+      ('09', () => const LessonPage(index: 5)),
     ];
 
     for (final (index, build) in screens) {

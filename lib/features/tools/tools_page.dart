@@ -2,92 +2,156 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_widgets.dart';
 
-/// The written tools, and the entries already saved. Each exercise is a small
-/// fixed form, because inventing the questions at the bad moment is the hard
-/// part.
+/// The written tools as pictures with names, then the grounding practice, then
+/// the entries already saved.
 class ToolsPage extends ConsumerWidget {
   const ToolsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     final state = ref.watch(toolkitProvider);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('toolsTitle'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Text(context.tr('toolsSub'), style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 14),
+          Text(
+            context.tr('toolsSub'),
+            style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
+          ),
+          const SizedBox(height: 16),
           for (final exercise in writtenExercises)
-            Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                leading: Icon(
-                  switch (exercise.id) {
-                    'thought_record' => Icons.edit_note,
-                    'worry_window' => Icons.schedule,
-                    'panic_log' => Icons.show_chart,
-                    _ => Icons.stairs,
-                  },
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(exercise.title(ar),
-                    style: theme.textTheme.titleMedium),
-                subtitle: Text(exercise.sub(ar),
-                    style: theme.textTheme.bodyMedium),
-                trailing: Text(
-                  context.d('${state.entriesFor(exercise.id).length}'),
-                  style: theme.textTheme.titleMedium,
-                ),
-                onTap: () =>
-                    context.push('/exercise', extra: exercise.id),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _ToolCard(
+                exercise: exercise,
+                arabic: ar,
+                count: state.entriesFor(exercise.id).length,
               ),
             ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.pin_drop_outlined,
-                  color: theme.colorScheme.primary),
-              title: Text(context.tr('groundTitle'),
-                  style: theme.textTheme.titleMedium),
-              subtitle: Text(context.tr('groundSub'),
-                  style: theme.textTheme.bodyMedium),
-              onTap: () => context.push('/grounding'),
-            ),
+          const SizedBox(height: 6),
+          PictureRow(
+            scene: Scene.grounding,
+            title: context.tr('groundTitle'),
+            subtitle: context.tr('groundSub'),
+            onTap: () => context.push('/grounding'),
           ),
-          const SizedBox(height: 20),
-          Text(context.tr('history'), style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
+          const SizedBox(height: 22),
+          Text(context.tr('history'), style: theme.textTheme.displaySmall),
+          const SizedBox(height: 10),
           if (state.entries.isEmpty)
-            Text(context.tr('noEntries'), style: theme.textTheme.bodyMedium)
+            PaperCard(
+              tinted: true,
+              child: Column(
+                children: [
+                  const Illustration(scene: Scene.emptyPaper, height: 130),
+                  const SizedBox(height: 8),
+                  Text(context.tr('noEntries'),
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(color: p.inkSoft)),
+                ],
+              ),
+            )
           else
             for (final entry in state.entries.reversed)
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(
-                    entry.values.isEmpty ? '' : entry.values.first,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  subtitle: Text(context.d(entry.date),
-                      style: theme.textTheme.bodyMedium),
-                  trailing: IconButton(
-                    tooltip: context.tr('entryDelete'),
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => ref
-                        .read(toolkitProvider.notifier)
-                        .removeEntry(entry),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: PaperCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.values.isEmpty ? '' : entry.values.first,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              context.d(entry.date),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: p.inkSoft),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => ref
+                            .read(toolkitProvider.notifier)
+                            .removeEntry(entry),
+                        child: Text(context.tr('delete')),
+                      ),
+                    ],
                   ),
                 ),
               ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolCard extends StatelessWidget {
+  const _ToolCard({
+    required this.exercise,
+    required this.arabic,
+    required this.count,
+  });
+
+  final WrittenExercise exercise;
+  final bool arabic;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = AppPalette.of(context);
+    return PaperCard(
+      onTap: () => context.push('/exercise', extra: exercise.id),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SceneChip(
+            scene: sceneForExercise(exercise.id),
+            size: const Size(96, 84),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(exercise.title(arabic), style: theme.textTheme.titleMedium),
+                const SizedBox(height: 3),
+                Text(
+                  exercise.sub(arabic),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (count > 0)
+            Pill(label: context.d('$count'))
+          else
+            Icon(Icons.arrow_forward_ios_rounded, size: 15, color: p.plum),
         ],
       ),
     );

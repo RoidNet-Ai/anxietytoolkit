@@ -1,7 +1,17 @@
+import 'lessons_deep.dart';
+import 'lessons_deep2.dart';
+import 'lessons_deep3.dart';
+import 'lessons_deep4.dart';
+import 'lessons_deep5.dart';
+import 'lessons_deep6.dart';
+import 'lessons_deep7.dart';
+import 'lessons_deep8.dart';
+import 'lessons_deep9.dart';
 import 'lessons_extra.dart';
 
-/// The programme: 18 lessons in four stages. Each says one thing to understand
-/// and one thing to do today, because understanding alone does not move anxiety.
+/// The programme: 80 lessons in eight stages, about four months at one a day.
+/// Each lesson says one thing to understand and one thing to do today, because
+/// understanding alone does not move anxiety.
 class Lesson {
   const Lesson({
     required this.index,
@@ -28,7 +38,7 @@ class Lesson {
   String action(bool ar) => ar ? actionAr : actionEn;
 }
 
-const int lessonCount = 28;
+const int lessonCount = 80;
 
 class Stage {
   const Stage(this.number, this.titleEn, this.titleAr, this.subEn, this.subAr);
@@ -43,11 +53,26 @@ const List<Stage> stages = [
   Stage(1, 'What anxiety is doing', 'ما يفعله القلق',
       'The alarm, the body, and the loop', 'الإنذار والجسم والحلقة'),
   Stage(2, 'The body first', 'الجسم أولًا',
-      'Breathing, grounding, sleep, movement', 'التنفس والتأريض والنوم والحركة'),
+      'Breath, grounding, sleep, caffeine, movement',
+      'التنفس والتأريض والنوم والكافيين والحركة'),
   Stage(3, 'The thoughts', 'الأفكار',
-      'Records, predictions, worry time, attention', 'السجلات والتوقعات وموعد القلق والانتباه'),
-  Stage(4, 'Doing the things', 'فعل الأشياء',
-      'The ladder, panic, setbacks, getting help', 'السلّم والهلع والانتكاسات وطلب المساعدة'),
+      'Records, predictions, worry time, attention',
+      'السجلات والتوقعات وموعد القلق والانتباه'),
+  Stage(4, 'The mind\'s habits', 'عادات الذهن',
+      'Uncertainty, perfection, control, comparison',
+      'اللايقين والكمال والسيطرة والمقارنة'),
+  Stage(5, 'Doing the things', 'فعل الأشياء',
+      'Avoidance, the ladder, safety behaviours',
+      'التجنب والسلّم وسلوكيات الأمان'),
+  Stage(6, 'Panic itself', 'الهلع نفسه',
+      'The wave, the body test, the way back',
+      'الموجة واختبار الجسم وطريق العودة'),
+  Stage(7, 'Patterns that keep it going', 'أنماط تُبقيه',
+      'Sleep, work, people, health, drink, money',
+      'النوم والعمل والناس والصحة والشراب والمال'),
+  Stage(8, 'Living with it', 'العيش معه',
+      'Values, setbacks, relapse plan, help',
+      'القيم والانتكاسات وخطة الوقاية والمساعدة'),
 ];
 
 const List<Lesson> lessonsCore = [
@@ -80,8 +105,8 @@ const List<Lesson> lessonsCore = [
         'ضع دائرة على الأعراض الثلاثة الأكثر عندك، واقرأ القائمة مرة وأنت هادئ.',
   ),
   Lesson(
-    index: 3,
-    stage: 1,
+    index: 41,
+    stage: 5,
     titleEn: 'Why avoidance makes it stronger',
     titleAr: 'لماذا يزيد التجنب',
     bodyEn:
@@ -94,7 +119,7 @@ const List<Lesson> lessonsCore = [
         'سمِّ شيئًا واحدًا توقفت عن فعله بسبب القلق. واحدًا فقط، بصدق.',
   ),
   Lesson(
-    index: 4,
+    index: 3,
     stage: 1,
     titleEn: 'What this toolkit is',
     titleAr: 'ما هذه العُدّة',
@@ -108,7 +133,7 @@ const List<Lesson> lessonsCore = [
         'جرّب تمرين الزفير الطويل مرة الآن، قبل أن تقرأ أي شيء آخر.',
   ),
   Lesson(
-    index: 5,
+    index: 11,
     stage: 2,
     titleEn: 'The long exhale',
     titleAr: 'الزفير الطويل',
@@ -122,7 +147,7 @@ const List<Lesson> lessonsCore = [
         'اجعل تمرين الزفير الطويل في الوقت نفسه غدًا، وأدّه وأنت جالس.',
   ),
   Lesson(
-    index: 6,
+    index: 12,
     stage: 2,
     titleEn: 'Grounding when the mind is gone',
     titleAr: 'التأريض حين يغيب الذهن',
@@ -136,7 +161,7 @@ const List<Lesson> lessonsCore = [
         'جرّب 5-4-3-2-1 مرة في لحظة هادئة، بصوت مسموع، حتى تعرف الكلمات قبل أن تحتاجها.',
   ),
   Lesson(
-    index: 7,
+    index: 14,
     stage: 2,
     titleEn: 'Sleep and caffeine',
     titleAr: 'النوم والكافيين',
@@ -150,7 +175,7 @@ const List<Lesson> lessonsCore = [
         'حدّد وقت توقف الكافيين لسبعة أيام قادمة واكتبه.',
   ),
   Lesson(
-    index: 8,
+    index: 15,
     stage: 2,
     titleEn: 'Movement is a brake',
     titleAr: 'الحركة فرامل',
@@ -164,7 +189,7 @@ const List<Lesson> lessonsCore = [
         'امشِ عشرين دقيقة اليوم، بأي سرعة، دون هاتف في يدك.',
   ),
   Lesson(
-    index: 9,
+    index: 21,
     stage: 3,
     titleEn: 'The thought is not the event',
     titleAr: 'الفكرة ليست الحدث',
@@ -178,7 +203,7 @@ const List<Lesson> lessonsCore = [
         'اكتب توقعًا واحدًا صنعه ذهنك اليوم، بكلماته، في سجل الأفكار.',
   ),
   Lesson(
-    index: 10,
+    index: 22,
     stage: 3,
     titleEn: 'Testing a catastrophe',
     titleAr: 'اختبار الكارثة',
@@ -192,7 +217,7 @@ const List<Lesson> lessonsCore = [
         'خُذ كارثة واحدة واكتب السلسلة حلقة حلقة، ثم ما ستفعله في النهاية.',
   ),
   Lesson(
-    index: 11,
+    index: 24,
     stage: 3,
     titleEn: 'Give worry an appointment',
     titleAr: 'أعطِ القلق موعدًا',
@@ -206,8 +231,8 @@ const List<Lesson> lessonsCore = [
         'اجعل موعد القلق السادسة مساءً اليوم، والتزم به أسبوعًا، حتى في الأيام الجيدة.',
   ),
   Lesson(
-    index: 12,
-    stage: 3,
+    index: 31,
+    stage: 4,
     titleEn: 'The voice that says should',
     titleAr: 'الصوت الذي يقول يجب',
     bodyEn:
@@ -220,8 +245,8 @@ const List<Lesson> lessonsCore = [
         'اكتب أعلى "يجب" عندك، ثم الجملة التي كنت ستقولها لصديق يحملها.',
   ),
   Lesson(
-    index: 13,
-    stage: 3,
+    index: 32,
+    stage: 4,
     titleEn: 'Where attention goes',
     titleAr: 'إلى أين يذهب الانتباه',
     bodyEn:
@@ -234,8 +259,8 @@ const List<Lesson> lessonsCore = [
         'حرّك انتباهك إلى القدمين وأعده، دقيقة واحدة، خمس مرات اليوم.',
   ),
   Lesson(
-    index: 14,
-    stage: 4,
+    index: 42,
+    stage: 5,
     titleEn: 'Build the ladder',
     titleAr: 'ابنِ السلّم',
     bodyEn:
@@ -248,8 +273,8 @@ const List<Lesson> lessonsCore = [
         'اكتب أعلى سلّمك وأصغر درجة تستطيع أخذها هذا الأسبوع.',
   ),
   Lesson(
-    index: 15,
-    stage: 4,
+    index: 43,
+    stage: 5,
     titleEn: 'Running a step',
     titleAr: 'تنفيذ درجة',
     bodyEn:
@@ -262,8 +287,8 @@ const List<Lesson> lessonsCore = [
         'نفّذ درجة واحدة اليوم، وسجّلها في السلّم قبل أن تفعل أي شيء آخر.',
   ),
   Lesson(
-    index: 16,
-    stage: 4,
+    index: 51,
+    stage: 6,
     titleEn: 'What a panic attack is',
     titleAr: 'ما نوبة الهلع',
     bodyEn:
@@ -276,8 +301,8 @@ const List<Lesson> lessonsCore = [
         'املأ سجل هلع واحد من الذاكرة، ولاحظ كم استمرت فعلًا.',
   ),
   Lesson(
-    index: 17,
-    stage: 4,
+    index: 71,
+    stage: 8,
     titleEn: 'Bad weeks are data',
     titleAr: 'الأسابيع السيئة بيانات',
     bodyEn:
@@ -290,8 +315,8 @@ const List<Lesson> lessonsCore = [
         'اكتب الدرجة التي ستعود إليها بعد أسبوع سيئ، واحفظها حيث تراها.',
   ),
   Lesson(
-    index: 18,
-    stage: 4,
+    index: 74,
+    stage: 8,
     titleEn: 'When to get help',
     titleAr: 'متى تطلب المساعدة',
     bodyEn:
@@ -305,5 +330,18 @@ const List<Lesson> lessonsCore = [
   ),
 ];
 
-/// The whole programme: the first eighteen, then ten that go deeper.
-const List<Lesson> lessons = [...lessonsCore, ...lessonsExtra];
+/// The whole programme, in order. The three files are written separately so a
+/// stage can grow without touching the others; the index is what orders them.
+final List<Lesson> lessons = <Lesson>[
+  ...lessonsCore,
+  ...lessonsExtra,
+  ...lessonsDeep,
+  ...lessonsDeep2,
+  ...lessonsDeep3,
+  ...lessonsDeep4,
+  ...lessonsDeep5,
+  ...lessonsDeep6,
+  ...lessonsDeep7,
+  ...lessonsDeep8,
+  ...lessonsDeep9,
+]..sort((a, b) => a.index.compareTo(b.index));

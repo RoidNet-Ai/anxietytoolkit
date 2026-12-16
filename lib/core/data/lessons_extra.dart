@@ -5,8 +5,8 @@ import 'lessons.dart';
 /// month and the hard parts get their own lesson.
 const List<Lesson> lessonsExtra = [
   Lesson(
-    index: 19,
-    stage: 4,
+    index: 52,
+    stage: 6,
     titleEn: 'Doing the feeling on purpose',
     titleAr: 'إحداث الإحساس عن قصد',
     bodyEn:
@@ -17,8 +17,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'اختر واحدة: الدوران، أو المصاصة، أو حبس النفس. قيّم الخوف قبل وبعد واكتب الرقمين.',
   ),
   Lesson(
-    index: 20,
-    stage: 4,
+    index: 44,
+    stage: 5,
     titleEn: 'The things you do to feel safe',
     titleAr: 'الأشياء التي تفعلها لتحسّ بالأمان',
     bodyEn:
@@ -29,8 +29,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'سمِّ أعلى ثلاثة سلوكيات أمان عندك، واترك أصغرها أسبوعًا.',
   ),
   Lesson(
-    index: 21,
-    stage: 4,
+    index: 45,
+    stage: 5,
     titleEn: 'Checking works for a minute',
     titleAr: 'الفحص يعمل لدقيقة',
     bodyEn:
@@ -41,7 +41,7 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'اختر الفحص الواحد الذي ستتخطاه اليوم. واكتب ما حدث فعلًا.',
   ),
   Lesson(
-    index: 22,
+    index: 23,
     stage: 3,
     titleEn: 'Worry or planning: how to tell',
     titleAr: 'القلق أم التخطيط: كيف تفرّق',
@@ -53,8 +53,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'خُذ قلق اليوم وأجب سؤالًا واحدًا: ما الفعل التالي، ومتى؟',
   ),
   Lesson(
-    index: 23,
-    stage: 1,
+    index: 53,
+    stage: 6,
     titleEn: 'The two things panic is not',
     titleAr: 'الشيئان اللذان ليس الهلع منهما',
     bodyEn:
@@ -65,7 +65,7 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'اكتب الجملتين بكلماتك واحفظهما مع سجل الهلع.',
   ),
   Lesson(
-    index: 24,
+    index: 13,
     stage: 2,
     titleEn: 'Why deep breathing can make it worse',
     titleAr: 'لماذا قد يزيد التنفس العميق الأمر سوءًا',
@@ -77,8 +77,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'تدرّب على أربعة داخلًا وستة خارجًا دقيقتين الآن، جالسًا، ليكون مألوفًا قبل أن تحتاجه.',
   ),
   Lesson(
-    index: 25,
-    stage: 4,
+    index: 46,
+    stage: 5,
     titleEn: 'A step that actually works',
     titleAr: 'خطوة تعمل فعلًا',
     bodyEn:
@@ -89,8 +89,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'أعد كتابة خطوتك الحالية بمكان ووقت ومدة وبلا وسيلة أمان.',
   ),
   Lesson(
-    index: 26,
-    stage: 4,
+    index: 72,
+    stage: 8,
     titleEn: 'The early signs, and the three-day rule',
     titleAr: 'العلامات المبكرة وقاعدة الأيام الثلاثة',
     bodyEn:
@@ -101,7 +101,7 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'اكتب علاماتك الثلاث المبكرة في التطبيق، والتمرين الواحد لكل منها.',
   ),
   Lesson(
-    index: 27,
+    index: 4,
     stage: 1,
     titleEn: 'What this app is not',
     titleAr: 'ما ليس هذا التطبيق',
@@ -113,8 +113,8 @@ const List<Lesson> lessonsExtra = [
     actionAr: 'إن وصفك أي سطر من هذه، اكتب اسم شخص أو جهة واحدة ستتواصل معها.',
   ),
   Lesson(
-    index: 28,
-    stage: 4,
+    index: 73,
+    stage: 8,
     titleEn: 'A maintenance week',
     titleAr: 'أسبوع الصيانة',
     bodyEn:

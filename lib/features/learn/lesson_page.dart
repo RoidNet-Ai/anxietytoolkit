@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/art/tool_art.dart';
+import '../../core/art/illustration.dart';
 import '../../core/data/lessons.dart';
-import '../../core/widgets/step_deck.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/step_deck.dart';
 
-/// One lesson: the idea, then the one thing to do today.
+/// One lesson: a picture of the stage, the idea in steps, then the one thing to
+/// do today.
 class LessonPage extends ConsumerWidget {
   const LessonPage({super.key, required this.index});
   final int index;
@@ -15,28 +18,52 @@ class LessonPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final lesson = lessons.firstWhere(
       (l) => l.index == index,
       orElse: () => lessons.first,
     );
+    final stage = stages[lesson.stage - 1];
     final read = ref.watch(toolkitProvider).readLessons.contains(lesson.index);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.tr('lessonNumber', {'n': '${lesson.index}'})),
+        title: Text(context.tr('lessonNumber', {'n': context.d('${lesson.index}')})),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          Text(
-            ar
-                ? stages[lesson.stage - 1].titleAr
-                : stages[lesson.stage - 1].titleEn,
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.primary),
+          Container(
+            height: 152,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: p.line),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [p.card, p.cardDeep],
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const PaperGrain(spacing: 18, opacity: 0.06),
+                Illustration(scene: sceneForStage(lesson.stage), height: 152),
+                PositionedDirectional(
+                  start: 14,
+                  bottom: 12,
+                  child: Pill(
+                    label: ar ? stage.titleAr : stage.titleEn,
+                    icon: Icons.auto_stories_rounded,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(lesson.title(ar), style: theme.textTheme.headlineMedium),
+          const SizedBox(height: 16),
+          Text(lesson.title(ar), style: theme.textTheme.displaySmall),
           const SizedBox(height: 16),
           StepDeck(
             steps: [
@@ -47,12 +74,11 @@ class LessonPage extends ConsumerWidget {
                 text: lesson.action(ar),
               ),
             ],
-            stepLabel: (a, b) => context.tr('stepOf', {'a': '$a', 'b': '$b'}),
+            stepLabel: (a, b) => context.tr('stepOf',
+                {'a': context.d('$a'), 'b': context.d('$b')}),
             backLabel: context.tr('back'),
             nextLabel: context.tr('next'),
             doneLabel: context.tr('done'),
-            artFor: (i) =>
-                ToolArt(figure: figureForStage(lesson.stage), height: 120),
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
@@ -64,7 +90,7 @@ class LessonPage extends ConsumerWidget {
                         .markLessonRead(lesson.index);
                     if (context.mounted) Navigator.pop(context);
                   },
-            icon: Icon(read ? Icons.check_circle : Icons.done),
+            icon: Icon(read ? Icons.check_circle_rounded : Icons.done_rounded),
             label: Text(context.tr(read ? 'lessonRead' : 'lessonDone')),
           ),
         ],
