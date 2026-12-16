@@ -29,3 +29,9 @@ Arabic: القلق, نوبة هلع, تنفس, تأريض, سجل أفكار, خ
 One-time unlock for the later lessons only. Every practice stays free: putting
 a paywall in front of a breathing exercise during a panic attack would be
 indefensible, and it is the first thing reviewers punish in this category.
+
+## Measured demand (received 2026-12-16, used for the listing)
+- Rootd: 1M+ installs and 38.7K Play ratings, which is the strongest measured
+  demand in this fleet.
+- نوبة هلع is about 6,600 searches a month in Saudi Arabia alone.
+- The keyword set below is built on those measured terms, not on invented ones.
