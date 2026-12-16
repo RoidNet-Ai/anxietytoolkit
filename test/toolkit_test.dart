@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anxietytoolkit/core/billing/gating.dart';
 import 'package:anxietytoolkit/core/data/lessons.dart';
+import 'package:anxietytoolkit/core/data/pattern.dart';
 import 'package:anxietytoolkit/core/data/tools.dart';
+import 'package:anxietytoolkit/core/state/app_state.dart';
 
 void main() {
   test('the programme is 18 lessons in four stages', () {
@@ -54,5 +56,59 @@ void main() {
       expect(practiceAlwaysFree(exercise.id), true);
     }
     expect(practiceAlwaysFree('breathing'), true);
+  });
+
+  group('reading the record back', () {
+    test('a number is found in free text, Latin or Arabic digits', () {
+      expect(numberIn('about 12 minutes'), 12);
+      expect(numberIn('حوالي ١٢ دقيقة'), 12);
+      expect(numberIn('no number here'), isNull);
+      expect(numberIn(''), isNull);
+    });
+
+    test('months are counted with the empty ones kept', () {
+      final entries = [
+        Entry(exerciseId: 'panic_log', date: '2026-11-02', values: const []),
+        Entry(exerciseId: 'panic_log', date: '2026-11-20', values: const []),
+        Entry(exerciseId: 'panic_log', date: '2026-12-05', values: const []),
+        Entry(exerciseId: 'panic_log', date: '2025-01-05', values: const []),
+      ];
+      final months =
+          countsByMonth(entries, now: DateTime(2026, 12, 15), months: 3);
+      expect(months.keys.toList(), ['2026-10', '2026-11', '2026-12']);
+      expect(months['2026-10'], 0);
+      expect(months['2026-11'], 2);
+      expect(months['2026-12'], 1);
+    });
+
+    test('the last 30 days excludes older entries', () {
+      final entries = [
+        Entry(exerciseId: 'panic_log', date: '2026-12-01', values: const []),
+        Entry(exerciseId: 'panic_log', date: '2026-10-01', values: const []),
+      ];
+      expect(entriesInLastDays(entries, now: DateTime(2026, 12, 15)), 1);
+    });
+
+    test('averages and the newest number come from one field only', () {
+      final entries = [
+        Entry(exerciseId: 'panic_log', date: '2026-12-02', values: const [
+          'kitchen',
+          'heart',
+          'this is it',
+          '20 minutes',
+          'breathing',
+        ]),
+        Entry(exerciseId: 'panic_log', date: '2026-12-01', values: const [
+          'bus',
+          'hands',
+          'it will not stop',
+          '10',
+          'walked',
+        ]),
+      ];
+      expect(averageOfField(entries, 3), 15);
+      expect(latestOfField(entries, 3), 20);
+      expect(averageOfField(entries, 1), isNull);
+    });
   });
 }

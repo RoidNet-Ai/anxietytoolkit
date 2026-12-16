@@ -16,6 +16,7 @@ import 'features/home/home_page.dart';
 import 'features/learn/learn_page.dart';
 import 'features/learn/lesson_page.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/pattern/pattern_page.dart';
 import 'features/paywall/paywall_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/tools/exercise_page.dart';
@@ -47,6 +48,7 @@ final _router = GoRouter(
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
     GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
     GoRoute(path: '/paywall', builder: (_, _) => const PaywallPage()),
+    GoRoute(path: '/pattern', builder: (_, _) => const PatternPage()),
     GoRoute(path: '/breathe', builder: (_, _) => const BreathePage()),
     GoRoute(path: '/grounding', builder: (_, _) => const GroundingPage()),
     GoRoute(

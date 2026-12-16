@@ -16,7 +16,7 @@ import 'package:anxietytoolkit/core/theme/app_theme.dart';
 import 'package:anxietytoolkit/features/breathe/breathe_page.dart';
 import 'package:anxietytoolkit/features/home/home_page.dart';
 import 'package:anxietytoolkit/features/learn/learn_page.dart';
-import 'package:anxietytoolkit/features/learn/lesson_page.dart';
+import 'package:anxietytoolkit/features/pattern/pattern_page.dart';
 import 'package:anxietytoolkit/features/settings/settings_page.dart';
 import 'package:anxietytoolkit/features/tools/exercise_page.dart';
 import 'package:anxietytoolkit/features/tools/grounding_page.dart';
@@ -28,7 +28,7 @@ const double _width = 1080;
 const double _height = 2290;
 
 /// A used app, so the screens show real content instead of empty states.
-String _seed() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "entries": [], "readLessons": [1, 2, 3, 4, 5], "rewardedExtra": 0, "breathingSessions": 23, "breathingSeconds": 940, "panicFreeDays": 14, "lastCheckIn": "2026-12-15"});
+String _seed() => jsonEncode({"themeCode": "system", "localeCode": "system", "onboarded": true, "disclaimerAccepted": true, "paywallShown": true, "entries": [{"exerciseId": "panic_log", "date": "2026-08-14", "values": ["On the tram", "heart racing", "I am going to collapse", "18 minutes", "counted backwards from 100"]}, {"exerciseId": "panic_log", "date": "2026-09-09", "values": ["Supermarket queue", "tight chest", "they will see me", "12 minutes", "left and walked outside"]}, {"exerciseId": "panic_log", "date": "2026-10-21", "values": ["At my desk", "dizzy", "something is wrong with me", "9 minutes", "slow exhale, told my manager"]}, {"exerciseId": "panic_log", "date": "2026-11-18", "values": ["Cinema, before the film", "hot face", "I will have to run out", "7 minutes", "stayed, long exhale"]}, {"exerciseId": "panic_log", "date": "2026-12-06", "values": ["Bus home", "tight chest", "here it comes again", "5 minutes", "long exhale, stayed on the bus"]}, {"exerciseId": "ladder_step", "date": "2026-11-02", "values": ["Supermarket", "Go in for one item at a quiet hour", "7", "Queued, no panic", "The queue was fine"]}, {"exerciseId": "ladder_step", "date": "2026-11-30", "values": ["Supermarket", "Full weekly shop at 6pm", "6", "Shaky but stayed", "Shaky passes"]}, {"exerciseId": "ladder_step", "date": "2026-12-13", "values": ["Cinema", "Sit at the aisle for a whole film", "5", "Stayed to the end", "Aisle seat is enough"]}], "readLessons": [1, 2, 3, 4, 5, 6, 7, 8], "rewardedExtra": 0, "breathingSessions": 23, "breathingSeconds": 940, "panicFreeDays": 14, "lastCheckIn": "2026-12-15"});
 
 /// Material icons are not in the test bundle, so a capture without this draws
 /// empty squares where every icon should be. The font ships with the SDK.
@@ -128,7 +128,7 @@ void main() {
       ('03', () => const ExercisePage(exerciseId: 'thought_record')),
       ('04', () => const GroundingPage()),
       ('05', () => const LearnPage()),
-      ('06', () => const LessonPage(index: 1)),
+      ('06', () => const PatternPage()),
       ('07', () => const ExercisePage(exerciseId: 'panic_log')),
       ('08', () => const ExercisePage(exerciseId: 'ladder_step')),
       ('09', () => const SettingsPage()),
