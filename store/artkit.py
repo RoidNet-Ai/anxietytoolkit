@@ -166,6 +166,10 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
         size -= int(4 * u)
     hf = font(lang, size, "black")
     y = py + ph + int(46 * u)
+    # Arabic stacks diacritics above the letter body, so the same leading that
+    # suits Latin lets a tanwin from one line collide with the tall letters of
+    # the next. Give the Arabic headline extra air between its lines.
+    lead = 1.16 if lang == "en" else 1.33
     for line in lines:
         total = sum(tw(d, t, hf, lang) for t, _ in line) + \
             int(22 * u) * max(0, len(line) - 1)
@@ -177,7 +181,7 @@ def compose(screen: Image.Image, W: int, H: int, palette, pill: str,
                    stroke_width=1 if lang == "en" else 0,
                    stroke_fill=col + (255,), **_kw(lang))
             x += tw(d, text, hf, lang) + int(22 * u)
-        y += int(size * 1.16)
+        y += int(size * lead)
 
     # subline, bold, with air under the headline
     y += int(18 * u)

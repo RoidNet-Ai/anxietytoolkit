@@ -8,9 +8,11 @@
 // (height literal >= 80 in a file with a bottom navigation bar),
 // icon-only delete/edit with no text label in the same file, a
 // reserved banner placeholder height, or (when ARB files exist)
-// no first-entry explanation strings. Store-image freshness after
-// a redesign cannot be unit-tested; it is a flutter-review visual
-// checklist item — never fake a test for it.
+// no first-entry explanation strings, or a multi-digit hyphen range
+// ("0-10") inside an Arabic string, which bidi renders reversed as
+// "10-0". Store-image freshness after a redesign cannot be
+// unit-tested; it is a flutter-review visual checklist item — never
+// fake a test for it.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,29 @@ void main() {
       .toList();
   String read(File f) => f.readAsStringSync();
   bool isConfig(File f) => f.path.endsWith('app_config.dart');
+
+  test('no multi-digit hyphen range inside an Arabic string', () {
+    // "0-10" renders as "10-0" in an RTL paragraph: the digits of a
+    // multi-digit number on one side of the hyphen break the run apart
+    // and the hyphen carries the paragraph direction. Write the range
+    // in words instead ("من 0 إلى 10"). Single-digit runs such as the
+    // 5-4-3-2-1 grounding name are unaffected and allowed.
+    final range = RegExp(r'(?<!\d)(\d+)\s*-\s*(\d+)(?!\d)');
+    final arabic = RegExp(r'[\u0600-\u06FF]');
+    for (final f in files) {
+      var lineNo = 0;
+      for (final line in read(f).split('\n')) {
+        lineNo++;
+        if (!arabic.hasMatch(line)) continue;
+        for (final m in range.allMatches(line)) {
+          final wide = m.group(1)!.length > 1 || m.group(2)!.length > 1;
+          expect(wide, isFalse,
+              reason: '${f.path}:$lineNo has the range "${m.group(0)}" in an '
+                  'Arabic line; it renders reversed. Use words: من 0 إلى 10');
+        }
+      }
+    }
+  });
 
   test('no Arabic-Indic digits in lib (Latin 0-9 only)', () {
     for (final f in files) {
