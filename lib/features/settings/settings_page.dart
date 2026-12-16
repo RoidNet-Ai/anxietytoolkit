@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/art/illustration.dart';
+import '../../core/widgets/app_widgets.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -28,8 +30,27 @@ class SettingsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('settingsTitle'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
+          Row(
+            children: [
+              const SceneChip(scene: Scene.knot, size: Size(84, 66)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.tr('appName'),
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 2),
+                    Text(context.tr('developedBy'),
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           Card(
             child: Column(
               children: [
@@ -74,24 +95,31 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.language),
                   title: Text(context.tr('settingsLanguage')),
-                  subtitle: DropdownButton<String>(
-                    value: state.localeCode,
-                    isExpanded: true,
-                    underline: const SizedBox.shrink(),
-                    items: [
-                      DropdownMenuItem(
-                          value: 'system',
-                          child: Text(context.tr('langSystem'))),
-                      const DropdownMenuItem(
-                          value: 'en', child: Text('English')),
-                      const DropdownMenuItem(
-                          value: 'ar', child: Text('العربية')),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (value, label) in [
+                        ('system', context.tr('langSystem')),
+                        ('en', 'English'),
+                        ('ar', 'العربية'),
+                      ])
+                        ChoiceChip(
+                          label: Text(
+                            label,
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w700),
+                          ),
+                          selected: state.localeCode == value,
+                          showCheckmark: false,
+                          onSelected: (_) => ref
+                              .read(toolkitProvider.notifier)
+                              .setLocale(value),
+                        ),
                     ],
-                    onChanged: (v) {
-                      if (v != null) {
-                        ref.read(toolkitProvider.notifier).setLocale(v);
-                      }
-                    },
                   ),
                 ),
               ],
