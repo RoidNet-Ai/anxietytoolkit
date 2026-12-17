@@ -359,6 +359,18 @@ def save(img, path):
     print(f"{os.path.relpath(path, ROOT)}  {img.width}x{img.height}")
 
 
+# The tenth frame. The thought record is the practice a stranger needs to see
+# once: the sheet shows it filled in, because an empty form sells nothing.
+EXTRA = {
+    'en': ('THOUGHT RECORD',
+           [[('A fairer', False), (' sentence.', True)]],
+           'Seven questions, and the thought has less grip'),
+    'ar': ('سجل الأفكار',
+           [[('جملة', False), (' أعدل.', True)]],
+           'سبعة أسئلة، وتفقد الفكرة قبضتها'),
+}
+
+
 def _payload(lang, i):
     """The pill, headline runs and subline for frame i, counts filled in."""
     pill, lines, sub = FRAMES[lang][i]
@@ -398,6 +410,14 @@ def main():
                   for i, shot in enumerate(shots)]
         frames.insert(1, ("zoom", ZOOM[lang], Image.open(
             f"{ROOT}/fastlane/screenshots/{loc}/raw/13.png").convert("RGB")))
+        # the thought record closes the set, in both languages
+        pill, lines, sub = EXTRA[lang]
+        frames.append(("shot", (fill(pill),
+                                [[(fill(t), a) for t, a in line] for line in lines],
+                                fill(sub)),
+                       Image.open(
+                           f"{ROOT}/fastlane/screenshots/{loc}/raw/14.png"
+                       ).convert("RGB")))
         for i, (kind, payload, shot) in enumerate(frames):
             save(_frame(kind, payload, shot, 1320, 2868, lang),
                  f"{ROOT}/fastlane/screenshots/{loc}/designed/{i + 1:02d}.png")
