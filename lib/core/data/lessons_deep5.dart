@@ -48,15 +48,17 @@ const List<Lesson> lessonsDeep5 = [
   Lesson(
     index: 50,
     stage: 5,
-    titleEn: 'The safety behaviors you do not notice',
-    titleAr: 'سلوكيات الأمان التي لا تلاحظها',
+    titleEn:
+        'Keep the support you need',
+    titleAr:
+        'احتفظ بالدعم الذي تحتاج إليه',
     bodyEn:
-        'The obvious ones are leaving early or not going. The ones that keep panic alive are smaller and quieter: the water bottle in the bag, the phone in your hand, sitting where you can see the exit, checking your pulse, keeping the tablets in your pocket that you never take.\n\nNone of these is dangerous, and none is a moral failing. The problem is what they teach. If you always carry the bottle and always get through it, the alarm learns that you got through it because of the bottle. The situation stays dangerous and the bottle stays necessary.\n\nPick the smallest one and drop it for one exposure, then two. Keep the ones you actually need for now. You are not collecting proof of bravery; you are removing the explanations the alarm uses to stay afraid.',
+        'It may be hard to tell what is a reassurance habit and what you genuinely need. If you carry medicine, use a mobility aid or need a person with you, keep that support. Do not change a plan from a clinician to run an experiment in an app.\n\nStart instead with a low-stakes habit that does not keep you safe, such as rehearsing an ordinary greeting repeatedly before you see a friend. Try saying it once. Notice what happened without judging whether you felt calm enough.',
     bodyAr:
-        'الواضح منها الخروج المبكر أو عدم الذهاب. وأما التي تُبقي الهلع حيًّا فهي أصغر وأهدأ: قارورة الماء في الحقيبة، والهاتف في يدك، والجلوس حيث ترى الباب، وفحص النبض، وإبقاء الحبوب في جيبك التي لا تأخذها أبدًا.\n\nلا شيء من هذا خطر، ولا شيء منه عيب. والمشكلة في ما تعلّمه. إن كنت تحمل القارورة دائمًا وتنجح دائمًا، يتعلم الإنذار أنك نجحت بسبب القارورة. فيبقى الموقف خطرًا وتبقى القارورة ضرورة.\n\nاختر أصغرها واتركه لتعرّض واحد، ثم لاثنين. واحتفظ بما تحتاجه فعلًا الآن. أنت لا تجمع أدلة شجاعة، بل تزيل التفسيرات التي يستخدمها الإنذار ليبقى خائفًا.',
+        'قد يصعب التمييز بين عادة للطمأنة وشيء تحتاج إليه فعلًا. إذا كنت تحمل دواءً أو تستخدم وسيلة مساعدة على الحركة أو تحتاج إلى مرافق، فأبقِ هذا الدعم. لا تغيّر خطة اتفقت عليها مع مختص من أجل تمرين في تطبيق.\n\nابدأ بعادة بسيطة لا تتعلق بسلامتك، مثل التدرّب مرارًا على إلقاء تحية عادية قبل رؤية صديق. جرّب قولها مرة واحدة. سجّل ما حدث من دون الحكم على نفسك إن لم تشعر بما يكفي من الهدوء.',
     actionEn:
-        'Name three of yours, then leave the smallest one at home for one exposure this week.',
+        'Pick one ordinary habit to try differently. Keep every aid you need.',
     actionAr:
-        'سمِّ ثلاثًا منها، ثم اترك أصغرها في البيت لتعرّض واحد هذا الأسبوع.',
+        'اختر عادة يومية واحدة لتجرّبها بطريقة مختلفة. واحتفظ بكل وسيلة تحتاج إليها.',
   ),
 ];

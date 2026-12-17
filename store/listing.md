@@ -16,9 +16,9 @@
 
 ## Free and paid
 - Free forever: every practice (breathing, grounding, thought record, worry
-  window, panic log, exposure ladder) and lessons 1-28 (35% of 80, rounded up,
+  window, panic log, exposure ladder) and lessons 1-31 (35% of 88, rounded up,
   from `freeStepsFor`).
-- Paid: one payment, `pro_lifetime`, unlocks lessons 29-80 and removes every ad;
+- Paid: one payment, `pro_lifetime`, unlocks lessons 32-88 and removes every ad;
   `pro_lifetime_discount` covers the second paywall.
 
 ## Store images

@@ -57,6 +57,9 @@ Scene sceneForExercise(String id) => switch (id) {
       'safety_audit' => Scene.safety,
       'values_compass' => Scene.compass,
       'worry_experiment' => Scene.uncertainty,
+      'problem_plan' => Scene.calendar,
+      'support_message' => Scene.openDoor,
+      'appointment_note' => Scene.emptyPaper,
       _ => Scene.breathe,
     };
 

@@ -1,4 +1,5 @@
 import '../l10n/bidi.dart';
+import 'lessons_applied.dart';
 import 'lessons_deep.dart';
 import 'lessons_deep2.dart';
 import 'lessons_deep3.dart';
@@ -10,7 +11,7 @@ import 'lessons_deep8.dart';
 import 'lessons_deep9.dart';
 import 'lessons_extra.dart';
 
-/// The program: 80 lessons in eight stages, about four months at one a day.
+/// The program: Core lessons and real-life examples in eight stages.
 /// Each lesson says one thing to understand and one thing to do today, because
 /// understanding alone does not move anxiety.
 class Lesson {
@@ -39,7 +40,7 @@ class Lesson {
   String action(bool ar) => ar ? bidiNumbers(actionAr) : actionEn;
 }
 
-const int lessonCount = 80;
+int get lessonCount => lessons.length;
 
 class Stage {
   const Stage(this.number, this.titleEn, this.titleAr, this.subEn, this.subAr);
@@ -66,8 +67,8 @@ const List<Stage> stages = [
       'Avoidance, the ladder, safety behaviors',
       'التجنب والسلّم وسلوكيات الأمان'),
   Stage(6, 'Panic itself', 'الهلع نفسه',
-      'The wave, the body test, the way back',
-      'الموجة واختبار الجسم وطريق العودة'),
+      'Body signals, getting help, and finding your footing',
+      'إشارات الجسم وطلب المساعدة واستعادة التوازن'),
   Stage(7, 'Patterns that keep it going', 'أنماط تُبقيه',
       'Sleep, work, people, health, drink, money',
       'النوم والعمل والناس والصحة والشراب والمال'),
@@ -94,16 +95,18 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 2,
     stage: 1,
-    titleEn: 'The body writes the list',
-    titleAr: 'الجسم يكتب القائمة',
+    titleEn:
+        'What you notice in your body',
+    titleAr:
+        'ما تلاحظه في جسمك',
     bodyEn:
-        'The physical symptoms are the same list in everyone: heart faster, chest tight, breathing shallow, hands cold or sweaty, stomach turning, muscles tight, head light, vision narrowing, a urge to leave.\n\nKnowing the list matters, because the symptoms are what convince you that something is medically wrong. They are not damage; they are blood moving to the muscles and away from the stomach, which is exactly what the body does before running. When you can name the symptom while it happens, it stops being evidence and becomes a sensation.',
+        'Anxiety can come with a racing heart, tight muscles or a churning stomach. People do not all feel the same things, and the same person may notice different things on different days. A sensation alone does not tell you what caused it.\n\nIf you recognise a pattern that you have discussed with a clinician, you can describe it without guessing what it means: my hands are sweaty, or my shoulders feel tight. If the symptoms are new or changing, get medical advice rather than labelling them anxiety.',
     bodyAr:
-        'الأعراض الجسدية قائمة واحدة عند الجميع: قلب أسرع، وصدر ضيق، وتنفس سطحي، ويدان باردتان أو متعرّقتان، ومعدة منقلبة، وعضلات مشدودة، ورأس خفيف، ونظر يضيق، ورغبة في الخروج.\n\nمعرفة القائمة مهمة، لأن الأعراض هي ما يقنعك بأن هناك مرضًا. لكنها ليست ضررًا، بل دم يتحرك إلى العضلات وبعيدًا عن المعدة، وهذا ما يفعله الجسم قبل الجري بالضبط. وحين تسمّي العرض أثناء حدوثه، يتوقف عن أن يكون دليلًا ويصبح إحساسًا.',
+        'قد يأتي القلق مع تسارع القلب أو شدّ العضلات أو اضطراب المعدة. لا يحس الجميع بالأشياء نفسها، وقد يلاحظ الشخص نفسه إحساسات مختلفة من يوم إلى آخر. ولا يكفي إحساس واحد لمعرفة سببه.\n\nإذا كان الإحساس مألوفًا وسبق أن ناقشته مع مختص، فصفه دون تخمين معناه: يداي متعرقتان، أو كتفاي مشدودتان. وإذا كانت الأعراض جديدة أو متغيرة، فاطلب نصيحة طبية بدل تسميتها قلقًا.',
     actionEn:
-        'Circle the three symptoms you get most often, and read the list once while you are calm.',
+        'When you feel settled, write one sensation you have noticed and describe it without guessing the cause.',
     actionAr:
-        'ضع دائرة على الأعراض الثلاثة الأكثر عندك، واقرأ القائمة مرة وأنت هادئ.',
+        'عندما تكون هادئًا، اكتب إحساسًا لاحظته وصفه من دون أن تخمّن سببه.',
   ),
   Lesson(
     index: 41,
@@ -290,16 +293,18 @@ const List<Lesson> lessonsCore = [
   Lesson(
     index: 51,
     stage: 6,
-    titleEn: 'What a panic attack is',
-    titleAr: 'ما نوبة الهلع',
+    titleEn:
+        'What a panic attack can feel like',
+    titleAr:
+        'كيف قد تبدو نوبة الهلع؟',
     bodyEn:
-        'A panic attack is a fast, intense surge of the alarm with no danger present. It peaks within about ten minutes and then falls, every time, because the body cannot hold that state for long.\n\nIt is frightening and it is not dangerous. What makes it worse is the second fear: the fear of the fear, the thought that this time it is a heart attack. Knowing the shape (fast up, ten minutes, down) gives you something to hold on to. Log the attacks; a written record shows the pattern and takes some of the terror out of the next one.',
+        'A panic attack can feel like a sudden rush of intense fear with physical symptoms. A pounding heart, dizziness or shortness of breath can make the experience frightening. It does not follow the same clock for everyone.\n\nThese sensations can have other causes. Do not use a past panic attack to explain away a new symptom. If sudden chest pain does not go away, or you have severe trouble breathing, call your local emergency number. Ask a clinician about new or changing symptoms.',
     bodyAr:
-        'نوبة الهلع اندفاع سريع وشديد للإنذار دون وجود خطر. تبلغ قمتها في نحو عشر دقائق ثم تهبط، في كل مرة، لأن الجسم لا يستطيع البقاء في تلك الحالة طويلًا.\n\nإنها مخيفة وليست خطرة. والذي يزيدها هو الخوف الثاني: الخوف من الخوف، وفكرة أنها هذه المرة أزمة قلب. ومعرفة الشكل (صعود سريع، عشر دقائق، هبوط) تعطيك ما تتشبث به. سجّل النوبات؛ فالسجل يُظهر النمط ويسحب بعض الرعب من النوبة التالية.',
+        'قد تبدو نوبة الهلع كموجة مفاجئة من الخوف الشديد تصاحبها أعراض جسدية. وقد يجعل تسارع القلب أو الدوار أو ضيق النفس التجربة مخيفة. ولا تستمر المدة نفسها عند الجميع.\n\nقد تكون لهذه الإحساسات أسباب أخرى. لا تفترض أن عرضًا جديدًا هو هلع لأنك مررت بنوبة من قبل. إذا شعرت بألم مفاجئ في الصدر ولم يزُل، أو واجهت صعوبة شديدة في التنفس، فاتصل برقم الطوارئ المحلي. اسأل مختصًا عن الأعراض الجديدة أو المتغيّرة.',
     actionEn:
-        'Fill one panic log entry from memory, and note how long it actually lasted.',
+        'When you are well, find your local emergency number and save it where you can reach it quickly.',
     actionAr:
-        'املأ سجل هلع واحد من الذاكرة، ولاحظ كم استمرت فعلًا.',
+        'وأنت بخير، ابحث عن رقم الطوارئ في بلدك واحفظه في مكان تصل إليه بسرعة.',
   ),
   Lesson(
     index: 71,
@@ -345,4 +350,5 @@ final List<Lesson> lessons = <Lesson>[
   ...lessonsDeep7,
   ...lessonsDeep8,
   ...lessonsDeep9,
+  ...applicationLessons,
 ]..sort((a, b) => a.index.compareTo(b.index));

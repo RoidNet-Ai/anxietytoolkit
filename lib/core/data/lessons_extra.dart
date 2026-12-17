@@ -7,38 +7,50 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 52,
     stage: 6,
-    titleEn: 'Doing the feeling on purpose',
-    titleAr: 'إحداث الإحساس عن قصد',
+    titleEn:
+        'Notice without testing your body',
+    titleAr:
+        'لاحظ الإحساس من دون اختبار جسمك',
     bodyEn:
-        'The sensations of panic are frightening because they seem to arrive from nowhere and mean something. One of the most effective ways to take that meaning away is to produce the sensation deliberately, in a safe place, and notice that nothing happens.\n\nSpin in a chair for a minute. Breathe through a straw for a minute. Hold your breath for twenty seconds. Stand up fast. Each one produces a real piece of the panic: dizziness, tight chest, pounding heart. Rate the fear before and after.\n\nMost people find the fear of the sensation drops faster than the sensation itself. That is the point: the sensation was never dangerous, the alarm about it was.',
+        'You do not have to make yourself dizzy or short of breath to learn about a feeling. Start with something that happened on its own and that you have already discussed with a clinician. Afterwards, describe the situation in one line. Then write what you felt and what you did.\n\nDo not try to provoke the sensation for a better record. What you remember is enough for this exercise. If repeated episodes are disrupting your life, consider bringing the note to a clinician so you can talk through what would be appropriate for you.',
     bodyAr:
-        'إحساسات الهلع مخيفة لأنها تبدو آتية من لا مكان وتعني شيئًا. ومن أنجح طرق نزع هذا المعنى أن تُحدث الإحساس عن قصد، في مكان آمن، وتلاحظ أن شيئًا لم يحدث.\n\nدُر في كرسي دقيقة. تنفّس عبر مصاصة دقيقة. احبس نفسك عشرين ثانية. قف بسرعة. كل واحدة تُنتج جزءًا حقيقيًا من الهلع: دوارًا، وضيق صدر، وتسارع قلب. قيّم الخوف قبل وبعد.\n\nمعظم الناس يجدون أن الخوف من الإحساس ينزل أسرع من الإحساس نفسه. وهذا هو المقصود: الإحساس لم يكن خطرًا، والإنذار بشأنه هو ما كان خطرًا.',
-    actionEn: 'Pick one: spin, straw, breath hold. Rate the fear before and after, and write both numbers.',
-    actionAr: 'اختر واحدة: الدوران، أو المصاصة، أو حبس النفس. قيّم الخوف قبل وبعد واكتب الرقمين.',
+        'لست مضطرًا إلى إحداث الدوار أو ضيق النفس كي تفهم إحساسًا. ابدأ بموقف حدث من تلقاء نفسه وسبق أن ناقشته مع مختص. بعد أن ينتهي، صف الموقف في سطر، ثم اكتب ما شعرت به وما فعلت.\n\nلا تحاول إثارة الإحساس كي يكون السجل أدق. ما تتذكّره يكفي لهذا التمرين. وإذا كانت النوبات المتكررة تعطل حياتك، ففكّر في أخذ الملاحظة إلى مختص لتناقش معه ما يناسبك.',
+    actionEn:
+        'If you already have an example, record it briefly. Otherwise, skip this exercise for now.',
+    actionAr:
+        'إن كان لديك مثال سابق، فاكتبه باختصار. وإلا فتجاوز التمرين الآن.',
   ),
   Lesson(
     index: 44,
     stage: 5,
-    titleEn: 'The things you do to feel safe',
-    titleAr: 'الأشياء التي تفعلها لتحسّ بالأمان',
+    titleEn:
+        'Reassurance and real safety',
+    titleAr:
+        'الطمأنة والسلامة الفعلية',
     bodyEn:
-        'Sitting near the door. Carrying water. Checking your pulse. Holding someone\'s arm. Leaving early. None of these is foolish; each one lowers the fear for a few minutes, which is exactly why it survives.\n\nThe cost is the lesson it teaches. If the fear falls while you are holding the water bottle, your brain credits the bottle, not you. The next time the bottle is not there, the fear comes back bigger.\n\nDropping a safety behavior is an exposure in itself, and it is often the step that makes the other steps work. Pick the smallest one you can give up this week.',
+        'Some actions are there for safety or access: carrying your medication, using a mobility aid or asking someone to accompany you when you need support. Keep them. Other habits may be mostly about reassurance, such as reading the same neutral message several times.\n\nPick one low-stakes habit and see what happens if you set it aside once. For example, read a routine message once and let the question about its tone wait. If you are unsure whether a precaution is necessary, keep it and ask for advice.',
     bodyAr:
-        'الجلوس قرب الباب. حمل زجاجة ماء. فحص النبض. التمسك بذراع أحد. الخروج مبكرًا. لا شيء من هذا غبي؛ كل واحد ينزل بالخوف دقائق، ولهذا بالضبط يستمر.\n\nالثمن هو الدرس الذي يعلّمه. إن نزل الخوف وأنت تحمل الزجاجة، ينسب دماغك الفضل للزجاجة لا لك. وفي المرة التالية التي تغيب فيها الزجاجة يعود الخوف أكبر.\n\nترك سلوك أمان هو تعرّض بحد ذاته، وهو غالبًا الخطوة التي تجعل بقية الخطوات تعمل. اختر أصغر واحد تستطيع تركه هذا الأسبوع.',
-    actionEn: 'Name your top three safety behaviors, and drop the smallest one for one week.',
-    actionAr: 'سمِّ أعلى ثلاثة سلوكيات أمان عندك، واترك أصغرها أسبوعًا.',
+        'بعض التصرفات ضرورية للسلامة أو لتيسير الحركة: حمل الدواء، أو استخدام وسيلة مساعدة، أو طلب مرافقة شخص حين تحتاج إلى الدعم. لا تتخلَّ عنها. وهناك عادات هدفها الطمأنة غالبًا، مثل إعادة قراءة رسالة عادية مرات عدة.\n\nاختر عادة بسيطة لا يترتب على تركها خطر، ولاحظ ما يحدث إذا تركتها مرة. مثلًا، اقرأ رسالة عادية مرة واحدة وأجّل السؤال عن نبرتها. وإذا لم تعرف هل إجراءٌ ما ضروري، فاستمر فيه واطلب المشورة.',
+    actionEn:
+        'Choose one low-stakes reassurance habit. Write one necessary precaution you will keep.',
+    actionAr:
+        'اختر عادة بسيطة للطمأنة، واكتب إجراء سلامة ضروريًا ستبقي عليه.',
   ),
   Lesson(
     index: 45,
     stage: 5,
-    titleEn: 'Checking works for a minute',
-    titleAr: 'الفحص يعمل لدقيقة',
+    titleEn:
+        'When checking turns into rereading',
+    titleAr:
+        'حين يتحول التحقق إلى إعادة قراءة',
     bodyEn:
-        'Checking is a loan against tomorrow. You check the stove, the lump, the message, the door. The relief is real and it lasts about as long as it takes to walk away.\n\nWhat the check teaches is that the doubt was worth acting on. So the next doubt arrives faster and demands a bigger check. That is how a two-minute habit becomes a forty-minute one.\n\nThe alternative is to accept the doubt and not act: "I may have left it on. I am not going to check." It feels worse for twenty minutes and better for the rest of the day. Start with one check you will not do, and hold it for a week.',
+        'You send a routine note that says you will be there at six, then reread it again and again to make sure it sounds friendly. The first check may catch a typo. The next few checks are trying to settle a question you cannot answer from the screen.\n\nTry setting the phone aside after the ordinary check. Choose a specific thing to do instead, such as putting a cup away. This exercise is for low-stakes rereading, never for a possible hazard, a new physical symptom or a check you need for work or health.',
     bodyAr:
-        'الفحص قرض على الغد. تفحص الموقد، أو الكتلة، أو الرسالة، أو الباب. الراحة حقيقية وتدوم بقدر ما يستغرقه الابتعاد.\n\nوما يعلّمه الفحص أن الشك كان يستحق التصرف. فيأتي الشك التالي أسرع ويطلب فحصًا أكبر. وهكذا يصبح عادة دقيقتين عادة أربعين دقيقة.\n\nالبديل أن تقبل الشك ولا تتصرف: "ربما تركته مشتعلًا. لن أفحص." تشعر بأسوأ عشرين دقيقة وبأفضل لبقية اليوم. ابدأ بفحص واحد لن تفعله، واحفظه أسبوعًا.',
-    actionEn: 'Choose the one check you will skip today. Write down what actually happened.',
-    actionAr: 'اختر الفحص الواحد الذي ستتخطاه اليوم. واكتب ما حدث فعلًا.',
+        'ترسل رسالة عادية تقول فيها إنك ستصل في السادسة، ثم تعيد قراءتها مرارًا لتتأكد أن نبرتها ودّية. قد يكشف التحقق الأول خطأً مطبعيًا. أما التحقق المتكرر فيحاول الإجابة عن سؤال لا تحسمه الشاشة.\n\nجرّب وضع الهاتف جانبًا بعد المراجعة المعتادة. اختر عملًا بسيطًا تفعله بدل ذلك، مثل إعادة كوب إلى مكانه. هذا التمرين لإعادة قراءة أمور عادية فقط، وليس لخطر محتمل أو عرض جسدي جديد أو فحص تحتاج إليه لصحتك أو عملك.',
+    actionEn:
+        'Choose one ordinary message and pick something else to do after the usual check.',
+    actionAr:
+        'اختر رسالة عادية، وحدّد ما ستفعله بعد مراجعتها بالطريقة المعتادة.',
   ),
   Lesson(
     index: 23,
@@ -55,14 +67,18 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 53,
     stage: 6,
-    titleEn: 'The two things panic is not',
-    titleAr: 'الشيئان اللذان ليس الهلع منهما',
+    titleEn:
+        'A fear is not a forecast',
+    titleAr:
+        'الخوف ليس توقعًا مؤكدًا',
     bodyEn:
-        'Two fears keep panic alive more than any other: that you will faint, and that you will lose your mind.\n\nFainting needs a drop in blood pressure. Panic raises it: the heart speeds up, the vessels tighten, and the blood pressure goes up, not down. That is why people faint from standing still in a hot room and not from a panic attack.\n\nGoing mad is not something that happens in an hour. Anxiety is not psychosis, and no panic attack in the literature has turned into one. What does happen is that fear makes thinking narrow and strange, which feels like madness and is not.\n\nKnowing this does not stop the fear. It gives you a sentence to answer it with at the time.',
+        'When your head feels light, your mind may jump straight to the thought that you will pass out. Notice the difference between the sensation and the prediction. One is what you are experiencing; the other is what you fear may happen.\n\nYou do not have to prove the prediction wrong. If a sensation is new, different or worrying, seek medical advice. Once you have a plan from a clinician for a familiar episode, keep it somewhere you can find it quickly. That way you are not improvising while distressed.',
     bodyAr:
-        'خوفان يُبقيان الهلع أكثر من أي شيء: أن تُغمى عليك، وأن تفقد عقلك.\n\nالإغماء يحتاج هبوطًا في ضغط الدم. والهلع يرفعه: يتسارع القلب وتتضيق الأوعية ويرتفع الضغط لا ينخفض. ولهذا يُغمى على الناس من الوقوف في غرفة حارة، لا من نوبة هلع.\n\nوالجنون ليس شيئًا يحدث في ساعة. القلق ليس ذهانًا، ولا نوبة هلع في الأدبيات تحولت إلى ذهان. الذي يحدث أن الخوف يضيّق التفكير ويجعله غريبًا، وهذا يشبه الجنون وليس هو.\n\nمعرفة هذا لا توقف الخوف، لكنها تعطيك جملة تجيبه بها في اللحظة.',
-    actionEn: 'Write the two sentences in your own words and keep them in the panic log template.',
-    actionAr: 'اكتب الجملتين بكلماتك واحفظهما مع سجل الهلع.',
+        'عندما تشعر بالدوار، قد تقفز إلى فكرة أنك ستُغمى عليك. لاحظ الفرق بين الإحساس والتوقع. الأول هو ما تمر به الآن، والثاني هو ما تخشى أن يحدث.\n\nلا يلزم أن تثبت أن التوقع خطأ. وإذا كان الإحساس جديدًا أو مختلفًا أو مقلقًا، فاطلب نصيحة طبية. وإذا اتفقت مع مختص على خطة لحالة مألوفة، فاحتفظ بها في مكان يسهل الوصول إليه. بذلك لن تضطر إلى ارتجال خطة وأنت مضطرب.',
+    actionEn:
+        'Write two lines: what I noticed, and what I feared might follow.',
+    actionAr:
+        'اكتب سطرين: ما لاحظته، وما خشيت أن يحدث بعده.',
   ),
   Lesson(
     index: 13,
@@ -79,14 +95,18 @@ const List<Lesson> lessonsExtra = [
   Lesson(
     index: 46,
     stage: 5,
-    titleEn: 'A step that actually works',
-    titleAr: 'خطوة تعمل فعلًا',
+    titleEn:
+        'A step you can try',
+    titleAr:
+        'خطوة يمكنك تجربتها',
     bodyEn:
-        'Most exposure fails for one of four reasons, and all four are fixable.\n\nIt is too big: if the fear is eight out of ten before you start, the step is too large. Aim for four or five. It is too vague: "go out more" is not a step, "buy one item at the corner shop at nine on Saturday" is. It is too short: the fear has to fall on its own while you stay, which usually takes twenty to forty minutes, so leaving at the peak teaches the opposite. And it has a safety aid: if you only manage it with the phone in your hand and a friend outside, the step belongs to the phone and the friend.\n\nRepeat the same step until the fear is half what it was, then make it one notch harder.',
+        'A step works best as something concrete you can choose to try. Instead of promising to go out more, choose a single safe errand, at a time and place that fit you. You can take someone along and keep any support that makes the errand accessible.\n\nAfterwards, write what you expected, what happened and what you will try next. You do not have to wait for fear to fall to a certain number. Stop if the situation becomes unsafe or you need medical help.',
     bodyAr:
-        'معظم محاولات التعرّض تفشل لأحد أربعة أسباب، وكلها قابلة للإصلاح.\n\nكبيرة أكثر من اللازم: إن كان الخوف ثمانية من عشرة قبل البدء فالخطوة كبيرة. استهدف أربعة أو خمسة. غامضة أكثر من اللازم: "اخرج أكثر" ليست خطوة، و"اشترِ شيئًا واحدًا من دكان الزاوية في التاسعة صباح السبت" خطوة. قصيرة أكثر من اللازم: يجب أن ينزل الخوف وحده بينما تبقى، وهذا يستغرق عادة عشرين إلى أربعين دقيقة، فالخروج عند القمة يعلّم العكس. وفيها وسيلة أمان: إن كنت تنجزها فقط والهاتف في يدك وصديق في الخارج، فالخطوة تنتمي للهاتف والصديق.\n\nكرّر الخطوة نفسها حتى يصبح الخوف نصف ما كان، ثم اجعلها درجة أصعب.',
-    actionEn: 'Rewrite your current step so it has a place, a time, a duration and no safety aid.',
-    actionAr: 'أعد كتابة خطوتك الحالية بمكان ووقت ومدة وبلا وسيلة أمان.',
+        'تكون الخطوة أوضح عندما تختار فعلًا محددًا يمكنك تجربته. بدل أن تعد نفسك بالخروج أكثر، اختر مشوارًا آمنًا واحدًا في وقت ومكان يناسبانك. يمكنك أن تصطحب شخصًا وأن تبقي أي دعم يسهّل عليك المشوار.\n\nبعدها اكتب ما توقعته، وما حدث، وما ستجرّبه لاحقًا. لا يلزم أن تنتظر حتى تنخفض شدة الخوف إلى رقم معيّن. توقّف إذا أصبح الموقف غير آمن أو احتجت إلى مساعدة طبية.',
+    actionEn:
+        'Write one safe errand, when you might try it, and what support you want to keep.',
+    actionAr:
+        'اكتب مشوارًا آمنًا، ومتى قد تجرّبه، وما الدعم الذي تريد أن يبقى معك.',
   ),
   Lesson(
     index: 72,

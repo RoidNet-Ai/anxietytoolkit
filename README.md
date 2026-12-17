@@ -6,10 +6,10 @@ Arabic (RTL, Latin digits in both).
 ## What it does
 - Moment-of-panic practices: seven breathing patterns with real timings
   (`lib/core/data/tools.dart`), 5-4-3-2-1 grounding, and a panic log.
-- Structured CBT work: eight written tools (thought record, worry window, panic
+- Structured CBT work: eleven written tools (thought record, worry window, panic
   log, exposure ladder, body scan, safety-behavior audit, values compass,
-  uncertainty experiment), each a fixed form with saved entries.
-- 80 lessons in eight stages (`lib/core/data/lessons*.dart`), and a one-tap
+  uncertainty experiment, small plan, support request and appointment note), each a fixed form with saved entries.
+- 88 lessons in eight stages (`lib/core/data/lessons*.dart`), and a one-tap
   daily check-in that counts days without panic (a count, not a streak).
 
 ## Look

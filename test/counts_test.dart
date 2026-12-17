@@ -13,10 +13,10 @@ void main() {
     final file = File('store/counts.json');
     file.parent.createSync(recursive: true);
     file.writeAsStringSync(
-        const JsonEncoder.withIndent('  ').convert(copyCounts));
+      const JsonEncoder.withIndent('  ').convert(copyCounts),
+    );
     expect(file.existsSync(), isTrue);
   });
-
 
   test('store copy states the real lesson count', () {
     const files = [
@@ -36,22 +36,40 @@ void main() {
     expect(stated, greaterThan(0));
   });
 
-  test('the listing docs state the real lesson count and the real free split',
-      () {
-    final free = freeStepsFor(lessonCount);
-    const allowed = {80, 28};
-    for (final path in ['store/listing.md', 'store/listing-packet.md']) {
-      final text = File(path).readAsStringSync();
-      for (final m in RegExp(r'(\d+)\s*(?:lessons|درسًا|دروس)')
-          .allMatches(text)) {
-        expect(allowed, contains(int.parse(m.group(1)!)),
-            reason: '$path says ${m.group(0)}; the programme has '
-                '$lessonCount lessons, $free of them free');
+  test(
+    'the listing docs state the real lesson count and the real free split',
+    () {
+      final free = freeStepsFor(lessonCount);
+      final allowed = {lessonCount, free};
+      for (final path in ['store/listing.md', 'store/listing-packet.md']) {
+        final text = File(path).readAsStringSync();
+        for (final m in RegExp(
+          r'(\d+)\s*(?:lessons|درسًا|دروس)',
+        ).allMatches(text)) {
+          expect(
+            allowed,
+            contains(int.parse(m.group(1)!)),
+            reason:
+                '$path says ${m.group(0)}; the programme has '
+                '$lessonCount lessons, $free of them free',
+          );
+        }
+        expect(text.contains('four stages'), isFalse, reason: path);
+        expect(text.contains('أربع مراحل'), isFalse, reason: path);
+        expect(text, contains('$lessonCount'), reason: path);
       }
-      expect(text.contains('four stages'), isFalse, reason: path);
-      expect(text.contains('أربع مراحل'), isFalse, reason: path);
-      expect(text, contains('$lessonCount'), reason: path);
-    }
-    expect(free, 28);
+      expect(free, 31);
+    },
+  );
+  test('App Store promotional text states the free count', () {
+    final free = freeStepsFor(lessonCount);
+    final en = File('fastlane/metadata/ios/en-US/promotional_text.txt')
+        .readAsStringSync();
+    final ar = File('fastlane/metadata/ios/ar-SA/promotional_text.txt')
+        .readAsStringSync();
+    expect(en, contains('$free free CBT lessons'));
+    expect(ar, contains('$free درسًا'));
+    expect(en.trim().length, lessThanOrEqualTo(170));
+    expect(ar.trim().length, lessThanOrEqualTo(170));
   });
 }

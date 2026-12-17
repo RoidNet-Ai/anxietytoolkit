@@ -6,19 +6,19 @@ import 'package:anxietytoolkit/core/data/tools.dart';
 import 'package:anxietytoolkit/core/state/app_state.dart';
 
 void main() {
-  test('the programme is eighty lessons in eight stages', () {
+  test('the programme is 88 lessons in eight stages', () {
     expect(lessons.length, lessonCount);
-    expect(lessons.length, 80);
+    expect(lessons.length, 88);
     expect(stages.length, 8);
     final stageNumbers = lessons.map((l) => l.stage).toSet();
     expect(stageNumbers, {1, 2, 3, 4, 5, 6, 7, 8});
-    // Ten lessons in every stage, and the index runs 1..80 without a gap.
+    // Eleven lessons per stage; previously saved IDs keep their meaning.
     for (final stage in stages) {
-      expect(lessons.where((l) => l.stage == stage.number).length, 10,
+      expect(lessons.where((l) => l.stage == stage.number).length, 11,
           reason: 'stage ${stage.number}');
     }
     expect(lessons.map((l) => l.index).toList(),
-        List<int>.generate(80, (i) => i + 1));
+        List<int>.generate(88, (i) => i + 1));
   });
 
   test('every lesson has both languages and an action', () {

@@ -122,6 +122,8 @@ class _BreathePageState extends ConsumerState<BreathePage> {
             context.tr('breatheSub'),
             style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
           ),
+          const SizedBox(height: 8),
+          Text(context.tr('breatheSafety'), style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
           SizedBox(
             height: 250,

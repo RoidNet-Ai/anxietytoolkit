@@ -63,16 +63,18 @@ const List<Lesson> lessonsDeep = [
   Lesson(
     index: 9,
     stage: 1,
-    titleEn: 'What the body is actually doing',
-    titleAr: 'ما يفعله الجسم فعلًا',
+    titleEn:
+        'Body signals have more than one cause',
+    titleAr:
+        'لإشارات الجسم أكثر من سبب',
     bodyEn:
-        'Nothing in an anxiety attack is damage. Adrenaline speeds the heart so muscles get blood, opens the airways, sends blood away from the stomach to the limbs, widens the pupils and pauses digestion. It is the same set of changes that makes a sprinter fast, and it was built for about ninety seconds of running.\n\nBreathing faster than the body needs changes the blood chemistry: carbon dioxide drops, and that is what produces the dizziness, the tingling in the hands and face, the tight chest and the feeling of not getting enough air. You are not short of oxygen. You have too little carbon dioxide, which is the opposite problem, and it is why slow breathing out helps more than a deep breath in.\n\nThe list is unpleasant. It is not dangerous. That distinction is the whole lesson.',
+        'A racing heart, a tight chest and feeling light-headed can come with fear. They can also have other causes. You cannot tell the difference just by reading a list of symptoms or by remembering that you felt anxious once before.\n\nAfter getting advice about a familiar pattern, it can be useful to notice what was happening around you when the feeling started. That is a record, not a diagnosis. If the symptoms are new, different or getting worse, get medical advice instead of trying to explain them with the record.',
     bodyAr:
-        'لا شيء في نوبة القلق ضرر. الأدرينالين يُسرّع القلب ليصل الدم إلى العضلات، ويفتح المسالك، ويصرف الدم عن المعدة إلى الأطراف، ويوسّع البؤبؤ، ويوقف الهضم. وهي التغيّرات نفسها التي تجعل العدّاء سريعًا، وقد صُنعت لتسعين ثانية من الجري.\n\nوالتنفس الأسرع من حاجة الجسم يغيّر كيمياء الدم: ينزل ثاني أكسيد الكربون، وهذا ما يُنتج الدوار، والتنميل في اليدين والوجه، وضيق الصدر، والشعور بأنك لا تجد هواء. أنت لا تعاني نقص أكسجين، بل نقص ثاني أكسيد الكربون، وهي المشكلة المعاكسة، ولهذا ينفع الزفير البطيء أكثر من الشهيق العميق.\n\nالقائمة مزعجة، وليست خطرة. وهذا الفرق هو الدرس كله.',
+        'قد يصاحب الخوف تسارع القلب، أو ضيق الصدر، أو الدوار. وقد تكون لهذه الأعراض أسباب أخرى أيضًا. لا تستطيع التمييز بمجرد قراءة قائمة أعراض، أو بمجرد تذكّر أنك شعرت بالقلق من قبل.\n\nبعد سؤال مختص عن نمط مألوف، قد يفيدك تدوين ما كان يجري حولك عند ظهور الإحساس. هذه ملاحظة وليست تشخيصًا. وإذا ظهرت أعراض جديدة أو مختلفة أو ازدادت، فاطلب نصيحة طبية بدل محاولة تفسيرها بالسجل.',
     actionEn:
-        'Tick the symptoms on the list you get most. None of them is damage; read it once while calm.',
+        'Write one thing you noticed and one thing you still do not know about it.',
     actionAr:
-        'ضع علامة على الأعراض التي تأتيك أكثر. لا شيء منها ضرر؛ اقرأ القائمة مرة وأنت هادئ.',
+        'اكتب شيئًا واحدًا لاحظته وشيئًا واحدًا ما زلت لا تعرفه عنه.',
   ),
   Lesson(
     index: 10,

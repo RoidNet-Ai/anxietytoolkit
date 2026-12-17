@@ -5,58 +5,66 @@ const List<Lesson> lessonsDeep6 = [
   Lesson(
     index: 54,
     stage: 6,
-    titleEn: 'The first three minutes',
-    titleAr: 'الدقائق الثلاث الأولى',
+    titleEn:
+        'Take the next safe action',
+    titleAr:
+        'خذ الخطوة الآمنة التالية',
     bodyEn:
-        'In the first minutes there is no time for a thought record. There is only what your body does and what you do next, so decide it now, while you are calm, and keep it to four moves.\n\nOne: name it out loud, "this is panic, it peaks and falls". Two: let the out-breath be longer than the in, without forcing it. Three: stop trying to leave. Sit or stand still and let the wave finish; leaving is what teaches the alarm that the place was the danger. Four: put your attention on something outside your body, the floor, the sounds, the person in front of you.\n\nThat is the whole protocol. It does not stop the wave. It stops the second wave, which is the one that lasts an hour.',
+        'First check what you need right now. Move away from a real hazard. Seek help for new, severe or unusual symptoms rather than trying to sit through them. Call your local emergency number for sudden chest pain that does not go away or severe trouble breathing.\n\nIf it is a familiar episode and you have a care plan, follow it. You can also look at one object in the room or feel the chair supporting you. You do not need to breathe on a schedule, stay in one spot or finish a checklist.',
     bodyAr:
-        'في الدقائق الأولى لا وقت لسجل أفكار. هناك فقط ما يفعله جسمك وما تفعله بعده، فقرّره الآن وأنت هادئ، واحصره في أربع حركات.\n\nواحدة: سمّه بصوت مسموع، «هذا هلع، يبلغ ذروته ثم ينزل». الثانية: اجعل الزفير أطول من الشهيق بلا إجبار. الثالثة: توقف عن محاولة الخروج. اجلس أو قف ساكنًا واترك الموجة تنتهي؛ فالخروج هو ما يعلّم الإنذار أن المكان كان الخطر. الرابعة: ضع انتباهك على شيء خارج جسمك: الأرض، والأصوات، والشخص الذي أمامك.\n\nهذا هو البروتوكول كله. لا يوقف الموجة، بل يوقف الموجة الثانية، وهي التي تدوم ساعة.',
+        'اسأل نفسك أولًا عمّا تحتاج إليه الآن. ابتعد عن أي خطر حقيقي. اطلب المساعدة إذا كانت الأعراض جديدة أو شديدة أو غير معتادة، ولا تحاول تحمّلها وانتظار زوالها. اتصل برقم الطوارئ المحلي إذا شعرت بألم مفاجئ في الصدر ولم يزُل، أو واجهت صعوبة شديدة في التنفس.\n\nإذا كان الإحساس مألوفًا ولديك خطة من مختص، فاتّبعها. ويمكنك أيضًا أن تنظر إلى شيء واحد في الغرفة أو تلاحظ كيف يسندك الكرسي. لا يلزم أن تتنفّس وفق توقيت، أو تبقى في مكانك، أو تكمل قائمة خطوات.',
     actionEn:
-        'Write the four moves on a card in your phone, in your own words, and read them tonight.',
+        'Choose one simple way to notice the room around you. Write it down while you are calm.',
     actionAr:
-        'اكتب الحركات الأربع في بطاقة على هاتفك بكلماتك، واقرأها الليلة.',
+        'اختر طريقة بسيطة واحدة لتلاحظ ما حولك، واكتبها وأنت هادئ.',
   ),
   Lesson(
     index: 55,
     stage: 6,
-    titleEn: 'A week of body tests',
-    titleAr: 'أسبوع من اختبارات الجسم',
+    titleEn:
+        'Keep a brief record',
+    titleAr:
+        'اكتب سجلًا قصيرًا',
     bodyEn:
-        'If your fear is of the sensations, the practice is to make the sensations on purpose, in a place where nothing can go wrong, and stay with them until the fear drops. This is the most effective thing in this app for panic, and the least pleasant.\n\nA week looks like this. Day one: spin in a chair for a minute, rate the fear before and after. Day two: breathe through a narrow straw for a minute. Day three: hold your breath for twenty seconds. Day four: climb stairs fast. Day five: tense every muscle for a minute, then let go. Day six and seven: repeat the one that scared you most.\n\nThe finding is always the same: the sensation is real and the catastrophe is not. Do not do these if you have a heart or breathing condition without asking a doctor first.',
+        'A brief record can be useful if familiar episodes are hard to recall later. After an episode has passed, write where you were, what you noticed first, and what was useful or unhelpful. A few lines are enough. You can stop writing if it becomes another way to replay the episode.\n\nThis record is not a test you run on yourself. Do not recreate symptoms to fill in a blank. If episodes recur or change, or if you are unsure what happened, consider discussing the notes with a clinician.',
     bodyAr:
-        'إن كان خوفك من الإحساس، فالتمرين أن تُحدث الإحساس عن قصد، في مكان لا يمكن أن يحدث فيه خطأ، وتبقى معه حتى ينزل الخوف. هذا أنفع شيء في هذا التطبيق للهلع، وأقلّه لطفًا.\n\nوالأسبوع هكذا. اليوم الأول: دُر في كرسي دقيقة، وقيّم الخوف قبل وبعد. الثاني: تنفّس عبر مصاصة ضيقة دقيقة. الثالث: احبس نفسك عشرين ثانية. الرابع: اصعد السلّم سريعًا. الخامس: شدّ كل عضلاتك دقيقة ثم أفلتها. السادس والسابع: أعد ما أخافك أكثر.\n\nوالاكتشاف دائمًا واحد: الإحساس حقيقي والكارثة ليست. لا تفعل هذه إن كان عندك مرض في القلب أو التنفس قبل أن تسأل طبيبًا.',
+        'قد يفيد سجل قصير إذا كان من الصعب تذكّر تفاصيل نوبات مألوفة بعد انتهائها. بعد أن تمر، اكتب أين كنت، وما أول شيء لاحظته، وما الذي ساعدك أو لم يساعدك. بضعة أسطر تكفي. وإذا صار التدوين وسيلة لإعادة عيش النوبة، يمكنك التوقف.\n\nهذا السجل ليس اختبارًا تُجريه على نفسك. لا تُحدث الأعراض كي تملأ فراغًا. وإذا تكررت النوبات أو تغيرت، أو لم تكن متأكدًا مما حدث، ففكّر في مناقشة الملاحظات مع مختص.',
     actionEn:
-        'Start with the chair spin today: rate the fear before, at the end, and ten minutes later.',
+        'If you already have an entry, underline one detail you might want to discuss with a clinician.',
     actionAr:
-        'ابدأ اليوم بالدوران على الكرسي: قيّم الخوف قبل، وفي النهاية، وبعد عشر دقائق.',
+        'إن كان لديك سجل سابق، فحدّد تفصيلًا واحدًا قد ترغب في مناقشته مع مختص.',
   ),
   Lesson(
     index: 56,
     stage: 6,
-    titleEn: 'Fainting, dying, going mad',
-    titleAr: 'الإغماء والموت والجنون',
+    titleEn:
+        'When to ask for medical help',
+    titleAr:
+        'متى تطلب المساعدة الطبية؟',
     bodyEn:
-        'Almost every fear during panic is one of three, and each has a plain fact attached to it.\n\nFainting needs a drop in blood pressure. In panic, blood pressure usually rises and the heart is fast, which is the opposite setup; people faint from standing still in heat, not from panic. Dying of a panic attack is not a thing that happens to a heart that has been checked. And going mad: panic makes thinking fast and narrow, not broken; psychosis is a different experience and does not arrive for the first time in a supermarket queue.\n\nOne honest caveat, because it matters more than reassurance: if you have a heart condition, chest pain that is new, or you faint, that is a doctor\'s question, not a CBT question. Get checked once, then let the answer stand.',
+        'There is no reliable way to use a feeling alone to tell panic from a medical problem. Even if you have had panic attacks before, do not assume new or changed symptoms have the same cause. Talk with a clinician about what you have noticed.\n\nCall your local emergency number for sudden chest pain that does not go away or severe trouble breathing. Get emergency help if someone passes out and is not responding normally. An app exercise should never delay emergency care.',
     bodyAr:
-        'كل خوف تقريبًا في الهلع واحد من ثلاثة، ولكل واحد حقيقة واضحة.\n\nالإغماء يحتاج نزولًا في ضغط الدم. وفي الهلع يرتفع الضغط عادةً ويكون القلب سريعًا، وهي الحالة المعاكسة؛ والناس يُغمى عليهم من الوقوف في الحر، لا من الهلع. والموت من نوبة هلع لا يحدث لقلب قد فُحص. وأما الجنون: الهلع يجعل التفكير سريعًا وضيقًا، لا مكسورًا؛ والذهان تجربة أخرى ولا يأتي أول مرة في طابور سوق.\n\nوتحفّظ صادق واحد، لأنه أهم من الطمأنة: إن كان عندك مرض في القلب، أو ألم صدر جديد، أو أُغمي عليك، فذلك سؤال طبيب لا سؤال علاج معرفي. افحص مرة، ثم اترك الجواب يقف.',
+        'لا يمكنك التمييز بثقة بين الهلع ومشكلة طبية اعتمادًا على الإحساس وحده. حتى إذا مررت بنوبات هلع من قبل، لا تفترض أن الأعراض الجديدة أو المتغيرة لها السبب نفسه. تحدّث مع مختص عمّا لاحظته.\n\nاتصل برقم الطوارئ المحلي إذا شعرت بألم مفاجئ في الصدر ولم يزُل، أو واجهت صعوبة شديدة في التنفس. واطلب مساعدة طارئة إذا فقد شخص وعيه ولم يستجب بشكل طبيعي. لا تؤخر رعاية الطوارئ من أجل تمرين في التطبيق.',
     actionEn:
-        'Write which of the three is yours, and the one fact you will read at the peak.',
+        'Keep your emergency contact information somewhere easy to find.',
     actionAr:
-        'اكتب أي الثلاثة خوفك، والحقيقة الواحدة التي ستقرأها في الذروة.',
+        'احتفظ بمعلومات الاتصال بالطوارئ في مكان يسهل العثور عليه.',
   ),
   Lesson(
     index: 57,
     stage: 6,
-    titleEn: 'Waking in panic',
-    titleAr: 'الاستيقاظ على الهلع',
+    titleEn:
+        'Waking up scared',
+    titleAr:
+        'عندما تستيقظ خائفًا',
     bodyEn:
-        'Waking at two in the morning with a racing heart is frightening in a particular way: there is no event to explain it, so the mind supplies one. Something is wrong with me. It is usually not that.\n\nNight panic often arrives in the lightest stage of sleep, when the body\'s alarm is easiest to trip, and it is common after a heavy meal, alcohol, a hot room, or a stressful day. The heart rate is real. The meaning the mind adds is not.\n\nWhat helps is boring and specific: sit up, put both feet on the floor, breathe out longer than you breathe in, and name five things in the room without turning on a bright light. Do not check your pulse repeatedly, and do not start solving your life at three a.m. Write the sentence down if it will not leave, and take it to daylight.',
+        'Waking up with a racing heart can be unsettling. If it keeps happening or you notice a change, ask a clinician about it. Do not assume that a feeling is panic just because it started during the night. Get urgent help if you have symptoms that could be an emergency.\n\nFor familiar episodes you have already discussed with a clinician, follow your care plan. If you want a simple grounding step, name one familiar thing in the room. You do not have to count, write notes or work out why you woke up before choosing what to do next.',
     bodyAr:
-        'الاستيقاظ في الثانية فجرًا بقلب سريع مخيف بطريقة خاصة: لا يوجد حدث يفسّره، فيخترع الذهن واحدًا. شيء خطأ فيّ. وهو عادةً ليس كذلك.\n\nهلع الليل يصل غالبًا في أخف مرحلة من النوم، حيث يسهل إطلاق إنذار الجسم، وهو شائع بعد عشاء ثقيل، أو كحول، أو غرفة حارة، أو يوم مرهق. وتسارع القلب حقيقي، وأما المعنى الذي يضيفه الذهن فليس كذلك.\n\nوالذي ينفع ممل ومحدد: اجلس، وضع قدميك على الأرض، وأطل الزفير عن الشهيق، وسمِّ خمسة أشياء في الغرفة بلا ضوء قوي. لا تفحص نبضك مرارًا، ولا تبدأ حل حياتك في الثالثة فجرًا. اكتب الجملة إن لم تذهب، وخذها إلى النهار.',
+        'قد يكون الاستيقاظ مع تسارع القلب مزعجًا. إذا تكرر أو لاحظت تغيرًا، فاسأل مختصًا عنه. لا تفترض أنه هلع لمجرد أنك شعرت به ليلًا. اطلب مساعدة عاجلة إذا ظهرت أعراض قد تكون طارئة.\n\nإذا كان ما تمرّ به مألوفًا وسبق أن ناقشته مع مختص، فاتّبع خطتك معه. وإذا رغبت في خطوة بسيطة للتركيز على محيطك، فسمِّ شيئًا مألوفًا في الغرفة. لا يلزم أن تعدّ أو تكتب ملاحظات أو تعرف سبب الاستيقاظ قبل أن تختار خطوتك التالية.',
     actionEn:
-        'Put the four night steps on a note by the bed tonight, before you need them.',
+        'Pick one familiar thing in your room to notice, if you ever need it.',
     actionAr:
-        'ضع خطوات الليل الأربع في ورقة قرب السرير الليلة، قبل أن تحتاجها.',
+        'اختر شيئًا مألوفًا في غرفتك تلاحظ وجوده إن احتجت إلى ذلك.',
   ),
   Lesson(
     index: 58,
@@ -75,16 +83,18 @@ const List<Lesson> lessonsDeep6 = [
   Lesson(
     index: 59,
     stage: 6,
-    titleEn: 'When there is a real condition too',
-    titleAr: 'حين يكون هناك مرض حقيقي أيضًا',
+    titleEn:
+        'Anxiety and other health concerns',
+    titleAr:
+        'القلق ومشكلات صحية أخرى',
     bodyEn:
-        'Asthma, an irregular heartbeat, thyroid problems, low iron, diabetes and some medications all produce sensations that look like anxiety, and anxiety makes each of them feel worse. Living with both is common, and it is not a reason to treat the fear as unreal.\n\nThe workable arrangement has two parts. First, get the medical question answered properly, once, by a doctor, with the tests they think are needed, and write the answer down. Second, when the answer is benign, use that answer instead of re-asking the question every week. Re-checking is a safety behavior like any other, and it keeps the alarm in charge.\n\nWhat is not acceptable is the other direction: explaining away new chest pain as anxiety. New, different or worsening symptoms go to a doctor. That is not reassurance-seeking, that is care.',
+        'Anxiety can coexist with a health condition. You do not have to decide which one explains a new symptom. Ask a clinician about changes or symptoms you are worried about, and follow any plan you already have for monitoring a condition.\n\nIf you notice that you keep searching about a familiar concern, write the question you are trying to answer. A check-in with a clinician about what to monitor and when to call can give you a plan without asking you to ignore changes. New or worsening symptoms deserve fresh attention.',
     bodyAr:
-        'الربو، واضطراب نظم القلب، ومشكلات الغدة الدرقية، ونقص الحديد، والسكري، وبعض الأدوية، كلها تُنتج إحساسات تشبه القلق، والقلق يجعل كل واحد منها أسوأ. والعيش مع الاثنين شائع، وليس سببًا لاعتبار الخوف غير حقيقي.\n\nوالترتيب القابل للعمل جزآن. الأول: أن يُجاب السؤال الطبي جيدًا، مرة واحدة، من طبيب، بالفحوص التي يراها لازمة، وأن تكتب الجواب. والثاني: أن تستخدم الجواب، حين يكون سليمًا، بدل إعادة السؤال كل أسبوع. فإعادة الفحص سلوك أمان كأي سلوك آخر، وتُبقي الإنذار في القيادة.\n\nوغير المقبول هو الاتجاه الآخر: تفسير ألم صدر جديد بأنه قلق. الأعراض الجديدة أو المختلفة أو المتفاقمة تذهب إلى طبيب. هذه ليست طمأنة مطلوبة، بل رعاية.',
+        'قد يجتمع القلق مع مشكلة صحية أخرى. لست مضطرًا إلى تحديد أيهما يفسّر عرضًا جديدًا. اسأل مختصًا عن التغيرات أو الأعراض التي تقلقك، وواصل اتباع أي خطة لديك لمتابعة حالتك.\n\nإذا وجدت نفسك تبحث مرارًا عن أمر مألوف يقلقك، فاكتب السؤال الذي تحاول الإجابة عنه. يمكنك الاتفاق مع مختص على ما تتابعه ومتى تتصل به، من دون تجاهل التغيرات. الأعراض الجديدة أو المتفاقمة تحتاج إلى اهتمام جديد.',
     actionEn:
-        'Write the medical answer you already have, with its date, and the one symptom that always goes to a doctor.',
+        'Write one question to ask your clinician about what to monitor and when to seek help.',
     actionAr:
-        'اكتب الجواب الطبي الذي لديك مع تاريخه، والعرض الواحد الذي يذهب دائمًا إلى طبيب.',
+        'اكتب سؤالًا واحدًا لمختص حول ما تتابعه ومتى تطلب المساعدة.',
   ),
   Lesson(
     index: 60,

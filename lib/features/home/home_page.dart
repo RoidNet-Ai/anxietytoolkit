@@ -42,47 +42,20 @@ class HomePage extends ConsumerWidget {
             title: context.tr('nowTitle'),
           ),
           const SizedBox(height: 14),
-          // The picture the whole app is about: a person sitting, the breath
-          // drawn as rings, and the day in front of them.
-          Container(
-            height: 186,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: p.line),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [p.card, p.cardDeep],
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const PaperGrain(spacing: 18, opacity: 0.06),
-                Illustration(scene: Scene.hero, height: 186),
-                PositionedDirectional(
-                  start: 16,
-                  end: 16,
-                  bottom: 14,
-                  child: _HeroBadge(label: context.tr('checkInBody')),
-                ),
-              ],
+          const _GroundingEntry(),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => context.push('/disclaimer'),
+              child: Text(context.tr('careLink')),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 4),
           PictureRow(
             scene: Scene.breathe,
             title: context.tr('needCalm'),
             subtitle: context.tr('needCalmSub'),
             onTap: () => context.go('/breathe'),
-          ),
-          const SizedBox(height: 10),
-          PictureRow(
-            scene: Scene.grounding,
-            title: context.tr('needGround'),
-            subtitle: context.tr('needGroundSub'),
-            onTap: () => context.push('/grounding'),
           ),
           const SizedBox(height: 10),
           PictureRow(
@@ -123,42 +96,47 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// A label that sits on the hero picture. It owns its width, so a long string
-/// in either language ellipsises instead of pushing the row apart.
-class _HeroBadge extends StatelessWidget {
-  const _HeroBadge({required this.label});
-  final String label;
+/// The practice starts here: one short invitation and one clear action.
+class _GroundingEntry extends StatelessWidget {
+  const _GroundingEntry();
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final p = AppPalette.of(context);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: p.plumSoft.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.wb_sunny_outlined, size: 15, color: p.plum),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: p.plum,
-                ),
-              ),
+    return Material(
+      color: p.plumSoft,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(color: p.cardDeep),
+            child: const ClipRect(
+              child: Illustration(scene: Scene.grounding, height: 168),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.tr('groundHeroTitle'), style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 4),
+                Text(context.tr('needGroundSub'), style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => context.push('/grounding'),
+                    child: Text(context.tr('groundHeroButton'), textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

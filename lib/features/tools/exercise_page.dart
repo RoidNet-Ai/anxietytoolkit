@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/art/tool_art.dart';
+import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/bidi.dart';
 import '../../core/l10n/strings.dart';
@@ -56,6 +56,7 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
     for (final c in _controllers) {
       c.clear();
     }
+    setState(() => _step = 0);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.tr('entrySaved'))));
   }
@@ -73,7 +74,7 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
         children: [
           Text(_exercise.sub(ar), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 14),
-          ToolArt(figure: figureForTool(_exercise.id), height: 120),
+          ScenePanel(scene: sceneForExercise(_exercise.id), height: 120),
           const SizedBox(height: 10),
           Text(
             context.tr('stepOf', {
