@@ -432,7 +432,7 @@ def main():
             if i < 8:
                 save(_frame(kind, payload, shot, 1080, 1920, lang, bleed=0.78),
                      f"{ROOT}/fastlane/metadata/android/{play}/images/"
-                     f"phoneScreenshots/designed/{i + 1:02d}.png")
+                     f"phoneScreenshots/{i + 1:02d}.png")
         brand, tagline, chips = SUBS[lang]
         save(K.header_img(3840, 1646, STORE, lang, [brand], tagline,
                           [f"{COUNTS['n']} lessons", "Always free", "EN + AR"]
