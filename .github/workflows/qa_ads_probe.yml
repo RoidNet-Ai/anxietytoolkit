@@ -54,7 +54,7 @@ jobs:
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
             adb logcat -c
             adb shell am start -n com.roidnet.anxietytoolkit/com.roidnet.anxietytoolkit.MainActivity || true
-            sleep 25
+            sleep 50
             adb exec-out screencap -p > build/ads-probe/01_app.png || true
             adb shell input swipe 540 1800 540 900 300 || true
             sleep 2
@@ -67,6 +67,14 @@ jobs:
             adb shell input tap 540 2150 || true
             sleep 4
             adb exec-out screencap -p > build/ads-probe/04_after_tap2.png || true
+            # The health note is a second screen with its own button; the first
+            # run stopped there because both taps were below it.
+            adb shell input tap 540 1941 || true
+            sleep 4
+            adb exec-out screencap -p > build/ads-probe/04b_after_disclaimer.png || true
+            adb shell input tap 540 2150 || true
+            sleep 6
+            adb exec-out screencap -p > build/ads-probe/04c_after_tap3.png || true
             for i in $(seq 1 40); do adb logcat -d | grep -q "AdsInit: ready" && break; sleep 3; done
             for i in $(seq 1 40); do adb logcat -d | grep -qE "AdsInit: banner loaded|AdsInit: banner failed|banner requesting" && break; sleep 3; done
             sleep 12
