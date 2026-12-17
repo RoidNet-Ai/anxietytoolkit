@@ -91,7 +91,7 @@ class Strings {
       'groundHeroTitle': 'Start with what you see',
       'needCalm': 'I need to calm down',
       'needCalmSub': 'Find a comfortable rhythm',
-      'needGroundSub': 'Notice what is around you, one sense at a time.',
+      'needGroundSub': 'Notice what is around you, one sense at a time (5-4-3-2-1).',
       'needThink': 'A thought is stuck',
       'needThinkSub': 'Take it apart on paper',
       'needLog': 'I had a panic attack',
