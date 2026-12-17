@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import artkit as K  # noqa: E402
 import icon_mark as M  # noqa: E402
+import palette as P  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,8 +38,10 @@ def fill(text):
 # The app's own palette (lib/core/theme/app_theme.dart): warm paper, plum ink,
 # apricot light. The ground and the light come from the mark module, so the
 # store frames, the listing art and the launcher icon cannot drift apart.
-STORE = (M.PALETTE['top'], M.PALETTE['bottom'], M.PALETTE['accent'],
-         (0xF7, 0xEE, 0xE1))
+# Every colour below is a constant in lib/core/theme/app_theme.dart: the paper
+# the app draws on, its plum for the pill, its apricot for the accent word, its
+# ink. Nothing typed here, so this sheet cannot wear another app's palette.
+STORE = P.store_palette(('paper', 'cardDeep', 'plum', 'apricot', 'ink'))
 BG = (0xF7, 0xEE, 0xE1)
 CARD = (0xFF, 0xFA, 0xF2)
 CARD2 = (0xF0, 0xE3, 0xD2)
