@@ -48,13 +48,25 @@ final _router = GoRouter(
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
     GoRoute(path: '/disclaimer', builder: (_, _) => const DisclaimerPage()),
     GoRoute(path: '/paywall', builder: (_, _) => const PaywallPage()),
+    GoRoute(
+        path: '/paywall-discount',
+        builder: (_, _) => const PaywallPage(discount: true)),
     GoRoute(path: '/pattern', builder: (_, _) => const PatternPage()),
     GoRoute(path: '/breathe', builder: (_, _) => const BreathePage()),
     GoRoute(path: '/grounding', builder: (_, _) => const GroundingPage()),
     GoRoute(
       path: '/exercise',
-      builder: (_, state) =>
-          ExercisePage(exerciseId: state.extra as String? ?? 'thought_record'),
+      builder: (_, state) {
+        final extra = state.extra;
+        if (extra is Map) {
+          return ExercisePage(
+            exerciseId: extra['exerciseId'] as String? ?? 'thought_record',
+            editEntryId: extra['editEntryId'] as String?,
+          );
+        }
+        return ExercisePage(
+            exerciseId: extra as String? ?? 'thought_record');
+      },
     ),
     GoRoute(
       path: '/lesson',
@@ -150,6 +162,7 @@ class _FirstRunGateState extends ConsumerState<_FirstRunGate>
         '/onboarding',
         '/disclaimer',
         '/paywall',
+        '/paywall-discount',
         '/breathe',
         '/grounding',
         '/exercise',

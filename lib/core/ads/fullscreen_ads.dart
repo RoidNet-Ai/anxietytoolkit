@@ -6,7 +6,7 @@ import 'ads_init.dart';
 
 /// Interstitial and app-open placements, frequency-capped and pro-free.
 ///
-/// Interstitial: only at a natural break (a finished walk), at most once
+/// Interstitial: only at a natural break (a finished lesson or grounding),
 /// every 3 minutes, never on launch or on a button tap.
 /// App open: only on a warm resume after at least 5 seconds in the
 /// background, never on cold start (so onboarding and the first screen are
@@ -63,7 +63,7 @@ class FullscreenAds {
     );
   }
 
-  /// A natural break: the walker just finished a walk.
+  /// A natural break: a lesson or grounding practice just finished.
   static void maybeShowInterstitial() {
     if (!_eligible || _showing) return;
     final last = _lastInterstitialShownAt;

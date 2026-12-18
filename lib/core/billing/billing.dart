@@ -39,7 +39,7 @@ class BillingConfig {
     return defaultTargetPlatform == TargetPlatform.iOS ? iosKey : androidKey;
   }
 
-  /// This app sells one thing: a one-time unlock of every plan day
+  /// This app sells one thing: a one-time unlock of every lesson
   /// (and removal of all ads).
   /// Product id (Play, App Store and RevenueCat must match):
   static const String lifetime = 'pro_lifetime';
@@ -78,7 +78,7 @@ class BillingState {
       for (final pkg in offering?.availablePackages ?? const <Package>[]) {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
-        // (com.roidnet.walkingplan.pro_lifetime); Play ones do not.
+        // (com.roidnet.anxietytoolkit.pro_lifetime); Play ones do not.
         if (id == productId ||
             id.startsWith('$productId:') ||
             id.endsWith('.$productId')) {

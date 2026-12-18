@@ -16,10 +16,12 @@
 
 ## Free and paid
 - Free forever: every practice (breathing, grounding, thought record, worry
-  window, panic log, exposure ladder) and lessons 1-31 (35% of 88, rounded up,
-  from `freeStepsFor`).
-- Paid: one payment, `pro_lifetime`, unlocks lessons 32-88 and removes every ad;
-  `pro_lifetime_discount` covers the second paywall.
+  window, panic log, exposure ladder) and the first 4 lessons of every stage:
+  35% of 11 lessons per stage, rounded up (ceil(11 x 0.35) = 4), so 32 of the
+  88 lessons are free, spread across all 8 stages (from `freePerStageFor`).
+  A rewarded ad opens one named locked lesson.
+- Paid: one payment, `pro_lifetime`, unlocks all 88 lessons and removes every
+  ad; `pro_lifetime_discount` is only the second, discount paywall.
 
 ## Store images
 - Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 8 at 1320x2868,

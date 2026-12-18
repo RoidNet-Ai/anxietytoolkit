@@ -177,6 +177,41 @@ class SettingsPage extends ConsumerWidget {
                   },
                 ),
                 ListTile(
+                  leading: const Icon(Icons.help_outline),
+                  title: Text(context.tr('howItWorks')),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(ctx.tr('howItWorks')),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final (title, body) in const [
+                              ('guideToolsTitle', 'guideToolsBody'),
+                              ('guideLearnTitle', 'guideLearnBody'),
+                              ('guidePatternTitle', 'guidePatternBody'),
+                              ('guideExerciseTitle', 'guideExerciseBody'),
+                            ]) ...[
+                              Text(ctx.tr(title),
+                                  style: Theme.of(ctx).textTheme.titleSmall),
+                              const SizedBox(height: 4),
+                              Text(ctx.tr(body)),
+                              const SizedBox(height: 14),
+                            ],
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(ctx.tr('gotIt'))),
+                      ],
+                    ),
+                  ),
+                ),
+                ListTile(
                   leading: const Icon(Icons.verified_user_outlined),
                   title: Text(context.tr('settingsAbout')),
                   onTap: () => context.push('/disclaimer'),

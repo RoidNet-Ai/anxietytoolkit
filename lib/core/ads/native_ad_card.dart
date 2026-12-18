@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/strings.dart';
 import 'ad_config.dart';
 import 'ads_init.dart';
 
-/// A native ad inside the plan list, clearly labelled "Ad / إعلان".
+/// A native ad inside a real list (programme / tools), rendered by the app's
+/// own platform factory ('listTile': Android ListTileNativeAdFactory and iOS
+/// ListTileNativeAdFactory, both with a real MediaView for the main
+/// image/video asset and a visible Ad badge in the layout itself).
 /// Collapses to nothing until loaded, on failure, or for Pro users.
 class NativeAdCard extends StatefulWidget {
   const NativeAdCard({super.key});
@@ -19,36 +21,37 @@ class _NativeAdCardState extends State<NativeAdCard> {
   NativeAd? _ad;
   bool _loaded = false;
   bool _requested = false;
+  int _retries = 0;
 
-  Future<void> _load() async {
+  void _load() {
     if (_requested || !mounted || kIsWeb || AdsInit.pro) return;
     _requested = true;
-    try {
-      final ad = NativeAd(
-        adUnitId: AdConfig.nativeUnitId,
-        request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.small,
-          mainBackgroundColor: Theme.of(context).cardTheme.color,
-        ),
-        listener: NativeAdListener(
-          onAdLoaded: (_) {
-            debugPrint('${AdsInit.logTag}: native loaded');
-            if (mounted) setState(() => _loaded = true);
-          },
-          onAdFailedToLoad: (ad, error) {
-            debugPrint(
-                '${AdsInit.logTag}: native ${error.code} ${error.message}');
-            ad.dispose();
-          },
-        ),
-      );
-      _ad = ad;
-      debugPrint('${AdsInit.logTag}: native requesting ${AdConfig.nativeUnitId}');
-      await ad.load();
-    } catch (e) {
-      debugPrint('${AdsInit.logTag}: native load threw $e');
-    }
+    final ad = NativeAd(
+      adUnitId: AdConfig.nativeUnitId,
+      factoryId: 'listTile',
+      request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+      listener: NativeAdListener(
+        onAdLoaded: (_) {
+          debugPrint('${AdsInit.logTag}: native loaded');
+          if (mounted) setState(() => _loaded = true);
+        },
+        onAdFailedToLoad: (ad, error) {
+          debugPrint(
+              '${AdsInit.logTag}: native ${error.code} ${error.message}');
+          ad.dispose();
+          if (mounted && _retries < 5) {
+            _retries++;
+            _requested = false;
+            Future.delayed(Duration(seconds: 10 * _retries), () {
+              if (mounted) _load();
+            });
+          }
+        },
+      ),
+    );
+    _ad = ad;
+    debugPrint('${AdsInit.logTag}: native requesting ${AdConfig.nativeUnitId}');
+    ad.load();
   }
 
   @override
@@ -70,31 +73,9 @@ class _NativeAdCardState extends State<NativeAdCard> {
     final ad = _ad;
     if (!_loaded || ad == null || AdsInit.pro) return const SizedBox.shrink();
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                context.tr('adLabel'),
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(height: 110, child: AdWidget(ad: ad)),
-          ],
-        ),
-      ),
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: SizedBox(height: 300, child: AdWidget(ad: ad)),
     );
   }
 }

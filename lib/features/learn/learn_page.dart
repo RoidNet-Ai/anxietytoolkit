@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/ads/rewarded_ad.dart';
+import '../../core/ads/native_ad_card.dart';
 import '../../core/art/illustration.dart';
 import '../../core/billing/billing.dart';
 import '../../core/billing/gating.dart';
@@ -12,6 +12,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/entry_actions.dart';
 
 /// The programme, in order, with a picture at the head of each stage and the
 /// gate drawn where it actually is.
@@ -25,8 +26,10 @@ class LearnPage extends ConsumerWidget {
     final state = ref.watch(toolkitProvider);
     final billing = ref.watch(billingProvider);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final open = unlockedLessonsFor(lessonCount,
-        pro: billing.pro, rewardedExtra: state.rewardedExtra);
+    final open = unlockedLessonCount(
+        pro: billing.pro, rewardedUnlocked: state.rewardedUnlockedLessons);
+    final nextLocked = nextLockedLesson(
+        pro: billing.pro, rewardedUnlocked: state.rewardedUnlockedLessons);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('learnTitle'))),
@@ -58,7 +61,40 @@ class LearnPage extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          const GuideCard(
+            id: 'learn',
+            titleKey: 'guideLearnTitle',
+            bodyKey: 'guideLearnBody',
+          ),
+          if (!billing.pro && nextLocked != null) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(context.tr('watchAdOpenOne'),
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr('watchAdOpenOneSub',
+                          {'name': nextLocked.title(ar)}),
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: p.inkSoft),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () =>
+                          showRewardedUnlock(context, ref, nextLocked),
+                      child: Text(context.tr('lessonUnlockAd')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           for (final stage in stages) ...[
             _StageHead(
               stage: stage,
@@ -70,17 +106,29 @@ class LearnPage extends ConsumerWidget {
                   .length,
               total: lessons.where((l) => l.stage == stage.number).length,
             ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 78, bottom: 8),
+              child: Text(
+                context.tr('freePerStage', {
+                  'a': context.d(
+                      '${freePerStageFor(stageLessons(stage.number).length)}'),
+                  'b': context.d('${stageLessons(stage.number).length}'),
+                }),
+                style: theme.textTheme.bodySmall?.copyWith(color: p.plum),
+              ),
+            ),
             const SizedBox(height: 10),
             for (final lesson in lessons.where((l) => l.stage == stage.number))
               _LessonRow(
                 lesson: lesson,
-                unlocked: isLessonUnlocked(lesson.index - 1, lessonCount,
+                unlocked: isLessonUnlocked(lesson,
                     pro: billing.pro,
-                    rewardedExtra: state.rewardedExtra),
+                    rewardedUnlocked: state.rewardedUnlockedLessons),
                 read: state.readLessons.contains(lesson.index),
                 arabic: ar,
-                onLocked: () => _showUnlock(context, ref),
+                onLocked: () => showRewardedUnlock(context, ref, lesson),
               ),
+            if (stage.number == 1 && !billing.pro) const NativeAdCard(),
             const SizedBox(height: 18),
           ],
         ],
@@ -88,47 +136,6 @@ class LearnPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _showUnlock(BuildContext context, WidgetRef ref) async {
-    final theme = Theme.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ScenePanel(scene: Scene.openDoor, height: 130),
-            const SizedBox(height: 14),
-            Text(context.tr('lessonLocked'), style: theme.textTheme.titleLarge),
-            const SizedBox(height: 10),
-            Text(context.tr('lessonLockedBody'),
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: () async {
-                final earned = await ref.read(rewardedAdRunnerProvider)();
-                if (earned) {
-                  await ref.read(toolkitProvider.notifier).addRewardedLesson();
-                }
-                if (sheetContext.mounted) Navigator.pop(sheetContext);
-              },
-              child: Text(context.tr('lessonUnlockAd')),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                context.push('/paywall');
-              },
-              child: Text(context.tr('lessonUnlockPro')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _StageHead extends StatelessWidget {

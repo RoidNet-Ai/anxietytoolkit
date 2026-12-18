@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/pattern.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/entry_actions.dart';
 
 /// The record read back: how often panic was logged, how long it lasted, how
 /// far up the ladder the person has got, and what they have practised. Every
@@ -31,6 +32,11 @@ class PatternPage extends ConsumerWidget {
         children: [
           Text(context.tr('patternSub'), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 14),
+          const GuideCard(
+            id: 'pattern',
+            titleKey: 'guidePatternTitle',
+            bodyKey: 'guidePatternBody',
+          ),
           if (state.entries.isEmpty)
             Card(
               child: Padding(

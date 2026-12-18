@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/bidi.dart';
@@ -55,7 +56,11 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                     style: theme.textTheme.displaySmall),
                 const SizedBox(height: 18),
                 FilledButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    // Natural break: grounding finished. Capped, Pro-free.
+                    FullscreenAds.maybeShowInterstitial();
+                  },
                   child: Text(context.tr('done')),
                 ),
               ]

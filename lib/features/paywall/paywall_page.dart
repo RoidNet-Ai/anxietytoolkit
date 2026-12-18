@@ -7,10 +7,14 @@ import '../../core/billing/billing.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
 
-/// One payment, no subscription. The paywall never blocks the diary, the
-/// window, the review, or the first eight lessons: those are the programme.
+/// One payment, no subscription. Shown once after onboarding, and from a
+/// locked lesson. Closing this first paywall immediately shows the real
+/// discount offer ([discount] = true, product pro_lifetime_discount);
+/// closing the discount goes home. The discount product is never sold as
+/// the main offer, and the main product is never sold as the discount.
 class PaywallPage extends ConsumerStatefulWidget {
-  const PaywallPage({super.key});
+  const PaywallPage({super.key, this.discount = false});
+  final bool discount;
 
   @override
   ConsumerState<PaywallPage> createState() => _PaywallPageState();
@@ -23,101 +27,128 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      final billing = ref.read(billingProvider.notifier);
+      if (!mounted) return;
       if (!ref.read(billingProvider).configured) return;
-      billing.refreshOfferings();
+      ref.read(billingProvider.notifier).refreshOfferings();
     });
+  }
+
+  void _close() {
+    if (widget.discount) {
+      context.go('/home');
+    } else {
+      context.pushReplacement('/paywall-discount');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final billing = ref.watch(billingProvider);
-    final package = billing.packageFor(BillingConfig.lifetime) ??
-        billing.packageFor(BillingConfig.lifetimeDiscount);
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+    final package = billing.packageFor(widget.discount
+        ? BillingConfig.lifetimeDiscount
+        : BillingConfig.lifetime);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: context.tr('close'),
+            onPressed: _close,
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-        children: [
-          const ScenePanel(scene: Scene.openDoor, height: 170),
-          const SizedBox(height: 18),
-          Text(context.tr('paywallTitle'),
-              style: theme.textTheme.headlineMedium),
-          const SizedBox(height: 10),
-          Text(context.tr('paywallSub'), style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 22),
-          for (final k in const [
-            'paywallBullet1',
-            'paywallBullet2',
-            'paywallBullet3',
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.check_circle,
-                      color: theme.colorScheme.primary, size: 26),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: Text(
-                          context.tr(k, {
-                            'n': context.d('$lessonCount'),
-                          }),
-                          style: theme.textTheme.bodyLarge)),
-                ],
-              ),
-            ),
-          const SizedBox(height: 18),
-          if (package == null)
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          children: [
+            const ScenePanel(scene: Scene.openDoor, height: 170),
+            const SizedBox(height: 18),
             Text(
-              billing.loading
-                  ? context.tr('paywallLoading')
-                  : context.tr('paywallError'),
-              style: theme.textTheme.bodyMedium,
-            )
-          else
-            FilledButton(
+                context.tr(widget.discount ? 'discountTitle' : 'paywallTitle'),
+                style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 10),
+            Text(context.tr(widget.discount ? 'discountSub' : 'paywallSub'),
+                style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 22),
+            for (final k in const [
+              'paywallBullet1',
+              'paywallBullet2',
+              'paywallBullet3',
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.check_circle,
+                        color: theme.colorScheme.primary, size: 26),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child: Text(
+                            context.tr(k, {
+                              'n': context.d('$lessonCount'),
+                            }),
+                            style: theme.textTheme.bodyLarge)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 18),
+            if (package == null) ...[
+              Text(
+                billing.loading
+                    ? context.tr('paywallLoading')
+                    : context.tr('paywallError'),
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: billing.loading
+                    ? null
+                    : () =>
+                        ref.read(billingProvider.notifier).refreshOfferings(),
+                child: Text(context.tr('paywallRetry')),
+              ),
+            ] else
+              FilledButton(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        final ok = await ref
+                            .read(billingProvider.notifier)
+                            .buy(package);
+                        if (!mounted) return;
+                        setState(() => _busy = false);
+                        if (ok && context.mounted) context.go('/home');
+                      },
+                child: Text(
+                  '${context.tr(widget.discount ? 'discountCta' : 'paywallCta')} · '
+                  '${context.d(package.storeProduct.priceString)}',
+                ),
+              ),
+            const SizedBox(height: 10),
+            TextButton(
               onPressed: _busy
                   ? null
                   : () async {
-                      final navigator = Navigator.of(context);
-                      setState(() => _busy = true);
-                      final ok =
-                          await ref.read(billingProvider.notifier).buy(package);
-                      if (!mounted) return;
-                      setState(() => _busy = false);
-                      if (ok) navigator.pop();
+                      await ref.read(billingProvider.notifier).restore();
+                      if (context.mounted &&
+                          ref.read(billingProvider).pro) {
+                        context.go('/home');
+                      }
                     },
-              child: Text(
-                '${context.tr('paywallCta')} · '
-                '${context.d(package.storeProduct.priceString)}',
-              ),
+              child: Text(context.tr('paywallRestore')),
             ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: _busy
-                ? null
-                : () async {
-                    await ref.read(billingProvider.notifier).restore();
-                    if (context.mounted &&
-                        ref.read(billingProvider).pro) {
-                      Navigator.pop(context);
-                    }
-                  },
-            child: Text(context.tr('paywallRestore')),
-          ),
-          TextButton(
-            onPressed: () => context.go('/home'),
-            child: Text(context.tr('paywallLater')),
-          ),
-        ],
+            TextButton(
+              onPressed: _close,
+              child: Text(context
+                  .tr(widget.discount ? 'discountLater' : 'paywallLater')),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -50,12 +50,36 @@ void main() {
     }
   });
 
-  test('35% of 18 lessons is 7 free', () {
-    expect(freeStepsFor(18), 7);
-    expect(unlockedLessonsFor(18, pro: false, rewardedExtra: 0), 7);
-    expect(unlockedLessonsFor(18, pro: true, rewardedExtra: 0), 18);
-    expect(isLessonUnlocked(6, 18, pro: false, rewardedExtra: 0), true);
-    expect(isLessonUnlocked(7, 18, pro: false, rewardedExtra: 0), false);
+  test('35% per stage: ceil(11 * 0.35) = 4 free in each of 8 stages', () {
+    expect(freePerStageFor(11), 4);
+    expect(freeLessonCount, 32);
+    expect(freeLessonIndices.length, 32);
+    expect(
+        unlockedLessonCount(pro: false, rewardedUnlocked: const []), 32);
+    expect(unlockedLessonCount(pro: true, rewardedUnlocked: const []), 88);
+    // Stage boundaries: lesson 5 is locked while the first lessons of the
+    // next stage are free. The old whole-app split locked all of these.
+    expect(isLessonIndexUnlocked(4, pro: false, rewardedUnlocked: const []),
+        true);
+    expect(isLessonIndexUnlocked(5, pro: false, rewardedUnlocked: const []),
+        false);
+    expect(isLessonIndexUnlocked(11, pro: false, rewardedUnlocked: const []),
+        true);
+    expect(isLessonIndexUnlocked(81, pro: false, rewardedUnlocked: const []),
+        false);
+    // Unknown lessons fail closed.
+    expect(isLessonIndexUnlocked(999, pro: false, rewardedUnlocked: const []),
+        false);
+    // A rewarded unlock opens exactly the named lesson, no other.
+    expect(
+        isLessonIndexUnlocked(5, pro: false, rewardedUnlocked: const [5]),
+        true);
+    expect(
+        isLessonIndexUnlocked(6, pro: false, rewardedUnlocked: const [5]),
+        false);
+    expect(nextLockedLesson(pro: false, rewardedUnlocked: const [])?.index, 5);
+    // Legacy rewardedExtra migrates to the first locked lessons.
+    expect(legacyRewardedLessons(2), [5, 6]);
   });
 
   test('practices are never behind the paywall', () {

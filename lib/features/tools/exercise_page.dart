@@ -6,11 +6,13 @@ import '../../core/data/tools.dart';
 import '../../core/l10n/bidi.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
+import '../../core/widgets/entry_actions.dart';
 
 /// One written exercise: the fixed questions, and the entries saved under it.
 class ExercisePage extends ConsumerStatefulWidget {
-  const ExercisePage({super.key, required this.exerciseId});
+  const ExercisePage({super.key, required this.exerciseId, this.editEntryId});
   final String exerciseId;
+  final String? editEntryId;
 
   @override
   ConsumerState<ExercisePage> createState() => _ExercisePageState();
@@ -20,6 +22,7 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
   /// One field per screen, so a thought record is four short steps instead of a
   /// form that looks like homework.
   int _step = 0;
+  Entry? _editing;
   late final WrittenExercise _exercise;
   late final List<TextEditingController> _controllers;
 
@@ -31,6 +34,40 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
       orElse: () => writtenExercises.first,
     );
     _controllers = List.generate(_exercise.fieldsEn.length, (_) => TextEditingController());
+    if (widget.editEntryId != null) {
+      // Edit mode from the saved-entries list: load the entry after the
+      // first frame, when the provider is readable.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final e in ref.read(toolkitProvider).entries) {
+          if (e.stableId == widget.editEntryId) {
+            _startEdit(e);
+            break;
+          }
+        }
+      });
+    }
+  }
+
+  void _startEdit(Entry entry) {
+    setState(() {
+      _editing = entry;
+      _step = 0;
+      for (var i = 0; i < _controllers.length; i++) {
+        _controllers[i].text =
+            i < entry.values.length ? entry.values[i] : '';
+      }
+    });
+  }
+
+  void _cancelEdit() {
+    setState(() {
+      _editing = null;
+      _step = 0;
+      for (final c in _controllers) {
+        c.clear();
+      }
+    });
   }
 
   @override
@@ -49,16 +86,25 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
       );
       return;
     }
-    await ref
-        .read(toolkitProvider.notifier)
-        .addEntry(_exercise.id, values);
+    final editing = _editing;
+    if (editing != null) {
+      await ref.read(toolkitProvider.notifier).updateEntry(editing, values);
+    } else {
+      await ref
+          .read(toolkitProvider.notifier)
+          .addEntry(_exercise.id, values);
+    }
     if (!mounted) return;
     for (final c in _controllers) {
       c.clear();
     }
-    setState(() => _step = 0);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.tr('entrySaved'))));
+    setState(() {
+      _step = 0;
+      _editing = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content:
+            Text(context.tr(editing != null ? 'entryUpdated' : 'entrySaved'))));
   }
 
   @override
@@ -72,6 +118,26 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          const GuideCard(
+            id: 'exercise',
+            titleKey: 'guideExerciseTitle',
+            bodyKey: 'guideExerciseBody',
+          ),
+          if (_editing != null) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(context.tr('editingEntry'),
+                      style: theme.textTheme.titleSmall),
+                ),
+                TextButton(
+                  onPressed: _cancelEdit,
+                  child: Text(context.tr('cancelEdit')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
           Text(_exercise.sub(ar), style: theme.textTheme.bodyMedium),
           const SizedBox(height: 14),
           ScenePanel(scene: sceneForExercise(_exercise.id), height: 120),
@@ -172,15 +238,19 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
                               ],
                             ),
                           ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: IconButton(
-                          tooltip: context.tr('entryDelete'),
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => ref
-                              .read(toolkitProvider.notifier)
-                              .removeEntry(entry),
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () => _startEdit(entry),
+                            child: Text(context.tr('edit')),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                confirmDeleteEntry(context, ref, entry),
+                            child: Text(context.tr('delete')),
+                          ),
+                        ],
                       ),
                     ],
                   ),

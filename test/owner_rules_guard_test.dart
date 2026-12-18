@@ -17,6 +17,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+String _read(String path) => File(path).readAsStringSync();
+
 void main() {
   final libDir = Directory('lib');
   final files = libDir
@@ -164,5 +166,81 @@ void main() {
             'no first-entry explanation/onboarding strings in ARB; '
             'non-obvious features must explain themselves on first '
             'entry with a simple example');
+  });
+
+  test('AdMob ids are real, wired, and never Google test ids', () {
+    final config = _read('lib/core/ads/ad_config.dart');
+    expect(config, contains('ca-app-pub-1953373847953177~2140091790'));
+    expect(config, contains('ca-app-pub-1953373847953177~1510335164'));
+    expect(config, isNot(contains('ca-app-pub-3940256099942544/')));
+    final gradle = _read('android/gradle.properties');
+    expect(gradle,
+        contains('ADMOB_APP_ID_ANDROID=ca-app-pub-1953373847953177~2140091790'));
+    final xcconfig = _read('ios/Flutter/AdMob.xcconfig');
+    expect(xcconfig, contains('ca-app-pub-1953373847953177~1510335164'));
+    expect(xcconfig, isNot(contains('walkingplan')));
+  });
+
+  test('native ads use a real MediaView factory on both platforms', () {
+    final kt = _read(
+        'android/app/src/main/kotlin/com/roidnet/anxietytoolkit/ListTileNativeAdFactory.kt');
+    expect(kt, contains('MediaView'));
+    expect(kt, contains('mediaContent'));
+    final layout =
+        _read('android/app/src/main/res/layout/native_ad_list_tile.xml');
+    expect(layout, contains('MediaView'));
+    expect(layout, contains('Ad'));
+    final swift = _read('ios/Runner/AppDelegate.swift');
+    expect(swift, contains('MediaView'));
+    expect(swift, contains('listTile'));
+    final card = _read('lib/core/ads/native_ad_card.dart');
+    expect(card, contains("factoryId: 'listTile'"));
+    expect(card, isNot(contains('NativeTemplateStyle')));
+    // Placed in real lists, not defined and forgotten.
+    expect(_read('lib/features/learn/learn_page.dart'),
+        contains('NativeAdCard'));
+    expect(_read('lib/features/tools/tools_page.dart'),
+        contains('NativeAdCard'));
+    // Interstitial is called at natural breaks.
+    expect(_read('lib/features/learn/lesson_page.dart'),
+        contains('maybeShowInterstitial'));
+    expect(_read('lib/features/tools/grounding_page.dart'),
+        contains('maybeShowInterstitial'));
+  });
+
+  test('no therapeutic claim in keywords or listing docs', () {
+    for (final path in [
+      'fastlane/metadata/ios/ar-SA/keywords.txt',
+      'fastlane/metadata/ios/en-US/keywords.txt',
+      'store/listing.md',
+      'store/listing-packet.md',
+      'docs/store/research.md',
+    ]) {
+      final text = _read(path);
+      expect(text, isNot(contains('علاج القلق')), reason: path);
+      expect(text.toLowerCase(), isNot(contains('cure anxiety')),
+          reason: path);
+      expect(text.toLowerCase(), isNot(contains('treat anxiety')),
+          reason: path);
+    }
+  });
+
+  test('the discount is never the main paywall offer', () {
+    final paywall = _read('lib/features/paywall/paywall_page.dart');
+    expect(paywall, contains('paywall-discount'));
+    expect(paywall, isNot(contains('lifetime ??')));
+    expect(paywall, isNot(contains('?? billing.lifetimeDiscount')));
+  });
+
+  test('entries are editable and deletable with clear text', () {
+    for (final path in [
+      'lib/features/tools/tools_page.dart',
+      'lib/features/tools/exercise_page.dart',
+    ]) {
+      final text = _read(path);
+      expect(text, contains("tr('edit')"), reason: path);
+      expect(text, contains("tr('delete')"), reason: path);
+      expect(text, contains('confirmDeleteEntry'), reason: path);
+    }
   });
 }

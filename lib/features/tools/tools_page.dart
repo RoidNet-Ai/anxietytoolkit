@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/native_ad_card.dart';
 import '../../core/art/illustration.dart';
+import '../../core/billing/billing.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/entry_actions.dart';
 
 /// The written tools as pictures with names, then the grounding practice, then
 /// the entries already saved.
@@ -30,7 +33,12 @@ class ToolsPage extends ConsumerWidget {
             context.tr('toolsSub'),
             style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          const GuideCard(
+            id: 'tools',
+            titleKey: 'guideToolsTitle',
+            bodyKey: 'guideToolsBody',
+          ),
           for (final exercise in writtenExercises)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -40,6 +48,7 @@ class ToolsPage extends ConsumerWidget {
                 count: state.entriesFor(exercise.id).length,
               ),
             ),
+          if (!ref.watch(billingProvider).pro) const NativeAdCard(),
           const SizedBox(height: 6),
           PictureRow(
             scene: Scene.grounding,
@@ -91,9 +100,15 @@ class ToolsPage extends ConsumerWidget {
                         ),
                       ),
                       TextButton(
-                        onPressed: () => ref
-                            .read(toolkitProvider.notifier)
-                            .removeEntry(entry),
+                        onPressed: () => context.push('/exercise', extra: {
+                          'exerciseId': entry.exerciseId,
+                          'editEntryId': entry.stableId,
+                        }),
+                        child: Text(context.tr('edit')),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            confirmDeleteEntry(context, ref, entry),
                         child: Text(context.tr('delete')),
                       ),
                     ],
