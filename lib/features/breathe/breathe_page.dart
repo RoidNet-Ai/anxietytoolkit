@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/art/illustration.dart';
+import '../../core/device/screen_awake.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -29,8 +32,18 @@ class _BreathePageState extends ConsumerState<BreathePage> {
 
   @override
   void dispose() {
+    FullscreenAds.markCalmMoment();
     _timer?.cancel();
+    ScreenAwake.set(false);
     super.dispose();
+  }
+
+  /// One gentle pulse at each phase change, when the person left
+  /// vibration on. Eyes can stay closed; the rhythm is felt.
+  void _pulse() {
+    if (mounted && ref.read(toolkitProvider).vibration) {
+      HapticFeedback.mediumImpact();
+    }
   }
 
   List<int> get _phases => [
@@ -49,6 +62,8 @@ class _BreathePageState extends ConsumerState<BreathePage> {
       _phase = 0;
       _secondsLeft = _pattern.inhale;
     });
+    ScreenAwake.set(true);
+    _pulse();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -75,10 +90,12 @@ class _BreathePageState extends ConsumerState<BreathePage> {
         _cycle += 1;
       }
     });
+    if (_running) _pulse();
   }
 
   void _stop({bool finished = false}) {
     _timer?.cancel();
+    ScreenAwake.set(false);
     if (!mounted) return;
     setState(() {
       _running = false;
@@ -193,6 +210,18 @@ class _BreathePageState extends ConsumerState<BreathePage> {
                 child: Text(context.tr('stop')),
               ),
             ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('vibration'),
+                style: theme.textTheme.titleMedium),
+            subtitle: Text(context.tr(
+                ref.watch(toolkitProvider).vibration
+                    ? 'vibrationOn'
+                    : 'vibrationOff')),
+            value: ref.watch(toolkitProvider).vibration,
+            onChanged: (on) =>
+                ref.read(toolkitProvider.notifier).setVibration(on),
+          ),
           if (_finished) ...[
             const SizedBox(height: 12),
             Row(
