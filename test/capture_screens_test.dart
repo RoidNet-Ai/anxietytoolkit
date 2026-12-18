@@ -183,24 +183,17 @@ void main() {
                 }
               : index == '03'
               ? (t) async {
-                  final answers = arabic
-                      ? const [
-                          'المصباح فوق الطاولة',
-                          'الباب الخشبي',
-                          'الشباك المفتوح',
-                          'صوت المفتاح',
-                          'رائحة القهوة',
-                        ]
-                      : const [
-                          'The lamp on the desk',
-                          'The wooden door',
-                          'The open window',
-                          'Keys in the bowl',
-                          'Coffee from the kitchen',
-                        ];
-                  final fields = find.byType(TextField);
-                  for (var i = 0; i < answers.length; i++) {
-                    await t.enterText(fields.at(i), answers[i]);
+                  // Grounding is tap-to-choose now: tap three ready
+                  // options so the capture shows a chosen state.
+                  final taps = arabic
+                      ? const ['باب', 'نافذة', 'الضوء']
+                      : const ['A door', 'A window', 'The light'];
+                  for (final label in taps) {
+                    final chip = find.text(label).first;
+                    await t.ensureVisible(chip);
+                    await t.pump(const Duration(milliseconds: 200));
+                    await t.tap(chip);
+                    await t.pump(const Duration(milliseconds: 200));
                   }
                 }
               : null,
