@@ -17,16 +17,17 @@ It makes no treatment or cure claim and is not affiliated with any clinic,
 health service or government agency.
 
 NO ACCOUNT / HOW TO ACCESS EVERYTHING
-No sign-in, no account, no demo credentials. Everything opens on first
+No sign-in, no account, no demo credentials. The app opens on first
 launch and all content is bundled and works offline. Entries the user
 writes (thought records, panic log, ladder) stay on the device only and
 can be edited and deleted in the app.
 
 FREE AND PAID CONTENT
 Every in-the-moment practice is always free: breathing, grounding, thought
-record, worry window, panic log and exposure ladder. The first 31 of the
-88 lessons are free; a locked lesson can be opened one at a time by
-watching a rewarded ad. Pro unlocks lessons 32 to 88 and removes all ads.
+record, worry window, panic log and exposure ladder. The first 4 lessons
+of each of the 8 stages are free (32 of 88 lessons); a locked lesson can
+be opened one at a time by watching a rewarded ad. Pro unlocks the
+remaining 56 lessons and removes all ads.
 To see the paywall, tap a locked lesson or the Pro entry in Settings.
 Closing the first paywall shows a discount offer with its own real
 product and price; closing that returns home. Restore Purchase is on the
@@ -34,7 +35,7 @@ paywall and in Settings.
 
 IN-APP PURCHASES (both unlock the same Pro entitlement, no subscription)
 - com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 49.99.
-  Unlocks lessons 32 to 88 and removes all ads, permanently.
+  Unlocks the remaining 56 lessons and removes all ads, permanently.
 - com.roidnet.anxietytoolkit.pro_lifetime_discount - non-consumable,
   USD 29.99, shown only on the discount offer after the first paywall is
   closed. Same unlock, permanently.
