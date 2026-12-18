@@ -17,6 +17,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+String _read(String path) => File(path).readAsStringSync();
+
 void main() {
   final libDir = Directory('lib');
   final files = libDir

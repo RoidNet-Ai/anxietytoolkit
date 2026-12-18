@@ -122,7 +122,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                             .buy(package);
                         if (!mounted) return;
                         setState(() => _busy = false);
-                        if (ok) context.go('/home');
+                        if (ok && context.mounted) context.go('/home');
                       },
                 child: Text(
                   '${context.tr(widget.discount ? 'discountCta' : 'paywallCta')} · '
