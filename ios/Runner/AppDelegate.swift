@@ -21,6 +21,22 @@ import google_mobile_ads
       engineBridge.pluginRegistry,
       factoryId: "listTile",
       nativeAdFactory: AppDelegate.nativeAdFactory)
+    // Panic/breathing screens keep the display awake.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenAwake") {
+      let channel = FlutterMethodChannel(
+        name: "com.roidnet.anxietytoolkit/screen_awake",
+        binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        if call.method == "setKeepScreenOn" {
+          let args = call.arguments as? [String: Any]
+          let on = args?["on"] as? Bool ?? false
+          UIApplication.shared.isIdleTimerDisabled = on
+          result(nil)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    }
   }
 }
 
