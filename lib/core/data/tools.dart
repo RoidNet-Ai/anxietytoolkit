@@ -137,19 +137,190 @@ const List<BreathingPattern> breathingPatterns = [
 ];
 
 /// One step of the 5-4-3-2-1 grounding sequence.
+///
+/// Grounding is not a test and has no right answer (owner note 2026-12-18):
+/// the person taps ready-made things they notice, so nothing has to be
+/// typed while panicking. Writing their own is optional.
 class GroundingStep {
-  const GroundingStep(this.count, this.en, this.ar);
+  const GroundingStep({
+    required this.count,
+    required this.titleEn,
+    required this.titleAr,
+    required this.helpEn,
+    required this.helpAr,
+    required this.optionsEn,
+    required this.optionsAr,
+    required this.hintEn,
+    required this.hintAr,
+  });
   final int count;
-  final String en;
-  final String ar;
+  final String titleEn;
+  final String titleAr;
+  final String helpEn;
+  final String helpAr;
+  final List<String> optionsEn;
+  final List<String> optionsAr;
+
+  /// Placeholder for the optional write-your-own field, with an example.
+  final String hintEn;
+  final String hintAr;
+
+  String title(bool ar) => ar ? titleAr : titleEn;
+  String help(bool ar) => ar ? helpAr : helpEn;
+  List<String> options(bool ar) => ar ? optionsAr : optionsEn;
+  String hint(bool ar) => ar ? hintAr : hintEn;
 }
 
 const List<GroundingStep> groundingSteps = [
-  GroundingStep(5, 'Things you can see', 'أشياء تراها'),
-  GroundingStep(4, 'Things you can touch', 'أشياء تلمسها'),
-  GroundingStep(3, 'Things you can hear', 'أصوات تسمعها'),
-  GroundingStep(2, 'Things you can smell', 'روائح تشمّها'),
-  GroundingStep(1, 'Thing you can taste', 'طعم تتذوقه'),
+  GroundingStep(
+    count: 5,
+    titleEn: 'Choose 5 things you can see now',
+    titleAr: 'اختر 5 أشياء تراها الآن',
+    helpEn:
+        'Look around slowly and tap what you notice. Example: a door, a window, the light. There is no wrong answer.',
+    helpAr:
+        'انظر حولك على مهل واضغط ما تلاحظه. مثال: باب، نافذة، ضوء. لا توجد إجابة خاطئة.',
+    optionsEn: [
+      'A door',
+      'A window',
+      'The light',
+      'A wall',
+      'The floor',
+      'My hands',
+      'A chair',
+      'A colour I like',
+    ],
+    optionsAr: [
+      'باب',
+      'نافذة',
+      'الضوء',
+      'جدار',
+      'الأرضية',
+      'يداي',
+      'كرسي',
+      'لون أحبه',
+    ],
+    hintEn: 'Example: the blue cup on the table',
+    hintAr: 'مثال: الكوب الأزرق على الطاولة',
+  ),
+  GroundingStep(
+    count: 4,
+    titleEn: 'Choose 4 things you can hear now',
+    titleAr: 'اختر 4 أشياء تسمعها الآن',
+    helpEn:
+        'Listen for a few seconds and tap what you hear. Example: your breathing, a voice, cars outside.',
+    helpAr:
+        'أنصت بضع ثوانٍ واضغط ما تسمعه. مثال: صوت تنفسك، صوت شخص، سيارات في الخارج.',
+    optionsEn: [
+      'My breathing',
+      'A voice',
+      'Cars outside',
+      'Birds',
+      'A clock',
+      'A fan or air conditioner',
+      'Footsteps',
+      'Quiet between sounds',
+    ],
+    optionsAr: [
+      'صوت تنفسي',
+      'صوت شخص',
+      'سيارات في الخارج',
+      'صوت طيور',
+      'صوت ساعة',
+      'مروحة أو مكيف',
+      'صوت خطوات',
+      'الهدوء بين الأصوات',
+    ],
+    hintEn: 'Example: rain on the window',
+    hintAr: 'مثال: صوت المطر على النافذة',
+  ),
+  GroundingStep(
+    count: 3,
+    titleEn: 'Choose 3 things you can touch now',
+    titleAr: 'اختر 3 أشياء تلمسها الآن',
+    helpEn:
+        'Notice what your body is touching. Example: the chair under you, the floor under your feet.',
+    helpAr:
+        'لاحظ ما يلمسه جسمك الآن. مثال: الكرسي تحتك، الأرضية تحت قدميك.',
+    optionsEn: [
+      'The chair under me',
+      'The floor under my feet',
+      'My clothes',
+      'My hands together',
+      'A wall',
+      'Something cold',
+      'Something soft',
+      'My phone',
+    ],
+    optionsAr: [
+      'الكرسي تحتي',
+      'الأرضية تحت قدمي',
+      'ملابسي',
+      'يداي معًا',
+      'جدار',
+      'شيء بارد',
+      'شيء ناعم',
+      'هاتفي',
+    ],
+    hintEn: 'Example: the cold table under my hand',
+    hintAr: 'مثال: الطاولة الباردة تحت يدي',
+  ),
+  GroundingStep(
+    count: 2,
+    titleEn: 'Choose 2 things you can smell now',
+    titleAr: 'اختر شيئين تشمهما الآن',
+    helpEn:
+        'Breathe in slowly through your nose. Example: fresh air, coffee, soap. No strong smell is fine too.',
+    helpAr:
+        'خذ نفسًا بطيئًا من أنفك. مثال: هواء نقي، قهوة، صابون. وإن لم توجد رائحة قوية، فهذا عادي أيضًا.',
+    optionsEn: [
+      'Fresh air',
+      'Coffee or tea',
+      'Soap',
+      'Food',
+      'Perfume',
+      'Rain or earth',
+      'Paper or a book',
+      'No strong smell',
+    ],
+    optionsAr: [
+      'هواء نقي',
+      'قهوة أو شاي',
+      'صابون',
+      'طعام',
+      'عطر',
+      'مطر أو تراب',
+      'ورق أو كتاب',
+      'لا رائحة قوية',
+    ],
+    hintEn: 'Example: the smell of tea',
+    hintAr: 'مثال: رائحة الشاي',
+  ),
+  GroundingStep(
+    count: 1,
+    titleEn: 'Choose 1 thing you can taste now',
+    titleAr: 'اختر شيئًا واحدًا تتذوقه الآن',
+    helpEn:
+        'Notice the taste in your mouth. Example: water, tea, toothpaste. Nothing right now is fine too.',
+    helpAr:
+        'لاحظ الطعم في فمك. مثال: ماء، شاي، معجون أسنان. وإن لم يوجد طعم الآن، فهذا عادي أيضًا.',
+    optionsEn: [
+      'A sip of water',
+      'Tea or coffee',
+      'Toothpaste',
+      'Something I ate',
+      'Nothing right now',
+    ],
+    optionsAr: [
+      'رشفة ماء',
+      'شاي أو قهوة',
+      'معجون أسنان',
+      'شيء أكلته',
+      'لا شيء الآن',
+    ],
+    hintEn: 'Example: a mint taste',
+    hintAr: 'مثال: طعم النعناع',
+  ),
 ];
 
 /// The short written exercises. Each one is a small form with fixed fields,
@@ -163,6 +334,8 @@ class WrittenExercise {
     required this.subAr,
     required this.fieldsEn,
     required this.fieldsAr,
+    this.examplesEn = const [],
+    this.examplesAr = const [],
   });
 
   final String id;
@@ -173,9 +346,19 @@ class WrittenExercise {
   final List<String> fieldsEn;
   final List<String> fieldsAr;
 
+  /// One short example per field, shown above the field so the person
+  /// always knows what to write (owner note 2026-12-18).
+  final List<String> examplesEn;
+  final List<String> examplesAr;
+
   String title(bool ar) => ar ? titleAr : titleEn;
   String sub(bool ar) => ar ? subAr : subEn;
   List<String> fields(bool ar) => ar ? fieldsAr : fieldsEn;
+
+  String? example(bool ar, int i) {
+    final list = ar ? examplesAr : examplesEn;
+    return i < list.length && list[i].isNotEmpty ? list[i] : null;
+  }
 }
 
 const List<WrittenExercise> writtenExercises = [
@@ -203,6 +386,24 @@ const List<WrittenExercise> writtenExercises = [
       'جملة أعدل',
       'ما شدة الشعور الآن (من 0 إلى 10)',
     ],
+    examplesEn: [
+      'I was in the supermarket queue.',
+      'Something bad will happen to me here.',
+      'Fear — tap a number below, like 7.',
+      'My heart is fast and I feel dizzy.',
+      'I felt this before and I was safe.',
+      'This is uncomfortable, and it will pass.',
+      'Fear — tap a number below, like 4.',
+    ],
+    examplesAr: [
+      'كنت في طابور السوق.',
+      'سيحدث لي شيء سيئ هنا.',
+      'خوف — اضغط رقمًا في الأسفل، مثل 7.',
+      'قلبي سريع وأشعر بدوار.',
+      'شعرت بهذا من قبل وكنت بخير.',
+      'هذا مزعج، وسيمر.',
+      'خوف — اضغط رقمًا في الأسفل، مثل 4.',
+    ],
   ),
   WrittenExercise(
     id: 'worry_window',
@@ -221,6 +422,18 @@ const List<WrittenExercise> writtenExercises = [
       'هل هي مشكلة أستطيع التصرف فيها اليوم؟',
       'إن كان نعم، الخطوة التالية الواحدة',
       'إن كان لا، ماذا سأفعل بدل أن أحملها',
+    ],
+    examplesEn: [
+      'I keep thinking about the bill.',
+      'Tap Yes or No below.',
+      'I will call the office tomorrow morning.',
+      'I will make tea and walk for 10 minutes.',
+    ],
+    examplesAr: [
+      'أفكر في الفاتورة طوال الوقت.',
+      'اضغط نعم أو لا في الأسفل.',
+      'سأتصل بالمكتب غدًا صباحًا.',
+      'سأصنع شايًا وأمشي 10 دقائق.',
     ],
   ),
   WrittenExercise(
@@ -243,6 +456,20 @@ const List<WrittenExercise> writtenExercises = [
       'كم استمر، بالدقائق',
       'ما فعلته وساعد',
     ],
+    examplesEn: [
+      'At my desk at work.',
+      'My chest felt tight.',
+      'I thought I would faint.',
+      'About 7 minutes.',
+      'Slow breathing and staying seated.',
+    ],
+    examplesAr: [
+      'على مكتبي في العمل.',
+      'شعرت بضيق في صدري.',
+      'ظننت أنني سأغمى عليّ.',
+      'حوالي 7 دقائق.',
+      'تنفس بطيء والبقاء جالسًا.',
+    ],
   ),
   WrittenExercise(
     id: 'ladder_step',
@@ -264,6 +491,20 @@ const List<WrittenExercise> writtenExercises = [
       'ما حدث فعلًا',
       'ما تعلمته للخطوة التالية',
     ],
+    examplesEn: [
+      'Going to a busy market.',
+      'Walk to the market door and back.',
+      'Tap a number below, like 6.',
+      'I felt tense, but I stayed 5 minutes.',
+      'The door step is easier than I feared.',
+    ],
+    examplesAr: [
+      'الذهاب إلى سوق مزدحم.',
+      'المشي إلى باب السوق والعودة.',
+      'اضغط رقمًا في الأسفل، مثل 6.',
+      'شعرت بتوتر، لكنني بقيت 5 دقائق.',
+      'خطوة الباب أسهل مما خفت.',
+    ],
   ),
   WrittenExercise(
     id: 'body_scan',
@@ -282,6 +523,18 @@ const List<WrittenExercise> writtenExercises = [
       'كيف يحس هناك',
       'ما تغير حين أطلت الزفير',
       'كيف هو في النهاية',
+    ],
+    examplesEn: [
+      'My shoulders.',
+      'Tight and heavy.',
+      'They dropped a little.',
+      'Softer than at the start.',
+    ],
+    examplesAr: [
+      'كتفاي.',
+      'مشدودان وثقيلان.',
+      'نزلا قليلًا.',
+      'أخف مما كانا في البداية.',
     ],
   ),
   WrittenExercise(
@@ -304,6 +557,20 @@ const List<WrittenExercise> writtenExercises = [
       'عادة اختيارية واحدة يمكنني تركها في موقف آمن',
       'ما حدث حين تركته',
     ],
+    examplesEn: [
+      'Riding the bus.',
+      'I keep checking my pulse.',
+      'I would look out of the window.',
+      'Checking my pulse only once.',
+      'Nothing bad happened.',
+    ],
+    examplesAr: [
+      'ركوب الباص.',
+      'أتحقق من نبضي باستمرار.',
+      'سأنظر من النافذة.',
+      'التحقق من نبضي مرة واحدة فقط.',
+      'لم يحدث شيء سيئ.',
+    ],
   ),
   WrittenExercise(
     id: 'values_compass',
@@ -322,6 +589,18 @@ const List<WrittenExercise> writtenExercises = [
       'ما فعلته الشهر الماضي وسار في ذلك الاتجاه',
       'ما تجنبته',
       'فعل واحد هذا الأسبوع في ذلك الاتجاه',
+    ],
+    examplesEn: [
+      'Being close to my family.',
+      'I called my brother twice.',
+      'I avoided the family dinner.',
+      'Visit my mother on Friday.',
+    ],
+    examplesAr: [
+      'القرب من عائلتي.',
+      'اتصلت بأخي مرتين.',
+      'تجنبت عشاء العائلة.',
+      'زيارة أمي يوم الجمعة.',
     ],
   ),
   WrittenExercise(
@@ -344,6 +623,20 @@ const List<WrittenExercise> writtenExercises = [
       'ما حدث فعلا',
       'ما تعلمته عن عدم المعرفة',
     ],
+    examplesEn: [
+      'Whether my friend is upset with me.',
+      'I send many messages asking.',
+      'I waited until the next day.',
+      'She replied normally.',
+      'Waiting was hard, and it was fine.',
+    ],
+    examplesAr: [
+      'هل صديقتي غاضبة مني؟',
+      'أرسل رسائل كثيرة أسأل فيها.',
+      'انتظرت حتى اليوم التالي.',
+      'ردّت بشكل عادي.',
+      'الانتظار كان صعبًا، وكان كل شيء بخير.',
+    ],
   ),
   WrittenExercise(
     id: 'problem_plan',
@@ -362,6 +655,18 @@ const List<WrittenExercise> writtenExercises = [
       'خطوة واحدة أستطيع اتخاذها',
       'متى سأتخذها؟',
       'ما الذي سأتركه إلى أن أعرف المزيد؟',
+    ],
+    examplesEn: [
+      'The appointment date on the letter.',
+      'Call to confirm the date.',
+      'Tomorrow at 9 in the morning.',
+      'The cost, until they tell me.',
+    ],
+    examplesAr: [
+      'تاريخ الموعد في الرسالة.',
+      'الاتصال لتأكيد التاريخ.',
+      'غدًا في الساعة 9 صباحًا.',
+      'التكلفة، حتى يخبروني بها.',
     ],
   ),
   WrittenExercise(
@@ -382,6 +687,18 @@ const List<WrittenExercise> writtenExercises = [
       'طلب واحد واضح يمكنني أن أطلبه منه',
       'متى وكيف أريد التواصل معه؟',
     ],
+    examplesEn: [
+      'My sister.',
+      'Nights have been hard for me.',
+      'Please sit with me on Friday evening.',
+      'I will message her tonight.',
+    ],
+    examplesAr: [
+      'أختي.',
+      'الليالي صارت صعبة عليّ.',
+      'اجلسي معي مساء الجمعة من فضلك.',
+      'سأراسلها الليلة.',
+    ],
   ),
   WrittenExercise(
     id: 'appointment_note',
@@ -400,6 +717,18 @@ const List<WrittenExercise> writtenExercises = [
       'كم مرة حدث ذلك؟',
       'أمر يومي واحد صار أصعب بسببه',
       'سؤال واحد أريد أن أطرحه',
+    ],
+    examplesEn: [
+      'Panic at the market last Tuesday.',
+      'About 2 times a week.',
+      'Shopping alone is harder now.',
+      'What can help me sleep better?',
+    ],
+    examplesAr: [
+      'نوبة هلع في السوق يوم الثلاثاء الماضي.',
+      'حوالي مرتين في الأسبوع.',
+      'التسوق وحدي صار أصعب الآن.',
+      'ما الذي يساعدني على النوم أفضل؟',
     ],
   ),
 ];
