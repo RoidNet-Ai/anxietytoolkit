@@ -60,7 +60,7 @@ close_ad() {
     adb shell input tap $((W*6/100)) $((H*4/100)); sleep 2
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
-    if grep -qE 'Now|Tools|Learn|Settings|الآن|تعلّم' /tmp/ui.xml; then echo "ad closed"; return 0; fi
+    if grep -qE 'Settings|الإعدادات' /tmp/ui.xml && ! grep -q 'Test Ad' /tmp/ui.xml; then echo "ad closed"; return 0; fi
     adb shell input keyevent KEYCODE_BACK; sleep 2
   done
   echo "close_ad: could not confirm return to app"; return 1
@@ -69,6 +69,9 @@ close_ad() {
 # --- Launcher icon proof ---
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell input swipe $((W/2)) $((H*95/100)) $((W/2)) $((H*40/100)) 300; sleep 3
+# Back to the top of the drawer, where Anxiety Toolkit sorts first.
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*85/100)) 300; sleep 2
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*85/100)) 300; sleep 2
 shot 00_launcher_drawer; dump 00
 grep -o 'Anxiety Toolkit' "$OUT/ui-00.xml" | head -2 || echo "icon label not in drawer dump (see screenshot)"
 adb shell input keyevent KEYCODE_HOME; sleep 2
