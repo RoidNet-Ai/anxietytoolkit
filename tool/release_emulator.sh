@@ -83,25 +83,32 @@ shot 01_onboarding; dump 01
 tap_text "Start" || true
 sleep 4
 shot 02_disclaimer; dump 02
+# The accept button is below the fold: scroll the disclaimer to its end.
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*25/100)) 400; sleep 2; done
+shot 02b_disclaimer_end; dump 02b
 tap_text "I understand" || true
 sleep 6
 shot 03_paywall_once; dump 03
+adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*35/100)) 400; sleep 2
+shot 03b_paywall_buttons; dump 03b
 tap_text "Not now" || tap_text "Close" || true
 sleep 5
 shot 04_discount_offer; dump 04
+adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*35/100)) 400; sleep 2
+shot 04b_discount_buttons; dump 04b
 tap_text "Continue with the free lessons" || tap_text "Close" || true
 sleep 4
 shot 05_home_free; dump 05
 
 # --- Banner above the bottom bar ---
-wait_log "AdsInit: banner loaded" 150 "banner" || true
+wait_log "AdsInit: banner loaded" 90 "banner" || true
 sleep 3
 shot 06_home_banner_above_nav; dump 06
 
 # --- Learn: rewarded entry before exhaustion, native, locked ---
 tap_text "Learn" || true; sleep 4
 shot 07_learn_rewarded_entry; dump 07
-wait_log "AdsInit: native loaded" 120 "native" || true
+wait_log "AdsInit: native loaded" 90 "native" || true
 adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
 shot 08_learn_native_locked; dump 08
 adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
@@ -174,7 +181,7 @@ grep -iE 'AdsInit' "$OUT/logcat.txt" | tail -60 || true
 ls -la "$OUT"
 fail=0
 grep -q "Start" "$OUT/ui-01.xml" || { echo "MISSING onboarding"; fail=1; }
-grep -q "I understand" "$OUT/ui-02.xml" || { echo "MISSING disclaimer"; fail=1; }
+grep -q "Before you start" "$OUT/ui-02.xml" || { echo "MISSING disclaimer"; fail=1; }
 grep -q "Unlock the whole program" "$OUT/ui-03.xml" || { echo "MISSING paywall"; fail=1; }
 grep -qiE "smaller price|Unlock for less" "$OUT/ui-04.xml" || { echo "MISSING discount offer"; fail=1; }
 grep -q "Watch a short ad" "$OUT/ui-07.xml" || { echo "MISSING rewarded entry"; fail=1; }
