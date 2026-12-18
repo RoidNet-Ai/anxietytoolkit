@@ -33,6 +33,7 @@ void main() {
       'anxietytoolkit_state_v1':
           '{"themeCode":"system","localeCode":"system","onboarded":true,'
           '"disclaimerAccepted":true,"paywallShown":true,"readLessons":[],'
+          '"seenGuides":["exercise"],'
           '"rewardedExtra":0,"breathingSessions":0,"breathingSeconds":0,'
           '"panicFreeDays":0,"lastCheckIn":"","entries":['
           '{"exerciseId":"panic_log","date":"2026-12-06","values":["Bus home, '
@@ -53,6 +54,7 @@ void main() {
       'anxietytoolkit_state_v1':
           '{"themeCode":"system","localeCode":"system","onboarded":true,'
           '"disclaimerAccepted":true,"paywallShown":true,"readLessons":[],'
+          '"seenGuides":["exercise"],'
           '"rewardedExtra":0,"breathingSessions":0,"breathingSeconds":0,'
           '"panicFreeDays":0,"lastCheckIn":"","entries":['
           '{"exerciseId":"panic_log","date":"2026-12-06","values":["في الباص '

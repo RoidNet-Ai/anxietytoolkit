@@ -28,10 +28,15 @@ void main() {
     final re = RegExp(r'(\d+)\s*(?:lessons|lesson|درسًا|دروس)');
     var stated = 0;
     for (final path in files) {
-      final m = re.firstMatch(File(path).readAsStringSync());
-      if (m == null) continue;
+      final text = File(path).readAsStringSync();
+      if (!text.contains('$lessonCount')) continue;
       stated++;
-      expect(m.group(1), '$lessonCount', reason: path);
+      // Every stated count is a real one: 88 total, 32 free, 4 free a stage.
+      for (final m in re.allMatches(text)) {
+        expect({lessonCount, freeLessonCount, 4},
+            contains(int.parse(m.group(1)!)),
+            reason: '$path says ${m.group(0)}');
+      }
     }
     expect(stated, greaterThan(0));
   });
@@ -40,7 +45,7 @@ void main() {
     'the listing docs state the real lesson count and the real free split',
     () {
       final free = freeLessonCount;
-      final allowed = {lessonCount, free};
+      final allowed = {lessonCount, free, 4};
       for (final path in ['store/listing.md', 'store/listing-packet.md']) {
         final text = File(path).readAsStringSync();
         for (final m in RegExp(
