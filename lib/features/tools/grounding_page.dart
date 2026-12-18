@@ -98,7 +98,7 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
       return Column(
         children: [
           Expanded(child: body),
-          if (actions != null) actions,
+          ?actions,
         ],
       );
     }
@@ -107,7 +107,7 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
       body: Column(
         children: [
           Expanded(child: body),
-          if (actions != null) actions,
+          ?actions,
         ],
       ),
     );
@@ -304,9 +304,6 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
   }
 
 
-}
-
-extension _GroundingActions on _GroundingPageState {
   /// Next wakes up with a reasonable choice (one or more taps, or the
   /// optional own words). Skip is always there, clearly labelled, so
   /// nobody is trapped on a sense they cannot use right now. The bar is
