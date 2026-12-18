@@ -93,10 +93,23 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
           : _stepChildren(context, theme, p, ar),
     );
 
-    if (widget.embedded) return body;
+    final actions = finished ? null : _actionBar(context, theme, p);
+    if (widget.embedded) {
+      return Column(
+        children: [
+          Expanded(child: body),
+          if (actions != null) actions,
+        ],
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('groundTitle'))),
-      body: body,
+      body: Column(
+        children: [
+          Expanded(child: body),
+          if (actions != null) actions,
+        ],
+      ),
     );
   }
 
@@ -287,49 +300,65 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
         }),
         style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
       ),
-      const SizedBox(height: 14),
-      // Next wakes up with a reasonable choice (one or more taps, or the
-      // optional own words). Skip is always there, clearly labelled, so
-      // nobody is trapped on a sense they cannot use right now.
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: _canContinue ? _advance : null,
-          child: Text(context.tr(
-              _step == groundingSteps.length - 1 ? 'done' : 'groundDone')),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        children: [
-          if (_step > 0)
-            Expanded(
-              child: TextButton(
+    ];
+  }
+
+
+
+extension on _GroundingPageState {
+  /// Next wakes up with a reasonable choice (one or more taps, or the
+  /// optional own words). Skip is always there, clearly labelled, so
+  /// nobody is trapped on a sense they cannot use right now. The bar is
+  /// pinned to the bottom so it is never below the fold at large text.
+  Widget _actionBar(BuildContext context, ThemeData theme, AppPalette p) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Row(
+          children: [
+            if (_step > 0) ...[
+              TextButton(
                 onPressed: () => setState(() {
                   _step -= 1;
                   _showFullHint = false;
                 }),
                 child: Text(context.tr('back')),
               ),
-            ),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: _advance,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 56),
-                side: BorderSide(color: p.plum, width: 1.6),
-                foregroundColor: p.plum,
-                shape: const StadiumBorder(),
-                textStyle: theme.textTheme.labelLarge
-                    ?.copyWith(fontSize: 17, fontWeight: FontWeight.w800),
+              const SizedBox(width: 6),
+            ],
+            Expanded(
+              flex: 3,
+              child: OutlinedButton(
+                onPressed: _advance,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 60),
+                  side: BorderSide(color: p.plum, width: 1.6),
+                  foregroundColor: p.plum,
+                  shape: const StadiumBorder(),
+                  textStyle: theme.textTheme.labelLarge
+                      ?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+                child: Text(context.tr('groundSkip'),
+                    textAlign: TextAlign.center),
               ),
-              child: Text(context.tr('groundSkip'),
-                  textAlign: TextAlign.center),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: FilledButton(
+                onPressed: _canContinue ? _advance : null,
+                child: Text(
+                  context.tr(_step == groundingSteps.length - 1
+                      ? 'done'
+                      : 'groundDone'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ];
+    );
   }
 }
 
