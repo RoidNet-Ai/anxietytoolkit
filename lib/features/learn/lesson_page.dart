@@ -9,6 +9,7 @@ import '../../core/billing/billing.dart';
 import '../../core/billing/gating.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/review_prompt.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -151,13 +152,28 @@ class LessonPage extends ConsumerWidget {
             onPressed: read
                 ? null
                 : () async {
+                    final prefs = ref.read(prefsProvider);
                     await ref
                         .read(toolkitProvider.notifier)
                         .markLessonRead(lesson.index);
+                    final finished =
+                        ref.read(toolkitProvider).readLessons.length;
                     if (context.mounted) Navigator.pop(context);
-                    // Natural break: a finished lesson. Frequency-capped
-                    // and Pro-free inside FullscreenAds.
-                    FullscreenAds.maybeShowInterstitial();
+                    // Value moment (owner rule 2026-12-18): a finished
+                    // lesson may ask for a rating, at most once per
+                    // 90 days and 3 times ever, fail-silent. When a
+                    // prompt is due it replaces the interstitial this
+                    // time, so the two never stack.
+                    if (reviewPromptDue(prefs, finishedLessons: finished)) {
+                      Future.delayed(const Duration(seconds: 3), () {
+                        maybeAskReviewAfterValue(prefs,
+                            finishedLessons: finished);
+                      });
+                    } else {
+                      // Natural break: a finished lesson. Frequency-capped
+                      // and Pro-free inside FullscreenAds.
+                      FullscreenAds.maybeShowInterstitial();
+                    }
                   },
             icon: Icon(read ? Icons.check_circle_rounded : Icons.done_rounded),
             label: Text(context.tr(read ? 'lessonRead' : 'lessonDone')),

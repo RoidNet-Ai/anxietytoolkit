@@ -32,8 +32,9 @@ non-personalized ads. UMP consent where required.
 
 - App type: App
 - Category: Health & Fitness
-- Tags (verbatim from RoidNet skills official list, English):
-  Health & fitness, Self-help, Meditation, Notebook, Sleep
+- Tags (7, verbatim from RoidNet skills official list, English):
+  Health & fitness, Self-help, Meditation, Education, Notebook,
+  Lifestyle, Sleep
   (Do not use "Medical": the app makes no diagnosis/treatment claim.)
 - Privacy policy URL: https://roidnet.com/links/app-privacy.html
 - Contact email: info@roidnet.com

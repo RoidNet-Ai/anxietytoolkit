@@ -1,13 +1,13 @@
 // RoidNet standard settings section (skills: flutter/reference/settings-page.md).
-// Self-contained: needs only AppConfig, url_launcher, share_plus,
-// in_app_review and package_info_plus. Locale comes from the app's Locale.
+// Self-contained: needs only AppConfig, url_launcher, share_plus and
+// package_info_plus. Locale comes from the app's Locale.
 import 'package:material_ui/material_ui.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../review_prompt.dart';
 
 const Map<String, Map<String, String>> _roidnetStrings = {
   'en': {
@@ -87,16 +87,8 @@ class RoidnetSettingsSection extends StatelessWidget {
       ));
     }
 
-    add('rate', Icons.star_rate_rounded, t('rate'), () async {
-      final r = InAppReview.instance;
-      try {
-        if (await r.isAvailable()) {
-          await r.requestReview();
-          return;
-        }
-      } catch (_) {}
-      await _roidnetLaunch(AppConfig.playStoreUrl);
-    });
+    // Manual rate always opens the store page, every tap.
+    add('rate', Icons.star_rate_rounded, t('rate'), openStorePageForRating);
     // English/US: support email is the first contact. Arabic: WhatsApp
     // (in the developer section below) is the main contact and email is
     // secondary feedback.

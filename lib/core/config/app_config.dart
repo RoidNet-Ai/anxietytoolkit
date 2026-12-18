@@ -9,6 +9,7 @@ class AppConfig {
   static const String appNameEn = 'Anxiety Toolkit: Panic & Worry';
   static const String appNameAr = 'عدة القلق: الهلع والخوف';
   static const String developerName = 'RoidNet';
+  static const String appleAppId = '6848824947';
 
   /// Health app: the disclaimer screen is required before first use.
   static const bool isHealthApp = true;
@@ -19,6 +20,8 @@ class AppConfig {
       'https://roidnet.com/?utm_source=$packageSuffix';
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=$packageName&utm_source=$packageSuffix';
+  static String get appStoreUrl =>
+      'https://apps.apple.com/app/id$appleAppId';
   static String get privacyPolicyUrl =>
       'https://roidnet.com/links/app-privacy.html?utm_source=$packageSuffix';
   static String get termsOfUseUrl =>

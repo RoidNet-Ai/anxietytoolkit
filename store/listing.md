@@ -6,6 +6,8 @@
 - Short description (66/80): `CBT tools for panic and worry: breathing, grounding, thought records.`
 - Package / bundle id: `com.roidnet.anxietytoolkit`
 - Repo: `RoidNet-Ai/anxietytoolkit`
+- Play tags (7, official list, English): Health & fitness, Self-help,
+  Meditation, Education, Notebook, Lifestyle, Sleep
 - iOS keywords (74/100): `anxiety,panic attack,cbt,grounding,breathing,thought record,worry,exposure`
 
 ## العربية
