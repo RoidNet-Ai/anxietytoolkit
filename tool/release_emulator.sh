@@ -110,15 +110,24 @@ shot 06_home_banner_above_nav; dump 06
 
 # --- Learn: rewarded entry before exhaustion, native, locked ---
 tap_text "Learn" || true; sleep 4
+# First-entry explanation dialog sits over the programme list.
+tap_text "Got it" || true; sleep 2
 shot 07_learn_rewarded_entry; dump 07
 wait_log "AdsInit: native loaded" 90 "native" || true
 adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
 shot 08_learn_native_locked; dump 08
 adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
-tap_text "Watch an ad to open this lesson" || true
+# Real entry button text (lessonUnlockAd); the sheet button repeats it.
+tap_text "Watch ad, open lesson" || true
 sleep 3
 shot 09_rewarded_sheet; dump 09
-tap_text "Watch an ad to open this lesson" || true
+tap_text "Watch ad, open lesson" || true
+sleep 15
+if ! adb logcat -d 2>/dev/null | grep -q "AdsInit: rewarded loaded"; then
+  # No-fill is explicit in the sheet with a Retry button: use it once.
+  tap_text "Retry" || true
+  sleep 5
+fi
 wait_log "AdsInit: rewarded loaded" 90 "rewarded-loaded" || true
 sleep 4
 shot 10_rewarded_ad; dump 10
@@ -131,7 +140,7 @@ wait_log "AdsInit: rewarded earned" 10 "rewarded-earned" || true
 
 # --- Free lesson finished -> interstitial at the natural break ---
 tap_text "Learn" || true; sleep 3
-adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2; done
 shot 13_learn_top; dump 13
 # Open the first free lesson by tapping its row area below the header cards.
 adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*45/100)) 400; sleep 2
