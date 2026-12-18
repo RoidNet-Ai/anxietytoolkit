@@ -14,7 +14,7 @@ class SceneChip extends StatelessWidget {
   const SceneChip({
     super.key,
     required this.scene,
-    this.size = const Size(92, 72),
+    this.size = const Size(80, 64),
   });
 
   final Scene scene;
