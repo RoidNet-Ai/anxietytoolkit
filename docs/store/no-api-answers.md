@@ -42,12 +42,14 @@ non-personalized ads. UMP consent where required.
 
 ## Google Play — App content declarations (no API)
 
-- Ads: Yes (once the AdMob IDs are wired in code; the AdMob record and
-  5 formats per platform exist. If a build ships with empty AdConfig IDs,
-  this must be No for that build — verify the shipped build.)
+- Ads: Yes (AdMob IDs are wired in code from one pinned record pair;
+  banner, interstitial, app-open, native and rewarded serve to free
+  users, Pro removes all ads.)
 - In-app purchases / Purchases: Yes
-- App access: All functionality is available without restrictions
-  (no sign-in, no account, no demo credentials)
+- App access: Some functionality is restricted (no sign-in, no account
+  and no demo credentials; all practices and 4 free lessons per stage
+  (32 of 88) open without payment, the remaining lessons need Pro or a
+  rewarded ad)
 - Target audience: 18+
 - Content rating: Everyone / PEGI 3 expected (no violence, gambling,
   user content, or unrestricted web; health/wellness topics only)
@@ -76,9 +78,9 @@ With ads wired (intended release state):
   user content leaves the device. Thought records, panic log and ladder
   entries stay on the device only.
 
-The dashboard Data Safety CSV currently declares Purchase only (written
-when AdConfig had no IDs). Regenerate it with Device or other IDs + App
-interactions before submission if the shipped build serves ads.
+The dashboard Data Safety CSV declares exactly the three types above:
+Purchase collected only, plus Device or other IDs and App interactions
+collected and shared for advertising or marketing.
 
 ## Apple fields filled by API in this preparation (for reference)
 
