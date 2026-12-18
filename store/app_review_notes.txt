@@ -1,0 +1,62 @@
+Anxiety Toolkit: Panic & Worry - App Review notes
+
+PURPOSE
+Self-help CBT skills for panic and worry in plain language: 7 guided
+breathing patterns, 5-4-3-2-1 grounding, a thought record, a worry window,
+a panic log, an exposure ladder, 4 more written tools (11 written tools in
+all), a daily check-in, and 88 lessons in 8 stages in English and Arabic
+(Latin digits in both).
+
+AUDIENCE AND SAFETY POSITION
+Adults who want practical self-help skills for panic and worry. This is
+not therapy, not a diagnosis, not a medical device, and not a replacement
+for a doctor or therapist. The app says so in the listing, in onboarding
+and in a disclaimer page, and it shows when to get medical help and tells
+a user in crisis to contact the local emergency number or a crisis line.
+It makes no treatment or cure claim and is not affiliated with any clinic,
+health service or government agency.
+
+NO ACCOUNT / HOW TO ACCESS EVERYTHING
+No sign-in, no account, no demo credentials. Everything opens on first
+launch and all content is bundled and works offline. Entries the user
+writes (thought records, panic log, ladder) stay on the device only and
+can be edited and deleted in the app.
+
+FREE AND PAID CONTENT
+Every in-the-moment practice is always free: breathing, grounding, thought
+record, worry window, panic log and exposure ladder. The first 31 of the
+88 lessons are free; a locked lesson can be opened one at a time by
+watching a rewarded ad. Pro unlocks lessons 32 to 88 and removes all ads.
+To see the paywall, tap a locked lesson or the Pro entry in Settings.
+Closing the first paywall shows a discount offer with its own real
+product and price; closing that returns home. Restore Purchase is on the
+paywall and in Settings.
+
+IN-APP PURCHASES (both unlock the same Pro entitlement, no subscription)
+- com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 49.99.
+  Unlocks lessons 32 to 88 and removes all ads, permanently.
+- com.roidnet.anxietytoolkit.pro_lifetime_discount - non-consumable,
+  USD 29.99, shown only on the discount offer after the first paywall is
+  closed. Same unlock, permanently.
+Other territories use Apple's converted equivalent prices. Terms and the
+privacy policy are linked on the paywall and in Settings.
+
+EXTERNAL SERVICES
+- RevenueCat (purchases_flutter) manages the Pro entitlement with an
+  anonymous app user ID. No name, email or account ID is sent; the app
+  has no accounts.
+- Google AdMob (google_mobile_ads) serves banner, interstitial, app-open,
+  native (labelled Ad) and rewarded ads to free users only; Pro removes
+  all ads. UMP consent is shown where required and the ATT prompt is
+  requested before any tracking; declining gives non-personalized ads.
+  PrivacyInfo.xcprivacy declares Device ID, Advertising Data and Product
+  Interaction for third-party advertising (tracking, not linked) and
+  Purchase History for app functionality (not linked, not tracking).
+- No analytics, crash-reporting or other third-party SDKs, and no backend
+  of ours receives user data.
+
+REGIONAL DIFFERENCES AND DISTINCTNESS
+The same content and features in every territory and both languages; only
+store prices vary. This app is distinct from our other apps: its own
+panic-and-worry CBT content, bell icon, plum-and-apricot identity and
+practice-first home screen. Release is manual after approval.
