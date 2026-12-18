@@ -34,10 +34,10 @@ product and price; closing that returns home. Restore Purchase is on the
 paywall and in Settings.
 
 IN-APP PURCHASES (both unlock the same Pro entitlement, no subscription)
-- com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 49.99.
+- com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 29.99.
   Unlocks the remaining 56 lessons and removes all ads, permanently.
 - com.roidnet.anxietytoolkit.pro_lifetime_discount - non-consumable,
-  USD 29.99, shown only on the discount offer after the first paywall is
+  USD 19.99, shown only on the discount offer after the first paywall is
   closed. Same unlock, permanently.
 Other territories use Apple's converted equivalent prices. Terms and the
 privacy policy are linked on the paywall and in Settings.
