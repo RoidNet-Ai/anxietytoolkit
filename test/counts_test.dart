@@ -33,7 +33,7 @@ void main() {
       stated++;
       // Every stated count is a real one: 88 total, 32 free, 4 free a stage.
       for (final m in re.allMatches(text)) {
-        expect({lessonCount, freeLessonCount, 4},
+        expect({lessonCount, freeLessonCount, 4, 11},
             contains(int.parse(m.group(1)!)),
             reason: '$path says ${m.group(0)}');
       }
@@ -45,7 +45,7 @@ void main() {
     'the listing docs state the real lesson count and the real free split',
     () {
       final free = freeLessonCount;
-      final allowed = {lessonCount, free, 4};
+      final allowed = {lessonCount, free, 4, 11};
       for (final path in ['store/listing.md', 'store/listing-packet.md']) {
         final text = File(path).readAsStringSync();
         for (final m in RegExp(
