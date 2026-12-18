@@ -45,6 +45,8 @@ class HomePage extends ConsumerWidget {
             title: context.tr('nowTitle'),
           ),
           const SizedBox(height: 14),
+          const _PanicEntry(),
+          const SizedBox(height: 12),
           const _GroundingEntry(),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -103,6 +105,65 @@ class HomePage extends ConsumerWidget {
       if (!read.contains(lesson.index)) return lesson;
     }
     return null;
+  }
+}
+
+/// Panic now: one big button, first on the screen, starting the guided
+/// breathing-then-grounding sequence with no choices to make.
+class _PanicEntry extends StatelessWidget {
+  const _PanicEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = AppPalette.of(context);
+    return Material(
+      color: p.plum,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/panic'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: p.apricotSoft,
+                ),
+                child: Icon(Icons.spa_rounded, size: 30, color: p.plum),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('panicNowButton'),
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(color: p.paper),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr('panicNowSub'),
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: p.paper),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward_ios_rounded,
+                  size: 18, color: p.paper),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -189,14 +250,20 @@ class _CheckIn extends ConsumerWidget {
                   ],
                 ),
               ),
-              // The pill counts days, so it says days: a bare 14 beside a sun
-              // leaves the reader to guess what is being counted.
-              Pill(
-                label: context.plural('days', state.panicFreeDays),
-                icon: Icons.wb_sunny_outlined,
-                solid: true,
-              ),
             ],
+          ),
+          const SizedBox(height: 10),
+          // The pill counts days, so it says days: a bare 14 beside a sun
+          // leaves the reader to guess what is being counted. It sits on
+          // its own line so large text never squeezes the words beside it.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Pill(
+              label:
+                  '${context.tr('panicFreeDays')}: ${context.plural('days', state.panicFreeDays)}',
+              icon: Icons.wb_sunny_outlined,
+              solid: true,
+            ),
           ),
           const SizedBox(height: 14),
           if (done)
@@ -209,32 +276,31 @@ class _CheckIn extends ConsumerWidget {
               ],
             )
           else
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => ref
-                        .read(toolkitProvider.notifier)
-                        .checkIn(panicFree: true),
-                    child: Text(context.tr('checkInFree')),
-                  ),
+                FilledButton(
+                  onPressed: () => ref
+                      .read(toolkitProvider.notifier)
+                      .checkIn(panicFree: true),
+                  child: Text(context.tr('checkInFree'),
+                      textAlign: TextAlign.center),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => ref
-                        .read(toolkitProvider.notifier)
-                        .checkIn(panicFree: false),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 62),
-                      side: BorderSide(color: p.plum, width: 1.6),
-                      foregroundColor: p.plum,
-                      shape: const StadiumBorder(),
-                      textStyle: theme.textTheme.labelLarge?.copyWith(
-                          fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                    child: Text(context.tr('checkInPanic')),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => ref
+                      .read(toolkitProvider.notifier)
+                      .checkIn(panicFree: false),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 62),
+                    side: BorderSide(color: p.plum, width: 1.6),
+                    foregroundColor: p.plum,
+                    shape: const StadiumBorder(),
+                    textStyle: theme.textTheme.labelLarge?.copyWith(
+                        fontSize: 16, fontWeight: FontWeight.w800),
                   ),
+                  child: Text(context.tr('checkInPanic'),
+                      textAlign: TextAlign.center),
                 ),
               ],
             ),
@@ -307,8 +373,10 @@ class _TodayLesson extends StatelessWidget {
                   child: FilledButton(
                     onPressed: () =>
                         context.push('/lesson', extra: lesson.index),
-                    child: Text(context
-                        .tr(unlocked ? 'openLesson' : 'lessonUnlockAd')),
+                    child: Text(
+                        context
+                            .tr(unlocked ? 'openLesson' : 'lessonUnlockAd'),
+                        textAlign: TextAlign.center),
                   ),
                 ),
               ],
