@@ -1,7 +1,7 @@
 name: anxietytoolkit
 description: "CBT skills for panic and worry: breathing, grounding, thought records, a worry window, an exposure ladder, and 88 lessons in 8 stages."
 publish_to: 'none'
-version: 1.1.0+5
+version: 1.1.1+6
 
 environment:
   sdk: ^3.14.0

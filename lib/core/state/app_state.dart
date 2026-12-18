@@ -62,6 +62,7 @@ class ToolkitState {
     this.breathingSeconds = 0,
     this.panicFreeDays = 0,
     this.lastCheckIn = '',
+    this.vibration = true,
   });
 
   final String themeCode;
@@ -81,6 +82,10 @@ class ToolkitState {
   /// that punishes a bad one.
   final int panicFreeDays;
   final String lastCheckIn;
+
+  /// Gentle haptic pulse with each breathing phase; clear off switch
+  /// on the breathing and panic screens.
+  final bool vibration;
 
   List<Entry> entriesFor(String exerciseId) =>
       entries.where((e) => e.exerciseId == exerciseId).toList().reversed.toList();
@@ -102,6 +107,7 @@ class ToolkitState {
     int? breathingSeconds,
     int? panicFreeDays,
     String? lastCheckIn,
+    bool? vibration,
   }) =>
       ToolkitState(
         themeCode: themeCode ?? this.themeCode,
@@ -119,6 +125,7 @@ class ToolkitState {
         breathingSeconds: breathingSeconds ?? this.breathingSeconds,
         panicFreeDays: panicFreeDays ?? this.panicFreeDays,
         lastCheckIn: lastCheckIn ?? this.lastCheckIn,
+        vibration: vibration ?? this.vibration,
       );
 
   Map<String, dynamic> toJson() => {
@@ -136,6 +143,7 @@ class ToolkitState {
         'breathingSeconds': breathingSeconds,
         'panicFreeDays': panicFreeDays,
         'lastCheckIn': lastCheckIn,
+        'vibration': vibration,
       };
 
   static ToolkitState fromJson(Map<String, dynamic> j) {
@@ -167,6 +175,7 @@ class ToolkitState {
         breathingSeconds: (j['breathingSeconds'] as num?)?.toInt() ?? 0,
         panicFreeDays: (j['panicFreeDays'] as num?)?.toInt() ?? 0,
         lastCheckIn: j['lastCheckIn'] as String? ?? '',
+        vibration: j['vibration'] as bool? ?? true,
       );
   }
 }
@@ -197,6 +206,11 @@ class ToolkitNotifier extends Notifier<ToolkitState> {
 
   Future<void> setLocale(String code) async {
     state = state.copyWith(localeCode: code);
+    await _save();
+  }
+
+  Future<void> setVibration(bool on) async {
+    state = state.copyWith(vibration: on);
     await _save();
   }
 

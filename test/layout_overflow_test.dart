@@ -13,6 +13,7 @@ import 'package:anxietytoolkit/features/home/home_page.dart';
 import 'package:anxietytoolkit/features/learn/learn_page.dart';
 import 'package:anxietytoolkit/features/learn/lesson_page.dart';
 import 'package:anxietytoolkit/features/onboarding/onboarding_page.dart';
+import 'package:anxietytoolkit/features/panic/panic_page.dart';
 import 'package:anxietytoolkit/features/paywall/paywall_page.dart';
 import 'package:anxietytoolkit/features/pattern/pattern_page.dart';
 import 'package:anxietytoolkit/features/settings/settings_page.dart';
@@ -60,6 +61,7 @@ void main() {
     'home': () => const HomePage(),
     'breathe': () => const BreathePage(),
     'grounding': () => const GroundingPage(),
+    'panic': () => const PanicPage(),
     'learn': () => const LearnPage(),
     'pattern': () => const PatternPage(),
     'panic log': () => const ExercisePage(exerciseId: 'panic_log'),

@@ -167,7 +167,8 @@ shot 21_home_english_again; dump 21
 # --- App-open on return from background (30s fullscreen cooldown first) ---
 echo "waiting out the 30s app-open cooldown"
 sleep 35
-adb shell input keyevent KEYCODE_HOME; sleep 8
+# App-open only after a real absence (>=30s), never a quick return.
+adb shell input keyevent KEYCODE_HOME; sleep 35
 adb shell am start -W -n "$PKG/.MainActivity" || true
 wait_log "AdsInit: appOpen showing" 60 "appOpen" || true
 sleep 3
@@ -175,6 +176,100 @@ shot 22_app_open; dump 22
 close_ad || true
 sleep 3
 shot 23_home_final; dump 23
+
+# --- Large text, panic sequence, grounding by tap, contact (EN + AR) ---
+# Runs after the app-open proof: calming screens suppress fullscreen ads
+# for 5 minutes by design, and this walk proves no ad interrupts them.
+adb shell settings put system font_scale 1.3 || true
+sleep 3
+shot 24_home_en_largefont; dump 24
+adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
+shot 24b_home_en_largefont_scroll; dump 24b
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+
+INTER_BEFORE=$(adb logcat -d 2>/dev/null | grep -c "AdsInit: interstitial showing" || true)
+APPOPEN_BEFORE=$(adb logcat -d 2>/dev/null | grep -c "AdsInit: appOpen showing" || true)
+echo "fullscreen counts before panic walk: interstitial=$INTER_BEFORE appOpen=$APPOPEN_BEFORE"
+
+tap_text "Panic now" || true; sleep 3
+shot 25_panic_breathe_en; dump 25
+tap_text "Skip breathing" || true; sleep 3
+shot 26_ground_see_en; dump 26
+tap_text "A door" || true; tap_text "A window" || true; sleep 2
+shot 26b_ground_see_chosen_en; dump 26b
+tap_text "Next" || true; sleep 2
+shot 27_ground_hear_en; dump 27
+tap_text "My breathing" || true; tap_text "A voice" || true
+tap_text "Next" || true; sleep 2
+shot 28_ground_touch_en; dump 28
+tap_text "chair under me" || true
+tap_text "Next" || true; sleep 2
+shot 29_ground_smell_en; dump 29
+tap_text "Fresh air" || true
+tap_text "Next" || true; sleep 2
+shot 30_ground_taste_en; dump 30
+tap_text "sip of water" || true
+tap_text "Done" || true; sleep 3
+shot 31_ground_finished_en; dump 31
+tap_text "Done" || true; sleep 3
+shot 32_panic_done_en; dump 32
+tap_text "Done" || true; sleep 3
+shot 33_home_after_panic_en; dump 33
+
+# Quick return right after the panic flow: no app-open may appear.
+adb shell input keyevent KEYCODE_HOME; sleep 5
+adb shell am start -W -n "$PKG/.MainActivity" || true
+sleep 6
+shot 34_quick_return_no_appopen; dump 34
+INTER_AFTER=$(adb logcat -d 2>/dev/null | grep -c "AdsInit: interstitial showing" || true)
+APPOPEN_AFTER=$(adb logcat -d 2>/dev/null | grep -c "AdsInit: appOpen showing" || true)
+echo "fullscreen counts after panic walk: interstitial=$INTER_AFTER appOpen=$APPOPEN_AFTER"
+if [ "$INTER_AFTER" = "$INTER_BEFORE" ] && [ "$APPOPEN_AFTER" = "$APPOPEN_BEFORE" ]; then
+  echo "ADPROOF panic-path-no-fullscreen OK"
+else
+  echo "ADPROOF panic-path-no-fullscreen FAILED"
+fi
+
+# Settings contact EN (email first, WhatsApp secondary)
+tap_text "Settings" || true; sleep 3
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
+shot 35_settings_contact_en; dump 35
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2; done
+tap_text "Language" || true; sleep 2
+tap_text "العربية" || true; sleep 4
+tap_text "الآن" || true; sleep 3
+shot 36_home_ar_largefont; dump 36
+adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
+shot 36b_home_ar_largefont_scroll; dump 36b
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+tap_text "هلع الآن" || true; sleep 3
+shot 37_panic_breathe_ar; dump 37
+tap_text "تخطي التنفس" || true; sleep 3
+shot 38_ground_see_ar; dump 38
+tap_text "باب" || true; tap_text "نافذة" || true; sleep 2
+shot 38b_ground_see_chosen_ar; dump 38b
+tap_text "التالي" || true; sleep 2
+shot 39_ground_hear_ar; dump 39
+tap_text "صوت تنفسي" || true
+tap_text "التالي" || true; sleep 2
+shot 40_ground_touch_ar; dump 40
+tap_text "الكرسي تحتي" || true
+tap_text "التالي" || true; sleep 2
+shot 41_ground_smell_ar; dump 41
+tap_text "هواء نقي" || true
+tap_text "التالي" || true; sleep 2
+shot 42_ground_taste_ar; dump 42
+tap_text "رشفة ماء" || true
+tap_text "تم" || true; sleep 3
+shot 43_ground_finished_ar; dump 43
+adb shell input keyevent KEYCODE_BACK; sleep 3
+shot 44_home_after_panic_ar; dump 44
+tap_text "الإعدادات" || true; sleep 3
+for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
+shot 45_settings_contact_ar; dump 45
+adb shell settings put system font_scale 1.0 || true
 
 PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 echo "PID after walk: ${PID:-DEAD}"
@@ -191,6 +286,17 @@ grep -qiE "smaller price|Unlock for less" "$OUT/ui-04.xml" || { echo "MISSING di
 grep -q "Watch a short ad" "$OUT/ui-07.xml" || { echo "MISSING rewarded entry"; fail=1; }
 grep -q "Settings" "$OUT/ui-18.xml" || { echo "MISSING settings"; fail=1; }
 grep -qE "الآن|تعلّم" "$OUT/ui-19.xml" || { echo "MISSING arabic home"; fail=1; }
+grep -q "Panic now" "$OUT/ui-24.xml" || grep -q "Panic now" "$OUT/ui-33.xml" || { echo "MISSING panic button home"; fail=1; }
+grep -q "Breathe with the circle" "$OUT/ui-25.xml" || { echo "MISSING panic breathing"; fail=1; }
+grep -q "Choose 5 things you can see" "$OUT/ui-26.xml" || { echo "MISSING grounding see"; fail=1; }
+grep -q "Choose 4 things you can hear" "$OUT/ui-27.xml" || { echo "MISSING grounding hear"; fail=1; }
+grep -q "Choose 3 things you can touch" "$OUT/ui-28.xml" || { echo "MISSING grounding touch"; fail=1; }
+grep -q "Choose 2 things you can smell" "$OUT/ui-29.xml" || { echo "MISSING grounding smell"; fail=1; }
+grep -q "Choose 1 thing you can taste" "$OUT/ui-30.xml" || { echo "MISSING grounding taste"; fail=1; }
+grep -q "اختر 5 أشياء تراها" "$OUT/ui-38.xml" || { echo "MISSING grounding see ar"; fail=1; }
+grep -q "اختر 4 أشياء تسمعها" "$OUT/ui-39.xml" || { echo "MISSING grounding hear ar"; fail=1; }
+grep -q "Email support" "$OUT/ui-35.xml" || { echo "MISSING english email contact"; fail=1; }
+grep -q "تواصل معنا على واتساب" "$OUT/ui-45.xml" || { echo "MISSING arabic whatsapp contact"; fail=1; }
 for pat in "banner loaded" "native loaded" "rewarded loaded" "interstitial showing" "appOpen showing"; do
   grep -q "AdsInit: $pat" "$OUT/logcat.txt" || { echo "ADPROOF MISSING $pat"; fail=1; }
 done

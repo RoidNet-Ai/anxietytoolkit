@@ -92,15 +92,74 @@ void main() {
     }
   });
 
-  test('WhatsApp message is the approved app-development text', () {
+  test('contact by market: Arabic WhatsApp dev text, English email first',
+      () {
     final all = files.map(read).join('\n');
+    // Arabic keeps the approved app-development WhatsApp message.
     expect(all.contains('أرغب في الاستفسار عن خدمات تطوير التطبيقات'),
         isTrue,
         reason: 'approved Arabic WhatsApp message missing');
-    expect(all.contains('inquire about custom app development'), isTrue,
-        reason: 'approved English WhatsApp message missing');
+    // English/US must never sell development services on WhatsApp.
+    expect(all.contains('inquire about custom app development'), isFalse,
+        reason: 'English WhatsApp must be app support, not dev services');
     expect(all.contains('ملاحظات تطبيق'), isFalse,
         reason: 'app-notes WhatsApp message is forbidden');
+    expect(all.contains('info@roidnet.com'), isTrue,
+        reason: 'support email missing');
+    expect(all.contains('I need help with the'), isTrue,
+        reason: 'English WhatsApp support message missing');
+  });
+
+  test('RoidNet branding stays out of home, onboarding and paywall', () {
+    for (final path in [
+      'lib/features/home/home_page.dart',
+      'lib/features/onboarding/onboarding_page.dart',
+      'lib/features/paywall/paywall_page.dart',
+      'lib/features/panic/panic_page.dart',
+      'lib/features/tools/grounding_page.dart',
+    ]) {
+      final text = _read(path);
+      expect(text.contains('RoidNet'), isFalse,
+          reason: '$path must lead with the app identity, not RoidNet');
+    }
+  });
+
+  test('no ad interrupts or follows the panic moment', () {
+    for (final path in [
+      'lib/features/tools/grounding_page.dart',
+      'lib/features/panic/panic_page.dart',
+      'lib/features/breathe/breathe_page.dart',
+    ]) {
+      final text = _read(path);
+      expect(text.contains('maybeShowInterstitial'), isFalse,
+          reason: '$path must not show an interstitial after calming');
+      expect(text.contains('markCalmMoment'), isTrue,
+          reason: '$path must keep fullscreen ads away afterwards');
+    }
+    final ads = _read('lib/core/ads/fullscreen_ads.dart');
+    expect(ads, contains('Duration(seconds: 30)'),
+        reason: 'no app-open on a quick return');
+    // Interstitial still exists at a safe break: a finished lesson.
+    expect(_read('lib/features/learn/lesson_page.dart'),
+        contains('maybeShowInterstitial'));
+  });
+
+  test('grounding is tap-to-choose with a skip, never forced typing', () {
+    final page = _read('lib/features/tools/grounding_page.dart');
+    expect(page, contains('groundSkip'));
+    expect(page, contains('groundWriteOwn'));
+    expect(page, contains('_canContinue'));
+    final tools = _read('lib/core/data/tools.dart');
+    // Order 5 see, 4 hear, 3 touch, 2 smell, 1 taste.
+    final see = tools.indexOf('Choose 5 things you can see');
+    final hear = tools.indexOf('Choose 4 things you can hear');
+    final touch = tools.indexOf('Choose 3 things you can touch');
+    final smell = tools.indexOf('Choose 2 things you can smell');
+    final taste = tools.indexOf('Choose 1 thing you can taste');
+    expect(see >= 0 && see < hear && hear < touch && touch < smell && smell < taste,
+        isTrue,
+        reason: 'grounding senses must run 5-4-3-2-1 see/hear/touch/smell/taste');
+    expect(tools, contains('اختر 4 أشياء تسمعها الآن'));
   });
 
   test('slim bottom bar (no fat height literal)', () {
@@ -179,6 +238,17 @@ void main() {
     final xcconfig = _read('ios/Flutter/AdMob.xcconfig');
     expect(xcconfig, contains('ca-app-pub-1953373847953177~1510335164'));
     expect(xcconfig, isNot(contains('walkingplan')));
+    // The extra pair was reassigned to asvabprep (2026-12-18): it must
+    // never appear in this app's code or native config.
+    for (final path in [
+      'lib/core/ads/ad_config.dart',
+      'android/gradle.properties',
+      'ios/Flutter/AdMob.xcconfig',
+    ]) {
+      final text = _read(path);
+      expect(text, isNot(contains('6758792411')), reason: path);
+      expect(text, isNot(contains('5843282098')), reason: path);
+    }
   });
 
   test('native ads use a real MediaView factory on both platforms', () {
@@ -201,11 +271,12 @@ void main() {
         contains('NativeAdCard'));
     expect(_read('lib/features/tools/tools_page.dart'),
         contains('NativeAdCard'));
-    // Interstitial is called at natural breaks.
+    // Interstitial is called only at a safe break (finished lesson),
+    // never after grounding/breathing/panic help.
     expect(_read('lib/features/learn/lesson_page.dart'),
         contains('maybeShowInterstitial'));
     expect(_read('lib/features/tools/grounding_page.dart'),
-        contains('maybeShowInterstitial'));
+        isNot(contains('maybeShowInterstitial')));
   });
 
   test('no therapeutic claim in keywords or listing docs', () {

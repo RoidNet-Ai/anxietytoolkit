@@ -271,9 +271,76 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
+          const _ContactCard(),
+          const SizedBox(height: 12),
           const RoidnetSettingsSection(
-              skip: {'rate', 'share', 'privacy', 'terms'}),
+              skip: {'rate', 'share', 'privacy', 'terms', 'feedback', 'contact'}),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Contact by market (owner rule 2026-12-18). Arabic UI: WhatsApp first
+/// (development-services message, number never shown). English/US UI:
+/// support email first, WhatsApp secondary with an app-support message.
+/// RoidNet itself appears only here in Settings/About with the website.
+class _ContactCard extends StatelessWidget {
+  const _ContactCard();
+
+  Future<void> _open(String url) async {
+    try {
+      await launchUrl(Uri.parse(url),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final code = Localizations.localeOf(context).languageCode;
+    final ar = code == 'ar';
+    final emailButton = FilledButton.icon(
+      onPressed: () => _open(AppConfig.supportEmailUrl),
+      icon: const Icon(Icons.mail_outline),
+      label: Text(context.tr('contactEmail')),
+    );
+    final whatsappButton = FilledButton.icon(
+      onPressed: () => _open(AppConfig.getWhatsappUrl(code)),
+      icon: const Icon(Icons.chat_outlined),
+      label: Text(context.tr('contactWhatsapp')),
+    );
+    final secondaryStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 56),
+      shape: const StadiumBorder(),
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (ar) ...[
+              whatsappButton,
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _open(AppConfig.supportEmailUrl),
+                style: secondaryStyle,
+                icon: const Icon(Icons.mail_outline),
+                label: Text(context.tr('contactEmail')),
+              ),
+            ] else ...[
+              emailButton,
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _open(AppConfig.getWhatsappUrl(code)),
+                style: secondaryStyle,
+                icon: const Icon(Icons.chat_outlined),
+                label: Text(context.tr('contactWhatsappSupport')),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

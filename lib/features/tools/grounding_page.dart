@@ -9,10 +9,17 @@ import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 
-/// 5-4-3-2-1, one sense at a time, with a field for each thing so the eyes and
-/// hands are busy as well as the attention.
+/// 5-4-3-2-1, one sense at a time. Grounding is not a test and has no
+/// right answer: the person taps ready-made things they notice, so nothing
+/// must be typed during a panic (owner note 2026-12-18). Writing their own
+/// is optional. No ad ever interrupts or follows this screen.
 class GroundingPage extends ConsumerStatefulWidget {
-  const GroundingPage({super.key});
+  const GroundingPage({super.key, this.embedded = false, this.onFinished});
+
+  /// Inside the panic sequence the page has no app bar of its own and
+  /// finishing hands control back to the sequence.
+  final bool embedded;
+  final VoidCallback? onFinished;
 
   @override
   ConsumerState<GroundingPage> createState() => _GroundingPageState();
@@ -20,22 +27,56 @@ class GroundingPage extends ConsumerStatefulWidget {
 
 class _GroundingPageState extends ConsumerState<GroundingPage> {
   int _step = 0;
-  final Map<int, List<TextEditingController>> _fields = {};
 
-  List<TextEditingController> _controllersFor(int step) =>
-      _fields.putIfAbsent(step, () {
-        final count = groundingSteps[step].count;
-        return List.generate(count, (_) => TextEditingController());
-      });
+  /// Chosen option indexes per step.
+  final Map<int, Set<int>> _chosen = {};
+
+  /// One optional write-your-own field per step.
+  final Map<int, TextEditingController> _own = {};
+
+  bool _showFullHint = false;
+
+  TextEditingController _ownFor(int step) =>
+      _own.putIfAbsent(step, TextEditingController.new);
+
+  Set<int> _chosenFor(int step) => _chosen.putIfAbsent(step, () => <int>{});
 
   @override
   void dispose() {
-    for (final list in _fields.values) {
-      for (final c in list) {
-        c.dispose();
-      }
+    FullscreenAds.markCalmMoment();
+    for (final c in _own.values) {
+      c.dispose();
     }
     super.dispose();
+  }
+
+  bool get _canContinue {
+    if (_step >= groundingSteps.length) return true;
+    return _chosenFor(_step).isNotEmpty ||
+        _ownFor(_step).text.trim().isNotEmpty;
+  }
+
+  void _toggle(int option) {
+    final step = groundingSteps[_step];
+    final chosen = _chosenFor(_step);
+    setState(() {
+      if (chosen.contains(option)) {
+        chosen.remove(option);
+        _showFullHint = false;
+      } else if (chosen.length >= step.count) {
+        _showFullHint = true;
+      } else {
+        chosen.add(option);
+        _showFullHint = false;
+      }
+    });
+  }
+
+  void _advance() {
+    setState(() {
+      _step += 1;
+      _showFullHint = false;
+    });
   }
 
   @override
@@ -44,138 +85,302 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
     final p = AppPalette.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final finished = _step >= groundingSteps.length;
+
+    final body = ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      children: finished
+          ? _finishedChildren(context, theme, p, ar)
+          : _stepChildren(context, theme, p, ar),
+    );
+
+    if (widget.embedded) return body;
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('groundTitle'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: finished
-            ? [
-                const ScenePanel(scene: Scene.sunrise, height: 170),
-                const SizedBox(height: 18),
-                Text(context.tr('groundFinished'),
-                    style: theme.textTheme.displaySmall),
-                const SizedBox(height: 18),
-                FilledButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    // Natural break: grounding finished. Capped, Pro-free.
-                    FullscreenAds.maybeShowInterstitial();
-                  },
-                  child: Text(context.tr('done')),
-                ),
-              ]
-            : [
-                Text(
-                  context.tr('groundSub'),
-                  style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
-                ),
-                const SizedBox(height: 12),
-                _CountCard(
-                  count: groundingSteps[_step].count,
-                  label: ar
-                      ? groundingSteps[_step].ar
-                      : groundingSteps[_step].en,
-                ),
-                const SizedBox(height: 16),
-                for (final (i, c) in _controllersFor(_step).indexed) ...[
-                  TextField(
-                    controller: c,
-                    textInputAction: TextInputAction.next,
-                    // The count sits in the leading slot, which follows the
-                    // reading direction: right in Arabic, left in English.
-                    // A prefixText stays on the left in Arabic, where the
-                    // reader meets the number last instead of first.
-                    decoration: InputDecoration(
-                      prefixIcon: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                            start: 14, end: 2),
-                        child: Text(
-                          context.d('${i + 1}'),
-                          style: theme.textTheme.bodyLarge
-                              ?.copyWith(color: p.inkSoft),
-                        ),
-                      ),
-                      prefixIconConstraints: const BoxConstraints(
-                          minWidth: 40, minHeight: 0),
-                    ),
+      body: body,
+    );
+  }
+
+  List<Widget> _finishedChildren(
+      BuildContext context, ThemeData theme, AppPalette p, bool ar) {
+    final noticed = <String>[
+      for (var i = 0; i < groundingSteps.length; i++) ...[
+        for (final o in (_chosen[i] ?? const <int>{}).toList()..sort())
+          groundingSteps[i].options(ar)[o],
+        if ((_own[i]?.text.trim() ?? '').isNotEmpty) _own[i]!.text.trim(),
+      ],
+    ];
+    return [
+      const ScenePanel(scene: Scene.sunrise, height: 170),
+      const SizedBox(height: 18),
+      Text(context.tr('groundFinished'),
+          style: theme.textTheme.displaySmall),
+      if (noticed.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(context.tr('groundYouChose'),
+            style: theme.textTheme.titleMedium?.copyWith(color: p.plum)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final item in noticed)
+              Chip(
+                avatar: Icon(Icons.check_rounded, size: 18, color: p.olive),
+                label: Text(item,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+          ],
+        ),
+      ],
+      const SizedBox(height: 22),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: () {
+            if (widget.onFinished != null) {
+              widget.onFinished!();
+            } else {
+              Navigator.pop(context);
+            }
+            // No interstitial after grounding: ads stay away from the
+            // panic moment (owner rule 2026-12-18).
+          },
+          child: Text(context.tr('done')),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _stepChildren(
+      BuildContext context, ThemeData theme, AppPalette p, bool ar) {
+    final step = groundingSteps[_step];
+    final chosen = _chosenFor(_step);
+    return [
+      Text(
+        context.tr('groundSub'),
+        style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
+      ),
+      const SizedBox(height: 12),
+      // Warm header: the count, the clear instruction, one simple line
+      // with an example.
+      PaperCard(
+        tinted: true,
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p.apricotSoft,
+                    border: Border.all(color: p.apricot, width: 2),
                   ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: (_step + 1) / groundingSteps.length,
-                  ),
+                  child: Text(context.d('${step.count}'),
+                      style: AppType.display2(p.plum)),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  context.tr('stepOf', {
-                    'a': bidiIsolated(context.d('${_step + 1}')),
-                    'b': bidiIsolated(context.d('${groundingSteps.length}')),
-                  }),
-                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
-                ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: () => setState(() => _step += 1),
-                  child: Text(context.tr(
-                      _step == groundingSteps.length - 1
-                          ? 'done'
-                          : 'groundDone')),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(step.title(ar),
+                      style: theme.textTheme.headlineSmall),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            Text(step.help(ar), style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (var i = 0; i < step.count; i++) ...[
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < chosen.length
+                          ? p.plum
+                          : p.card.withValues(alpha: 0.7),
+                      border: Border.all(color: p.plum, width: 1.6),
+                    ),
+                    child: i < chosen.length
+                        ? Icon(Icons.check_rounded, size: 15, color: p.paper)
+                        : null,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    '${context.tr('groundChosen', {
+                          'a': bidiIsolated(context.d('${chosen.length}')),
+                          'b': bidiIsolated(context.d('${step.count}')),
+                        })} ${context.tr('groundEvenOne')}',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: p.inkSoft, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-    );
+      const SizedBox(height: 16),
+      // Tap-to-choose is the main path: big, warm, easy targets.
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final (i, option) in step.options(ar).indexed)
+            _OptionChip(
+              label: option,
+              selected: chosen.contains(i),
+              onTap: () => _toggle(i),
+            ),
+        ],
+      ),
+      if (_showFullHint) ...[
+        const SizedBox(height: 10),
+        Text(
+          context.tr('groundFull',
+              {'b': bidiIsolated(context.d('${step.count}'))}),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: p.plum, fontWeight: FontWeight.w700),
+        ),
+      ],
+      const SizedBox(height: 18),
+      Text(context.tr('groundWriteOwn'),
+          style: theme.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _ownFor(_step),
+        textInputAction: TextInputAction.done,
+        onChanged: (_) => setState(() {}),
+        style: theme.textTheme.bodyLarge,
+        decoration: InputDecoration(
+          hintText: step.hint(ar),
+          prefixIcon: const Icon(Icons.edit_outlined),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          filled: true,
+          fillColor: p.card,
+        ),
+      ),
+      const SizedBox(height: 18),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: LinearProgressIndicator(
+          value: (_step + 1) / groundingSteps.length,
+          minHeight: 8,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        context.tr('stepOf', {
+          'a': bidiIsolated(context.d('${_step + 1}')),
+          'b': bidiIsolated(context.d('${groundingSteps.length}')),
+        }),
+        style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+      ),
+      const SizedBox(height: 14),
+      // Next wakes up with a reasonable choice (one or more taps, or the
+      // optional own words). Skip is always there, clearly labelled, so
+      // nobody is trapped on a sense they cannot use right now.
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: _canContinue ? _advance : null,
+          child: Text(context.tr(
+              _step == groundingSteps.length - 1 ? 'done' : 'groundDone')),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          if (_step > 0)
+            Expanded(
+              child: TextButton(
+                onPressed: () => setState(() {
+                  _step -= 1;
+                  _showFullHint = false;
+                }),
+                child: Text(context.tr('back')),
+              ),
+            ),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: _advance,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 56),
+                side: BorderSide(color: p.plum, width: 1.6),
+                foregroundColor: p.plum,
+                shape: const StadiumBorder(),
+                textStyle: theme.textTheme.labelLarge
+                    ?.copyWith(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
+              child: Text(context.tr('groundSkip'),
+                  textAlign: TextAlign.center),
+            ),
+          ),
+        ],
+      ),
+    ];
   }
 }
 
-/// The count for this sense, drawn as the things themselves: five dots to
-/// count, then four, then three.
-class _CountCard extends StatelessWidget {
-  const _CountCard({required this.count, required this.label});
+class _OptionChip extends StatelessWidget {
+  const _OptionChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final int count;
   final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final p = AppPalette.of(context);
-    return PaperCard(
-      tinted: true,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+    return Material(
+      color: selected ? p.plum : p.card,
+      borderRadius: BorderRadius.circular(30),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+                color: selected ? p.plum : p.apricot, width: 1.8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(context.d('$count'), style: AppType.display1(p.plum)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(label, style: theme.textTheme.titleLarge),
+              if (selected) ...[
+                Icon(Icons.check_rounded, size: 20, color: p.paper),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? p.paper : p.ink,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (var i = 0; i < count; i++)
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.apricot.withValues(alpha: 0.85),
-                    border: Border.all(color: p.plum.withValues(alpha: 0.35)),
-                  ),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

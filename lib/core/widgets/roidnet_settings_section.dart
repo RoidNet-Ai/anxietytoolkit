@@ -12,7 +12,7 @@ import '../config/app_config.dart';
 const Map<String, Map<String, String>> _roidnetStrings = {
   'en': {
     'rate': 'Rate the app',
-    'feedback': 'Send feedback',
+    'feedback': 'Email support',
     'share': 'Share the app',
     'shareText': 'Try this app:',
     'apps': 'More apps from RoidNet',
@@ -21,7 +21,7 @@ const Map<String, Map<String, String>> _roidnetStrings = {
     'privacy': 'Privacy Policy',
     'terms': 'Terms of Use',
     'dev': 'Developed by RoidNet',
-    'contact': 'Contact us on WhatsApp',
+    'contact': 'WhatsApp support',
     'website': 'Website',
     'version': 'Version',
   },
@@ -97,9 +97,13 @@ class RoidnetSettingsSection extends StatelessWidget {
       } catch (_) {}
       await _roidnetLaunch(AppConfig.playStoreUrl);
     });
-    add('feedback', Icons.feedback_outlined, t('feedback'), () {
-      _roidnetLaunch(
-          'mailto:${AppConfig.supportEmail}?subject=${Uri.encodeComponent('${AppConfig.packageName} feedback')}');
+    // English/US: support email is the first contact. Arabic: WhatsApp
+    // (in the developer section below) is the main contact and email is
+    // secondary feedback.
+    add('feedback', Icons.mail_outline, t('feedback'), () {
+      _roidnetLaunch(code == 'ar'
+          ? 'mailto:${AppConfig.supportEmail}?subject=${Uri.encodeComponent('${AppConfig.packageName} feedback')}'
+          : AppConfig.supportEmailUrl);
     });
     if (!skip.contains('share')) {
       tiles.add(Builder(
@@ -131,11 +135,13 @@ class RoidnetSettingsSection extends StatelessWidget {
         () => _roidnetLaunch(AppConfig.termsOfUseUrl));
     if (!skip.contains('developer')) {
       tiles.add(const Divider(height: 1));
-      tiles.add(ListTile(
-        leading: const Icon(Icons.chat_outlined),
-        title: Text(t('contact')),
-        onTap: () => _roidnetLaunch(AppConfig.getWhatsappUrl(code)),
-      ));
+      if (!skip.contains('contact')) {
+        tiles.add(ListTile(
+          leading: const Icon(Icons.chat_outlined),
+          title: Text(t('contact')),
+          onTap: () => _roidnetLaunch(AppConfig.getWhatsappUrl(code)),
+        ));
+      }
       tiles.add(ListTile(
         leading: const Icon(Icons.language),
         title: Text(t('website')),
