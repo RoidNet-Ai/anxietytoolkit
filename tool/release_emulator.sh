@@ -200,16 +200,16 @@ tap_text "The floor" || true; tap_text "My hands" || true; sleep 2
 shot 26b_ground_see_chosen_en; dump 26b
 tap_text "Next" || true; sleep 2
 shot 27_ground_hear_en; dump 27
-tap_text "My breathing" || true; tap_text "A voice" || true
+tap_text "Birds" || true; tap_text "Footsteps" || true
 tap_text "Next" || true; sleep 2
 shot 28_ground_touch_en; dump 28
-tap_text "chair under me" || true
+tap_text "Something soft" || true
 tap_text "Next" || true; sleep 2
 shot 29_ground_smell_en; dump 29
-tap_text "Fresh air" || true
+tap_text "Rain or earth" || true
 tap_text "Next" || true; sleep 2
 shot 30_ground_taste_en; dump 30
-tap_text "sip of water" || true
+tap_text "Something I ate" || true
 tap_text "Done" || true; sleep 3
 shot 31_ground_finished_en; dump 31
 tap_text "Done" || true; sleep 3
@@ -252,16 +252,16 @@ tap_text "الأرضية" || true; tap_text "يداي" || true; sleep 2
 shot 38b_ground_see_chosen_ar; dump 38b
 tap_text "التالي" || true; sleep 2
 shot 39_ground_hear_ar; dump 39
-tap_text "صوت تنفسي" || true
+tap_text "صوت طيور" || true
 tap_text "التالي" || true; sleep 2
 shot 40_ground_touch_ar; dump 40
-tap_text "الكرسي تحتي" || true
+tap_text "شيء ناعم" || true
 tap_text "التالي" || true; sleep 2
 shot 41_ground_smell_ar; dump 41
-tap_text "هواء نقي" || true
+tap_text "مطر أو تراب" || true
 tap_text "التالي" || true; sleep 2
 shot 42_ground_taste_ar; dump 42
-tap_text "رشفة ماء" || true
+tap_text "شيء أكلته" || true
 tap_text "تم" || true; sleep 3
 shot 43_ground_finished_ar; dump 43
 adb shell input keyevent KEYCODE_BACK; sleep 3
