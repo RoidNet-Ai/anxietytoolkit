@@ -13,11 +13,11 @@ on:
       version_name:
         description: 'Version name (e.g. 1.0.0)'
         required: true
-        default: '1.0.0'
+        default: '1.1.0'
       version_code:
         description: 'Version code (e.g. 1)'
         required: true
-        default: '3'
+        default: '5'
       build_type:
         description: 'Target Build Format'
         required: true
@@ -146,8 +146,7 @@ jobs:
         if: ${{ github.event.inputs.build_type == 'aab' || github.event.inputs.build_type == 'both' }}
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
-        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=ADMOB_BANNER_ANDROID="$ADMOB_BANNER_ANDROID"
+        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
 
 
       # --- Build APKs ---
@@ -155,8 +154,7 @@ jobs:
         if: ${{ github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both' }}
         env:
           RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
-          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
-        run: flutter build apk --release --target-platform android-arm64 --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=ADMOB_BANNER_ANDROID="$ADMOB_BANNER_ANDROID"
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
 
 
       # --- Create GitHub Release ---

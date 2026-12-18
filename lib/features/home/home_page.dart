@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/illustration.dart';
+import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
@@ -22,6 +24,7 @@ class HomePage extends ConsumerWidget {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final today = dayKey(DateTime.now());
     final next = _nextLesson(state.readLessons);
+    final billing = ref.watch(billingProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +77,14 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 20),
           _CheckIn(state: state, today: today),
           const SizedBox(height: 16),
-          if (next != null) _TodayLesson(lesson: next, arabic: ar),
+          if (next != null)
+            _TodayLesson(
+              lesson: next,
+              arabic: ar,
+              unlocked: isLessonUnlocked(next,
+                  pro: billing.pro,
+                  rewardedUnlocked: state.rewardedUnlockedLessons),
+            ),
           const SizedBox(height: 14),
           Text(
             context.tr('progress', {
@@ -235,10 +245,12 @@ class _CheckIn extends ConsumerWidget {
 }
 
 class _TodayLesson extends StatelessWidget {
-  const _TodayLesson({required this.lesson, required this.arabic});
+  const _TodayLesson(
+      {required this.lesson, required this.arabic, required this.unlocked});
 
   final Lesson lesson;
   final bool arabic;
+  final bool unlocked;
 
   @override
   Widget build(BuildContext context) {
@@ -278,12 +290,25 @@ class _TodayLesson extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
                 ),
                 const SizedBox(height: 14),
+                if (!unlocked) ...[
+                  Row(
+                    children: [
+                      Icon(Icons.lock_rounded, size: 18, color: p.plum),
+                      const SizedBox(width: 6),
+                      Text(context.tr('lessonLockedTitle'),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: p.plum)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () =>
                         context.push('/lesson', extra: lesson.index),
-                    child: Text(context.tr('openLesson')),
+                    child: Text(context
+                        .tr(unlocked ? 'openLesson' : 'lessonUnlockAd')),
                   ),
                 ),
               ],

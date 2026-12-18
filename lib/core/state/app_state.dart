@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../billing/gating.dart';
 import '../data/tools.dart';
 
 final prefsProvider = Provider<SharedPreferences>(
@@ -14,19 +15,29 @@ class Entry {
     required this.exerciseId,
     required this.date,
     required this.values,
+    this.id = '',
   });
 
+  /// Stable identity so an entry can be edited or deleted by name without
+  /// touching any other entry. Older saved entries get a deterministic id.
+  final String id;
   final String exerciseId;
   final String date;
   final List<String> values;
 
+  String get stableId => id.isNotEmpty
+      ? id
+      : '$exerciseId|$date|${values.join('|').hashCode}';
+
   Map<String, dynamic> toJson() => {
+        'id': stableId,
         'exerciseId': exerciseId,
         'date': date,
         'values': values,
       };
 
   static Entry fromJson(Map<String, dynamic> j) => Entry(
+        id: j['id'] as String? ?? '',
         exerciseId: j['exerciseId'] as String? ?? '',
         date: j['date'] as String? ?? '',
         values: ((j['values'] as List?) ?? const []).map((e) => '$e').toList(),
@@ -45,6 +56,8 @@ class ToolkitState {
     this.entries = const <Entry>[],
     this.readLessons = const <int>[],
     this.rewardedExtra = 0,
+    this.rewardedUnlockedLessons = const <int>[],
+    this.seenGuides = const <String>[],
     this.breathingSessions = 0,
     this.breathingSeconds = 0,
     this.panicFreeDays = 0,
@@ -59,6 +72,8 @@ class ToolkitState {
   final List<Entry> entries;
   final List<int> readLessons;
   final int rewardedExtra;
+  final List<int> rewardedUnlockedLessons;
+  final List<String> seenGuides;
   final int breathingSessions;
   final int breathingSeconds;
 
@@ -81,6 +96,8 @@ class ToolkitState {
     List<Entry>? entries,
     List<int>? readLessons,
     int? rewardedExtra,
+    List<int>? rewardedUnlockedLessons,
+    List<String>? seenGuides,
     int? breathingSessions,
     int? breathingSeconds,
     int? panicFreeDays,
@@ -95,6 +112,9 @@ class ToolkitState {
         entries: entries ?? this.entries,
         readLessons: readLessons ?? this.readLessons,
         rewardedExtra: rewardedExtra ?? this.rewardedExtra,
+        rewardedUnlockedLessons:
+            rewardedUnlockedLessons ?? this.rewardedUnlockedLessons,
+        seenGuides: seenGuides ?? this.seenGuides,
         breathingSessions: breathingSessions ?? this.breathingSessions,
         breathingSeconds: breathingSeconds ?? this.breathingSeconds,
         panicFreeDays: panicFreeDays ?? this.panicFreeDays,
@@ -110,13 +130,23 @@ class ToolkitState {
         'entries': entries.map((e) => e.toJson()).toList(),
         'readLessons': readLessons,
         'rewardedExtra': rewardedExtra,
+        'rewardedUnlockedLessons': rewardedUnlockedLessons,
+        'seenGuides': seenGuides,
         'breathingSessions': breathingSessions,
         'breathingSeconds': breathingSeconds,
         'panicFreeDays': panicFreeDays,
         'lastCheckIn': lastCheckIn,
       };
 
-  static ToolkitState fromJson(Map<String, dynamic> j) => ToolkitState(
+  static ToolkitState fromJson(Map<String, dynamic> j) {
+    final extra = (j['rewardedExtra'] as num?)?.toInt() ?? 0;
+    final savedUnlocked = ((j['rewardedUnlockedLessons'] as List?) ?? const [])
+        .map((e) => (e as num).toInt())
+        .toList();
+    // Old builds stored only a global counter; keep those lessons open.
+    final unlocked =
+        savedUnlocked.isNotEmpty ? savedUnlocked : legacyRewardedLessons(extra);
+    return ToolkitState(
         themeCode: j['themeCode'] as String? ?? 'system',
         localeCode: j['localeCode'] as String? ?? 'system',
         onboarded: j['onboarded'] as bool? ?? false,
@@ -128,12 +158,17 @@ class ToolkitState {
         readLessons: ((j['readLessons'] as List?) ?? const [])
             .map((e) => (e as num).toInt())
             .toList(),
-        rewardedExtra: (j['rewardedExtra'] as num?)?.toInt() ?? 0,
+        rewardedExtra: extra,
+        rewardedUnlockedLessons: unlocked,
+        seenGuides: ((j['seenGuides'] as List?) ?? const [])
+            .map((e) => '$e')
+            .toList(),
         breathingSessions: (j['breathingSessions'] as num?)?.toInt() ?? 0,
         breathingSeconds: (j['breathingSeconds'] as num?)?.toInt() ?? 0,
         panicFreeDays: (j['panicFreeDays'] as num?)?.toInt() ?? 0,
         lastCheckIn: j['lastCheckIn'] as String? ?? '',
       );
+  }
 }
 
 class ToolkitNotifier extends Notifier<ToolkitState> {
@@ -183,6 +218,7 @@ class ToolkitNotifier extends Notifier<ToolkitState> {
   Future<void> addEntry(String exerciseId, List<String> values) async {
     final list = List<Entry>.from(state.entries)
       ..add(Entry(
+        id: '${DateTime.now().microsecondsSinceEpoch}',
         exerciseId: exerciseId,
         date: dayKey(DateTime.now()),
         values: values,
@@ -192,8 +228,34 @@ class ToolkitNotifier extends Notifier<ToolkitState> {
   }
 
   Future<void> removeEntry(Entry entry) async {
-    final list = List<Entry>.from(state.entries)..remove(entry);
+    final list = state.entries
+        .where((e) => e.stableId != entry.stableId)
+        .toList();
     state = state.copyWith(entries: list);
+    await _save();
+  }
+
+  /// Edit one entry in place: same id, same date, new answers.
+  Future<void> updateEntry(Entry entry, List<String> values) async {
+    final list = [
+      for (final e in state.entries)
+        if (e.stableId == entry.stableId)
+          Entry(
+            id: e.stableId,
+            exerciseId: e.exerciseId,
+            date: e.date,
+            values: values,
+          )
+        else
+          e,
+    ];
+    state = state.copyWith(entries: list);
+    await _save();
+  }
+
+  Future<void> markGuideSeen(String id) async {
+    if (state.seenGuides.contains(id)) return;
+    state = state.copyWith(seenGuides: [...state.seenGuides, id]);
     await _save();
   }
 
@@ -204,8 +266,14 @@ class ToolkitNotifier extends Notifier<ToolkitState> {
     await _save();
   }
 
-  Future<void> addRewardedLesson() async {
-    state = state.copyWith(rewardedExtra: state.rewardedExtra + 1);
+  /// A rewarded ad opens exactly this one lesson.
+  Future<void> addRewardedLesson(int lessonIndex) async {
+    if (state.rewardedUnlockedLessons.contains(lessonIndex)) return;
+    final list = [...state.rewardedUnlockedLessons, lessonIndex];
+    state = state.copyWith(
+      rewardedUnlockedLessons: list,
+      rewardedExtra: list.length,
+    );
     await _save();
   }
 
@@ -232,6 +300,8 @@ class ToolkitNotifier extends Notifier<ToolkitState> {
     state = ToolkitState(
       paywallShown: state.paywallShown,
       rewardedExtra: state.rewardedExtra,
+      rewardedUnlockedLessons: state.rewardedUnlockedLessons,
+      seenGuides: state.seenGuides,
     );
     await _save();
   }

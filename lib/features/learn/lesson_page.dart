@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/art/illustration.dart';
+import '../../core/billing/billing.dart';
+import '../../core/billing/gating.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/entry_actions.dart';
 import '../../core/widgets/step_deck.dart';
 
 /// One lesson: a picture of the stage, the idea in steps, then the one thing to
@@ -25,7 +31,51 @@ class LessonPage extends ConsumerWidget {
       orElse: () => lessons.first,
     );
     final stage = stages[lesson.stage - 1];
-    final read = ref.watch(toolkitProvider).readLessons.contains(lesson.index);
+    final state = ref.watch(toolkitProvider);
+    final read = state.readLessons.contains(lesson.index);
+    // The gate lives on the lesson itself, so every entry point (programme
+    // list, today's lesson, a restored or deep route) is fail-closed.
+    final unlocked = isLessonUnlocked(
+      lesson,
+      pro: ref.watch(billingProvider).pro,
+      rewardedUnlocked: state.rewardedUnlockedLessons,
+    );
+    if (!unlocked) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+              context.tr('lessonNumber', {'n': context.d('${lesson.index}')})),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            const ScenePanel(scene: Scene.openDoor, height: 150),
+            const SizedBox(height: 18),
+            Text(context.tr('lessonLockedTitle'),
+                style: theme.textTheme.headlineSmall,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            Text(lesson.title(ar),
+                style: theme.textTheme.titleLarge,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            Text(context.tr('lessonLockedBody'),
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 22),
+            FilledButton(
+              onPressed: () => showRewardedUnlock(context, ref, lesson),
+              child: Text(context.tr('lessonUnlockAd')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => context.push('/paywall'),
+              child: Text(context.tr('lessonUnlockPro')),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -105,6 +155,9 @@ class LessonPage extends ConsumerWidget {
                         .read(toolkitProvider.notifier)
                         .markLessonRead(lesson.index);
                     if (context.mounted) Navigator.pop(context);
+                    // Natural break: a finished lesson. Frequency-capped
+                    // and Pro-free inside FullscreenAds.
+                    FullscreenAds.maybeShowInterstitial();
                   },
             icon: Icon(read ? Icons.check_circle_rounded : Icons.done_rounded),
             label: Text(context.tr(read ? 'lessonRead' : 'lessonDone')),

@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Fresh-install RELEASE proof on the booted emulator, exact APK that ships:
+# launcher icon, cold launch, onboarding, disclaimer, first paywall -> close
+# -> discount offer -> close -> home, banner above the bottom bar, Learn
+# rewarded entry + rewarded ad, native ad in the programme list (labelled),
+# locked lesson, settings, Arabic UI with Latin digits, free lesson finished
+# -> interstitial, background -> return -> app-open. Screenshots + logcat are
+# the evidence; ADPROOF lines state each format from the log, never assumed.
+# A format with no fill is reported with its load error code and fails the
+# run honestly instead of being claimed as shown.
+# Usage: release_emulator.sh <apk> <outdir>
+set -uo pipefail
+APK="$1"; OUT="${2:-release-out}"
+PKG=com.roidnet.anxietytoolkit
+mkdir -p "$OUT"
+adb shell settings put global anr_show_background 0 || true
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+echo "== install $APK =="
+adb install -r "$APK" 2>&1 | tee "$OUT/install.txt"
+adb shell dumpsys package "$PKG" | grep -E 'versionCode|versionName' | head -4 || true
+sha256sum "$APK" | tee "$OUT/apk-sha256.txt" || true
+read W H <<EOF2
+$(adb shell wm size | sed 's/.*: //' | tr 'x' ' ')
+EOF2
+echo "screen ${W}x${H}"
+shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; echo "captured $1"; }
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "$OUT/ui-$1.xml" >/dev/null 2>&1 || true; }
+tap_text() {
+  local needle="$1"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  python3 - "$needle" > /tmp/tap.txt <<'PYEOF'
+import re,sys
+needle=sys.argv[1]
+try: xml=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+except OSError: sys.exit(0)
+for m in re.finditer(r'<node[^>]*>',xml):
+    tag=m.group(0)
+    labels=re.findall(r'(?:text|content-desc)="([^"]*)"',tag)
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',tag)
+    if b and any(needle.lower() in l.lower() for l in labels if l):
+        print((int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2); break
+PYEOF
+  local x y; read -r x y < /tmp/tap.txt || true
+  if [ -z "${x:-}" ]; then echo "tap not found: $needle"; return 1; fi
+  echo "tap $needle at $x $y"; adb shell input tap "$x" "$y"; sleep 4
+}
+wait_log() {
+  local pat="$1" secs="$2" label="$3" i=0
+  while [ "$i" -lt "$secs" ]; do
+    if adb logcat -d 2>/dev/null | grep -q "$pat"; then echo "ADPROOF $label OK"; return 0; fi
+    sleep 3; i=$((i+3))
+  done
+  echo "ADPROOF $label MISSING (no '$pat' in ${secs}s)"; return 1
+}
+close_ad() {
+  for i in 1 2 3 4 5 6; do
+    adb shell input tap $((W*94/100)) $((H*4/100)); sleep 2
+    adb shell input tap $((W*6/100)) $((H*4/100)); sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+    if grep -qE 'Now|Tools|Learn|Settings|الآن|تعلّم' /tmp/ui.xml; then echo "ad closed"; return 0; fi
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  echo "close_ad: could not confirm return to app"; return 1
+}
+
+# --- Launcher icon proof ---
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb shell input swipe $((W/2)) $((H*95/100)) $((W/2)) $((H*40/100)) 300; sleep 3
+shot 00_launcher_drawer; dump 00
+grep -o 'Anxiety Toolkit' "$OUT/ui-00.xml" | head -2 || echo "icon label not in drawer dump (see screenshot)"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+
+adb logcat -c || true
+echo "== cold launch =="
+adb shell am start -S -W -n "$PKG/.MainActivity" 2>&1 | tee "$OUT/launch.txt" || true
+sleep 12
+tap_text "Wait" || true
+tap_text "Consent" || tap_text "Do not consent" || true
+shot 01_onboarding; dump 01
+tap_text "Start" || true
+sleep 4
+shot 02_disclaimer; dump 02
+tap_text "I understand" || true
+sleep 6
+shot 03_paywall_once; dump 03
+tap_text "Not now" || tap_text "Close" || true
+sleep 5
+shot 04_discount_offer; dump 04
+tap_text "Continue with the free lessons" || tap_text "Close" || true
+sleep 4
+shot 05_home_free; dump 05
+
+# --- Banner above the bottom bar ---
+wait_log "AdsInit: banner loaded" 150 "banner" || true
+sleep 3
+shot 06_home_banner_above_nav; dump 06
+
+# --- Learn: rewarded entry before exhaustion, native, locked ---
+tap_text "Learn" || true; sleep 4
+shot 07_learn_rewarded_entry; dump 07
+wait_log "AdsInit: native loaded" 120 "native" || true
+adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
+shot 08_learn_native_locked; dump 08
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+tap_text "Watch a short ad, open 1 more lesson" || true
+sleep 3
+shot 09_rewarded_sheet; dump 09
+tap_text "Watch an ad to open this lesson" || true
+wait_log "AdsInit: rewarded loaded" 90 "rewarded-loaded" || true
+sleep 4
+shot 10_rewarded_ad; dump 10
+sleep 20
+shot 11_rewarded_ad_late
+close_ad || true
+sleep 3
+shot 12_after_rewarded; dump 12
+wait_log "AdsInit: rewarded earned" 10 "rewarded-earned" || true
+
+# --- Free lesson finished -> interstitial at the natural break ---
+tap_text "Learn" || true; sleep 3
+adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
+shot 13_learn_top; dump 13
+# Open the first free lesson by tapping its row area below the header cards.
+adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*45/100)) 400; sleep 2
+shot 14_learn_stage1; dump 14
+tap_text "Lesson 1" || true
+sleep 4
+shot 15_lesson_free; dump 15
+for i in 1 2 3 4 5 6; do tap_text "Next" || break; sleep 2; done
+tap_text "Mark as read" || tap_text "Done" || true
+sleep 3
+wait_log "AdsInit: interstitial showing" 60 "interstitial" || true
+shot 16_interstitial; dump 16
+close_ad || true
+sleep 3
+shot 17_after_interstitial; dump 17
+
+# --- Settings + Arabic UI (Latin digits) ---
+tap_text "Settings" || true; sleep 3
+shot 18_settings; dump 18
+tap_text "Language" || true; sleep 2
+tap_text "العربية" || true; sleep 4
+tap_text "الآن" || true; sleep 3
+shot 19_home_arabic; dump 19
+tap_text "تعلّم" || true; sleep 3
+shot 20_learn_arabic; dump 20
+tap_text "الإعدادات" || true; sleep 2
+tap_text "العربية" || true; sleep 2
+tap_text "English" || true; sleep 4
+tap_text "Now" || true; sleep 3
+shot 21_home_english_again; dump 21
+
+# --- App-open on return from background (30s fullscreen cooldown first) ---
+echo "waiting out the 30s app-open cooldown"
+sleep 35
+adb shell input keyevent KEYCODE_HOME; sleep 8
+adb shell am start -W -n "$PKG/.MainActivity" || true
+wait_log "AdsInit: appOpen showing" 60 "appOpen" || true
+sleep 3
+shot 22_app_open; dump 22
+close_ad || true
+sleep 3
+shot 23_home_final; dump 23
+
+PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+echo "PID after walk: ${PID:-DEAD}"
+adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+echo "== fatal / ads lines =="
+grep -nE 'FATAL EXCEPTION|Process: com.roidnet.anxietytoolkit' "$OUT/logcat.txt" | head -20 || true
+grep -iE 'AdsInit' "$OUT/logcat.txt" | tail -60 || true
+ls -la "$OUT"
+fail=0
+grep -q "Start" "$OUT/ui-01.xml" || { echo "MISSING onboarding"; fail=1; }
+grep -q "I understand" "$OUT/ui-02.xml" || { echo "MISSING disclaimer"; fail=1; }
+grep -q "Unlock the whole program" "$OUT/ui-03.xml" || { echo "MISSING paywall"; fail=1; }
+grep -qiE "smaller price|Unlock for less" "$OUT/ui-04.xml" || { echo "MISSING discount offer"; fail=1; }
+grep -q "Watch a short ad" "$OUT/ui-07.xml" || { echo "MISSING rewarded entry"; fail=1; }
+grep -q "Settings" "$OUT/ui-18.xml" || { echo "MISSING settings"; fail=1; }
+grep -qE "الآن|تعلّم" "$OUT/ui-19.xml" || { echo "MISSING arabic home"; fail=1; }
+for pat in "banner loaded" "native loaded" "rewarded loaded" "interstitial showing" "appOpen showing"; do
+  grep -q "AdsInit: $pat" "$OUT/logcat.txt" || { echo "ADPROOF MISSING $pat"; fail=1; }
+done
+if [ "$fail" != "0" ]; then echo "RESULT INCOMPLETE"; exit 4; fi
+if [ -z "$PID" ]; then echo "RESULT CRASH process-dead"; exit 2; fi
+if grep -q 'FATAL EXCEPTION' "$OUT/logcat.txt"; then echo "RESULT CRASH fatal-exception"; exit 3; fi
+echo "RESULT ALIVE pid=$PID"

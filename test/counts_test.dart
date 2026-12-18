@@ -39,7 +39,7 @@ void main() {
   test(
     'the listing docs state the real lesson count and the real free split',
     () {
-      final free = freeStepsFor(lessonCount);
+      final free = freeLessonCount;
       final allowed = {lessonCount, free};
       for (final path in ['store/listing.md', 'store/listing-packet.md']) {
         final text = File(path).readAsStringSync();
@@ -58,11 +58,11 @@ void main() {
         expect(text.contains('أربع مراحل'), isFalse, reason: path);
         expect(text, contains('$lessonCount'), reason: path);
       }
-      expect(free, 31);
+      expect(free, 32);
     },
   );
   test('App Store promotional text states the free count', () {
-    final free = freeStepsFor(lessonCount);
+    final free = freeLessonCount;
     final en = File('fastlane/metadata/ios/en-US/promotional_text.txt')
         .readAsStringSync();
     final ar = File('fastlane/metadata/ios/ar-SA/promotional_text.txt')
