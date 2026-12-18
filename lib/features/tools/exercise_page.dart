@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/art/illustration.dart';
 import '../../core/data/tools.dart';
 import '../../core/l10n/bidi.dart';
@@ -72,10 +73,38 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
 
   @override
   void dispose() {
+    FullscreenAds.markCalmMoment();
     for (final c in _controllers) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Tap choices where they fit: a 0-10 strength, or yes/no. Tapping
+  /// writes into the field, so the saved entry stays plain text and the
+  /// person can still edit it by hand.
+  bool get _isScaleField {
+    final field = _exercise.fieldsEn[_step];
+    return field.contains('(0-10)') || field.contains('0-10 how bad');
+  }
+
+  bool get _isYesNoField =>
+      _exercise.id == 'worry_window' && _step == 1;
+
+  void _tapScale(int n) {
+    final c = _controllers[_step];
+    var text = c.text.trim();
+    // Replace a previous tapped number instead of stacking numbers.
+    text = text.replaceAll(RegExp(r'\s*[—-]\s*\d+\s*/\s*10\s*$'), '');
+    text = text.replaceAll(RegExp(r'^\d+\s*/\s*10\s*$'), '');
+    c.text = text.isEmpty ? '$n/10' : '$text — $n/10';
+    c.selection = TextSelection.collapsed(offset: c.text.length);
+    setState(() {});
+  }
+
+  void _tapYesNo(bool yes, bool ar) {
+    _controllers[_step].text = ar ? (yes ? 'نعم' : 'لا') : (yes ? 'Yes' : 'No');
+    setState(() {});
   }
 
   Future<void> _save() async {
@@ -161,13 +190,82 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
             ),
           ),
           const SizedBox(height: 14),
-          Text(fields[_step], style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          Text(fields[_step], style: theme.textTheme.titleLarge),
+          if (_exercise.example(ar, _step) != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.tertiaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                context.tr('exerciseExample',
+                    {'a': _exercise.example(ar, _step)!}),
+                style: theme.textTheme.bodyLarge,
+              ),
+            ),
+          ],
+          if (_isScaleField) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var n = 0; n <= 10; n++)
+                  ChoiceChip(
+                    label: Text(context.d('$n'),
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w800)),
+                    selected: _controllers[_step]
+                        .text
+                        .trim()
+                        .endsWith('$n/10'),
+                    showCheckmark: false,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
+                    onSelected: (_) => _tapScale(n),
+                  ),
+              ],
+            ),
+          ],
+          if (_isYesNoField) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _tapYesNo(true, ar),
+                    child: Text(context.tr('yes')),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _tapYesNo(false, ar),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 56),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(context.tr('no')),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
           TextField(
             controller: _controllers[_step],
             minLines: 3,
             maxLines: 6,
-            decoration: const InputDecoration(border: OutlineInputBorder()),
+            style: theme.textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: context.tr('exerciseWriteHint'),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -193,6 +291,14 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
               ),
             ],
           ),
+          if (_step < fields.length - 1)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => setState(() => _step += 1),
+                child: Text(context.tr('exerciseSkip')),
+              ),
+            ),
           const SizedBox(height: 22),
           Text(context.tr('history'), style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
