@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/review_prompt.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/roidnet_settings_section.dart';
 
@@ -162,19 +162,10 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.star_outline),
                   title: Text(context.tr('rate')),
-                  onTap: () async {
-                    try {
-                      final r = InAppReview.instance;
-                      if (await r.isAvailable()) {
-                        await r.requestReview();
-                      } else {
-                        await r.openStoreListing(
-                            appStoreId: '', microsoftStoreId: '');
-                      }
-                    } catch (_) {
-                      // Store not available yet.
-                    }
-                  },
+                  // Manual rate always opens the store page, every tap
+                  // (owner rule 2026-12-18); never the in-app sheet,
+                  // which the stores may silently suppress.
+                  onTap: openStorePageForRating,
                 ),
                 ListTile(
                   leading: const Icon(Icons.help_outline),

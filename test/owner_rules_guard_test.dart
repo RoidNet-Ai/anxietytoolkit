@@ -314,4 +314,79 @@ void main() {
       expect(text, contains('confirmDeleteEntry'), reason: path);
     }
   });
+
+  test('rating only after a value moment, never at launch (2026-12-18)', () {
+    final main = _read('lib/main.dart');
+    expect(main, isNot(contains('requestReview')),
+        reason: 'no rating request at launch');
+    expect(main, isNot(contains('open_count')),
+        reason: 'no second-open rating counter');
+    expect(main, isNot(contains('opens == 2')));
+    final prompt = _read('lib/core/review_prompt.dart');
+    expect(prompt, contains('reviewPromptCooldownDays = 90'));
+    expect(prompt, contains('reviewPromptMaxShown = 3'));
+    expect(prompt, contains('Duration(seconds: 3)'));
+    expect(prompt, contains('openStorePageForRating'));
+    // The only automatic call site is a finished lesson.
+    final lesson = _read('lib/features/learn/lesson_page.dart');
+    expect(lesson, contains('maybeAskReviewAfterValue'));
+    expect(lesson, contains('markLessonRead'));
+    // Manual Settings rate opens the store page, not the in-app sheet.
+    final settings = _read('lib/features/settings/settings_page.dart');
+    expect(settings, contains('openStorePageForRating'));
+    expect(settings, isNot(contains('requestReview')));
+    expect(settings, isNot(contains("appStoreId: ''")));
+    final section = _read('lib/core/widgets/roidnet_settings_section.dart');
+    expect(section, isNot(contains('requestReview')));
+  });
+
+  test('store copy states 32 free lessons, 4 per stage, never 31', () {
+    for (final path in [
+      'store/app_review_notes.txt',
+      'store/listing.md',
+      'store/listing-packet.md',
+      'docs/store/no-api-answers.md',
+      'fastlane/metadata/android/en-US/full_description.txt',
+      'fastlane/metadata/android/ar/full_description.txt',
+      'fastlane/metadata/android/en-US/changelogs/default.txt',
+      'fastlane/metadata/android/ar/changelogs/default.txt',
+      'fastlane/metadata/ios/en-US/description.txt',
+      'fastlane/metadata/ios/ar-SA/description.txt',
+      'fastlane/metadata/ios/en-US/promotional_text.txt',
+      'fastlane/metadata/ios/ar-SA/promotional_text.txt',
+      'fastlane/metadata/ios/en-US/release_notes.txt',
+      'fastlane/metadata/ios/ar-SA/release_notes.txt',
+    ]) {
+      final text = _read(path);
+      expect(text, isNot(contains('first 31')), reason: path);
+      expect(text, isNot(contains('31 lessons')), reason: path);
+      expect(text, isNot(contains('31 of')), reason: path);
+      expect(text, isNot(contains('lessons 32 to 88')), reason: path);
+      expect(text, isNot(contains('57 remaining')), reason: path);
+      expect(text, isNot(contains('أول 31')), reason: path);
+      expect(text, isNot(contains('31 درس')), reason: path);
+      expect(text, isNot(contains('31 منها')), reason: path);
+      expect(text, isNot(contains('من 32 إلى 88')), reason: path);
+    }
+    final notes = _read('docs/store/no-api-answers.md');
+    for (final tag in [
+      'Health & fitness',
+      'Self-help',
+      'Meditation',
+      'Education',
+      'Notebook',
+      'Lifestyle',
+      'Sleep',
+    ]) {
+      expect(notes, contains(tag), reason: 'official tag $tag');
+    }
+    // Release notes stay within the Play 500-character limit.
+    for (final path in [
+      'fastlane/metadata/android/en-US/changelogs/default.txt',
+      'fastlane/metadata/android/ar/changelogs/default.txt',
+    ]) {
+      expect(_read(path).trim().length, lessThanOrEqualTo(500),
+          reason: path);
+    }
+  });
 }
