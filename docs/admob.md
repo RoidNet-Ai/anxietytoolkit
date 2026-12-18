@@ -3,9 +3,11 @@
 Account `accounts/pub-1953373847953177`. There are FOUR manual, unlinked
 app records named `anxietytoolkit` (audit run 50307883309), each with 5 ad
 units (20 total), all `ACTION_REQUIRED`. The app itself is not duplicated;
-only the AdMob records are. Exactly one pair is wired in the app. The other
-pair must never be wired. Deleting the duplicate pair is a manual AdMob
-console action for Muhammad after this pinning; nothing was deleted by CI.
+only the AdMob records are. Exactly one pair is wired in this app (the
+chosen pair below, pinned in code). The extra pair is NOT this app's: on
+2026-12-18 Muhammad reassigned it to be renamed for `asvabprep`. It must
+never be wired into anxietytoolkit, and it must not be deleted as a
+duplicate of this app.
 
 ## Chosen pair (wired in AdConfig / gradle.properties / AdMob.xcconfig)
 Chosen because it is the first complete set returned by the provision state
@@ -26,7 +28,7 @@ iOS app `ca-app-pub-1953373847953177~1510335164`
 - native `ca-app-pub-1953373847953177/5683036971`
 - app-open `ca-app-pub-1953373847953177/2843598135`
 
-## Duplicate pair (NOT wired; manual console deletion by Muhammad)
+## Extra pair (NOT this app; reassigned to asvabprep, to be renamed)
 Android app `ca-app-pub-1953373847953177~6758792411`
 - app-open `ca-app-pub-1953373847953177/9813853671`
 - banner `ca-app-pub-1953373847953177/4404091818`
@@ -43,3 +45,5 @@ iOS app `ca-app-pub-1953373847953177~5843282098`
 
 The chosen pair is manual/unlinked (`ACTION_REQUIRED`) until the app is
 published and linked in the AdMob console; ad fill can be limited until then.
+A guard test fails CI if the extra pair's app ids ever appear in this app's
+code or native config.
