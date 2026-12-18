@@ -95,6 +95,7 @@ class LearnPage extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
+          if (!billing.pro) const NativeAdCard(),
           for (final stage in stages) ...[
             _StageHead(
               stage: stage,
@@ -128,7 +129,6 @@ class LearnPage extends ConsumerWidget {
                 arabic: ar,
                 onLocked: () => showRewardedUnlock(context, ref, lesson),
               ),
-            if (stage.number == 1 && !billing.pro) const NativeAdCard(),
             const SizedBox(height: 18),
           ],
         ],

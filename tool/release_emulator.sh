@@ -112,7 +112,7 @@ wait_log "AdsInit: native loaded" 90 "native" || true
 adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
 shot 08_learn_native_locked; dump 08
 adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2
-tap_text "Watch a short ad, open 1 more lesson" || true
+tap_text "Watch an ad to open this lesson" || true
 sleep 3
 shot 09_rewarded_sheet; dump 09
 tap_text "Watch an ad to open this lesson" || true
@@ -133,10 +133,11 @@ shot 13_learn_top; dump 13
 # Open the first free lesson by tapping its row area below the header cards.
 adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*45/100)) 400; sleep 2
 shot 14_learn_stage1; dump 14
-tap_text "Lesson 1" || true
+tap_text "The alarm that fires without a fire" || true
 sleep 4
 shot 15_lesson_free; dump 15
-for i in 1 2 3 4 5 6; do tap_text "Next" || break; sleep 2; done
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*25/100)) 400; sleep 2; done
+shot 15b_lesson_end; dump 15b
 tap_text "Mark as read" || tap_text "Done" || true
 sleep 3
 wait_log "AdsInit: interstitial showing" 60 "interstitial" || true
