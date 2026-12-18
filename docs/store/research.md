@@ -10,9 +10,10 @@ skills and says so in the disclaimer.
 
 | App | Installs (Play) | Rating | Notes / weakness |
 | --- | --- | --- | --- |
-| Rootd - Anxiety & Panic Relief | 1M+ | 4.4 | Strong brand, panic button and courses; subscription-first |
-| Dare: Anxiety & Panic Attacks | 500K+ | 4.8 | Audio-led programme, in-app purchases, English only |
-| MindShift CBT - Anxiety Relief | 500K+ | about 3.4-3.7 Play, about 4.4 iOS | Free CBT tools, dated and crash-prone |
+| Rootd - Anxiety & Panic Relief | 1M+ | 4.4 | Strong brand, panic button and courses; core tools free, subscription for the rest; available in Arabic |
+| Dare: Anxiety & Panic Attacks | 500K+ | 4.8 | Audio-led programme (free audios), in-app purchases; EN/DE/PT |
+| Aura: CBT, Anxiety, Panic Help | - | - | Lifetime $49.99, audio SOS, 100+ lessons, 22 tools, 15 languages incl. Arabic |
+| MindShift CBT - Anxiety Relief | 500K+ | about 3.4-3.7 Play, about 4.4 iOS | Free CBT tools, updated, with voice, community and export |
 | Calm / Headspace (adjacent) | 50M+ / 50M+ | 4.4 / 4.4 | Meditation, not CBT skills; subscriptions |
 
 Market price context, November-December 2026: most paid anxiety apps ask
@@ -24,10 +25,13 @@ the position this app takes.
 
 ### Rootd (about $6.99/mo; yearly offers $29.99-$79.99; 6 months $34.99; lifetime $179.99)
 - "Free" listing, then a card is demanded at once and about $59.99 follows a
-  3-day trial. Beat it: no trial, no card screen before the tools. Every
-  practice (breathing, grounding, thought record, worry window, panic log,
+  3-day trial, even though its core panic tools are free. Beat it: no
+  trial, no card screen before the tools. Every practice here (panic
+  sequence, breathing, grounding, thought record, worry window, panic log,
   exposure ladder) is free forever, and the paywall comes once, after
-  onboarding, with the real one-time price on the button.
+  onboarding, with the real one-time price on the button. Rootd is also
+  available in Arabic, so Arabic alone is not our edge; the edge is the
+  simpler one-tap flow and one-time price.
 - Content that used to be free was later locked behind the subscription, and
   the free part is thin. Beat it: 32 of 88 lessons are free, the first 4 of
   every one of the 8 stages (35% of 11 per stage, rounded up), so a free
@@ -52,13 +56,19 @@ the position this app takes.
 - Technical and audio crashes, and trouble reaching premium after paying.
   Beat it: lessons and tools are on-device text, so nothing streams; the
   unlock is checked fail-closed but a restore button is on both paywalls.
-- English, audio-led. Beat it: full Arabic written as Arabic (not machine
+- Audio-led in EN/DE/PT only (no Arabic), with free audios as the hook.
+  Beat it on language: full Arabic written as Arabic (not machine
   translation), Latin digits everywhere, and every lesson readable in
-  silence.
+  silence. We do not beat its free audio; the price below reflects that.
 
-### MindShift CBT (free, no purchases)
-- Crashes and screens that will not load; login and password reset broken.
-  Beat it: no login at all, and the app opens straight to the tools.
+### MindShift CBT (free, no purchases; updated, voice/community/export)
+- It is free, updated, and now has voice, a community and data export, so
+  "free but broken" is no longer a fair claim. We do not beat it on price
+  or features; our case is a calmer, simpler, Arabic-first panic flow
+  (one-tap panic sequence, tap-to-choose grounding, no account) and a
+  structured lesson programme. Crashes and screens that will not load are
+  still reported; no login here at all, and the app opens straight to the
+  tools.
 - Thought journal capped at about 400 characters. Beat it: entries here have
   no character cap, and each question is one short step on its own screen.
 - Tiny text, low contrast, no dark mode for light-sensitive users. Beat it:
@@ -73,15 +83,27 @@ the position this app takes.
   247 Labs, August 2026). Beat it: a maintained listing with a named contact
   button and a plain disclaimer that points to emergency help.
 
+### Aura (lifetime $49.99; audio SOS; 100+ lessons; 22 tools; 15 languages)
+- The closest lifetime-price rival, and it has what we do not: an audio
+  SOS for the panic moment, 100+ lessons, 22 tools and 15 languages
+  including Arabic. Our lessons are shorter (median about 118 words) and
+  we have no audio at all, so matching its $49.99 would be unjustified.
+- Beat it only where true: a lower one-time price (below), a one-tap
+  panic sequence that needs no listening and works in public/silence,
+  tap-to-choose grounding with no typing during panic, no ads interrupting
+  or following the panic moment, and everything on-device with no account.
+
 ## The gap this app fills
 - The free option with real CBT content rates about 3.4-3.7 on Play and
   looks its age; the polished options are subscriptions with audio
   programmes.
-- Nothing in the top set combines moment-of-panic tools with the structured
-  CBT work (thought records, worry window, exposure ladder) in one place,
-  in Arabic and English, with the practices always free.
-- Arabic listings in this category are scarce, and the ones that exist are
-  translated rather than written in Arabic.
+- Rootd and Aura both serve Arabic, and DARE serves EN/DE/PT with free
+  audios, so language alone is not the gap. The gap is a panic-first,
+  silent, one-tap flow (breathing then tap grounding, screen kept awake,
+  vibration rhythm, no ad near the panic moment) plus the structured CBT
+  work (thought records, worry window, exposure ladder) in one place, in
+  Arabic written as Arabic and in English, with the practices always free
+  and one payment instead of a subscription.
 
 ## Keywords (title, short description, body, tags)
 English: anxiety, panic attack, cbt, grounding, breathing, thought record,
@@ -93,14 +115,21 @@ Arabic: القلق, نوبة هلع, تنفس, تأريض, سجل أفكار, خ
 (Therapeutic-claim keywords were removed 2026-12-18; this app teaches
 self-help skills and must not promise a medical outcome.)
 
-## Pricing decision
-One-time unlock for the locked lessons only, priced from the study above to
-sit below one year of the subscription rivals while the free part (all
-practices plus 32 lessons) stays larger than theirs. Every practice stays
-free: putting a paywall in front of a breathing exercise during a panic
-attack would be indefensible, and it is the first thing reviewers punish in
-this category. Prices themselves are set in the stores/RevenueCat and were
-not changed in the 1.1.0+5 build.
+## Pricing decision (corrected 2026-12-18, honest value review)
+The content is enough to publish, but $49.99 was not justified: the
+lessons are short (median about 118 words), the free tools are the real
+value, and Aura offers a lifetime unlock at $49.99 with an audio SOS,
+100+ lessons, 22 tools and 15 languages. Rootd's core tools and DARE's
+audios are free, and MindShift is free with voice/community/export.
+New price: **$29.99 one-time, $19.99 on the discount offer** (applied in
+the stores/RevenueCat by the store worker). That is a clear discount
+under Aura's lifetime and under one year of the subscription rivals,
+which honestly prices in our missing audio (no TTS/SOS voice yet) and
+shorter lessons, while the free part (all practices plus 32 of 88
+lessons) stays generous. Every practice stays free: putting a paywall in
+front of a breathing exercise during a panic attack would be
+indefensible, and it is the first thing reviewers punish in this
+category.
 
 ## Measured demand (received 2026-12-16, used for the listing)
 - Rootd: 1M+ installs and 38.7K Play ratings, which is the strongest measured
