@@ -196,7 +196,7 @@ tap_text "Panic now" || true; sleep 3
 shot 25_panic_breathe_en; dump 25
 tap_text "Skip breathing" || true; sleep 3
 shot 26_ground_see_en; dump 26
-tap_text "A door" || true; tap_text "A window" || true; sleep 2
+tap_text "The floor" || true; tap_text "My hands" || true; sleep 2
 shot 26b_ground_see_chosen_en; dump 26b
 tap_text "Next" || true; sleep 2
 shot 27_ground_hear_en; dump 27
@@ -233,7 +233,7 @@ fi
 
 # Settings contact EN (email first, WhatsApp secondary)
 tap_text "Settings" || true; sleep 3
-for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
+for i in 1 2; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
 shot 35_settings_contact_en; dump 35
 for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*80/100)) 400; sleep 2; done
 tap_text "Language" || true; sleep 2
@@ -248,7 +248,7 @@ tap_text "هلع الآن" || true; sleep 3
 shot 37_panic_breathe_ar; dump 37
 tap_text "تخطي التنفس" || true; sleep 3
 shot 38_ground_see_ar; dump 38
-tap_text "باب" || true; tap_text "نافذة" || true; sleep 2
+tap_text "الأرضية" || true; tap_text "يداي" || true; sleep 2
 shot 38b_ground_see_chosen_ar; dump 38b
 tap_text "التالي" || true; sleep 2
 shot 39_ground_hear_ar; dump 39
@@ -267,7 +267,7 @@ shot 43_ground_finished_ar; dump 43
 adb shell input keyevent KEYCODE_BACK; sleep 3
 shot 44_home_after_panic_ar; dump 44
 tap_text "الإعدادات" || true; sleep 3
-for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
+for i in 1 2; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2; done
 shot 45_settings_contact_ar; dump 45
 adb shell settings put system font_scale 1.0 || true
 
