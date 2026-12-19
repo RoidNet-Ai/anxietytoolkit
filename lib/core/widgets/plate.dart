@@ -21,3 +21,120 @@ Widget plateText(BuildContext context, Widget child) {
     child: child,
   );
 }
+
+/// How wide a page's text block runs on a tablet.
+///
+/// A plate is 1366 points wide; a line of body copy that wide is hard to read
+/// and a chip grid that wide leaves ragged gaps. The block keeps a column and
+/// the plate keeps its margins.
+const double kPlateColumnWidth = 980;
+
+/// A page's scrolling body.
+///
+/// On a phone this is the list the app has always shown: content from the top,
+/// scrolling when it runs past the screen. On a tablet the same content is
+/// centred in the plate when it fits, because a block pinned to the top of a
+/// 1366-point screen leaves the lower half bare, and scrolls from the top when
+/// it does not fit.
+Widget plateBody(
+  BuildContext context, {
+  required List<Widget> children,
+  EdgeInsets padding = EdgeInsets.zero,
+  double columnWidth = kPlateColumnWidth,
+}) {
+  final tablet = MediaQuery.sizeOf(context).shortestSide >= kPlateMinShortSide;
+  if (!tablet) return ListView(padding: padding, children: children);
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return SingleChildScrollView(
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - padding.vertical)
+                .clamp(0.0, double.infinity),
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: columnWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A page whose body runs in two columns on a tablet.
+///
+/// The header stays full width, [left] and [right] are laid side by side above
+/// [footer]. A phone gets the same children in one list, in order, so nothing
+/// about the phone layout moves.
+Widget plateSplit(
+  BuildContext context, {
+  required List<Widget> header,
+  required List<Widget> left,
+  required List<Widget> right,
+  List<Widget> footer = const [],
+  EdgeInsets padding = EdgeInsets.zero,
+  double columnWidth = 1240,
+  double gutter = 24,
+}) {
+  final tablet = MediaQuery.sizeOf(context).shortestSide >= kPlateMinShortSide;
+  if (!tablet) {
+    return ListView(
+      padding: padding,
+      children: [...header, ...left, ...right, ...footer],
+    );
+  }
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return SingleChildScrollView(
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - padding.vertical)
+                .clamp(0.0, double.infinity),
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: columnWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...header,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: left,
+                        ),
+                      ),
+                      SizedBox(width: gutter),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: right,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ...footer,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
