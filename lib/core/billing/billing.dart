@@ -46,7 +46,20 @@ class BillingConfig {
 
   /// The discount product shown when the first paywall is closed
   /// (owner rule 2026-12-15). Same unlock, lower one-time price.
+  /// Play product id.
   static const String lifetimeDiscount = 'pro_lifetime_discount';
+
+  /// Apple product id for the lifetime discount. The plain
+  /// pro_lifetime_discount id is burned on App Store Connect (a V1-only
+  /// CREATED record that no API route can complete or delete), so Apple
+  /// carries the same offer as pro_lifetime_offer; Play keeps
+  /// pro_lifetime_discount. packageFor matches both. Same fix as
+  /// sleepresetcoach.
+  static const String lifetimeDiscountApple = 'pro_lifetime_offer';
+
+  /// The Apple alias for [productId], if it has one.
+  static String? aliasFor(String productId) =>
+      productId == lifetimeDiscount ? lifetimeDiscountApple : null;
 }
 
 class BillingState {
@@ -79,10 +92,16 @@ class BillingState {
         final id = pkg.storeProduct.identifier;
         // Apple identifiers carry the bundle prefix
         // (com.roidnet.anxietytoolkit.pro_lifetime); Play ones do not.
-        if (id == productId ||
-            id.startsWith('$productId:') ||
-            id.endsWith('.$productId')) {
-          return pkg;
+        // The discount product also matches its Apple alias
+        // (pro_lifetime_offer), never the burned pro_lifetime_discount
+        // Apple id.
+        for (final wanted in [productId, BillingConfig.aliasFor(productId)]) {
+          if (wanted == null) continue;
+          if (id == wanted ||
+              id.startsWith('$wanted:') ||
+              id.endsWith('.$wanted')) {
+            return pkg;
+          }
         }
       }
     }
