@@ -45,7 +45,7 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
                     'sub': 'On the phone, nothing synced'},
                    {'capture': '08',
                     'pill': 'YOUR TOOLKIT',
-                    'lines': [[('Every practice', False)], [('stays free.', True)]],
+                    'lines': [[('Every written', False)], [('tool, free.', True)]],
                     'sub': '{t} written tools, all free'},
                    {'capture': '14',
                     'pill': 'THOUGHT RECORD',
@@ -85,7 +85,7 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
                     'sub': 'على الهاتف، بلا مزامنة'},
                    {'capture': '08',
                     'pill': 'عُدّتك',
-                    'lines': [[('كل تمرين', False)], [('مجاني.', True)]],
+                    'lines': [[('كل أداة', False)], [('مكتوبة، مجانية.', True)]],
                     'sub': '{t} أداة مكتوبة، كلها مجانية'},
                    {'capture': '14',
                     'pill': 'سجل الأفكار',
@@ -100,3 +100,31 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
  'search': {'en': 'breathing · grounding · thought records', 'ar': 'تنفس · تأريض · سجل أفكار'},
  'feature': {'en': 'Panic & Worry', 'ar': 'الهلع والقلق'},
  'feature_sub': {'en': '{n} CBT lessons', 'ar': '{n} درسًا'}}
+
+
+# The iPad set shows eight frames instead of ten, and two of them are not the
+# phone set's breathing frames. Reason: the breathing page ends at 51% of a
+# tablet viewport when idle and 56% when a session runs, so both breathing
+# frames left the lower half of a 3:4 plate empty in every reachable state. The
+# exposure ladder fills its screen (measured 100%), so it takes the second slot,
+# and the set runs eight frames, every one of them measured at 94% or more:
+# home 100, ladder 100, grounding 99, lessons 100, panic log 100,
+# settings 100, toolkit 100, thought record 94. The record frame (70%)
+# is left out for the same reason: it kept a visible band of ground under the
+# chart. Eight frames, every one measured at 94% or more.
+_LADDER = {
+    'en': {'capture': '16',
+           'pill': 'EXPOSURE LADDER',
+           'lines': [[('Climb it', False)], [('in steps.', True)]],
+           'sub': 'The steps you are working up to'},
+    'ar': {'capture': '16',
+           'pill': 'السلّم',
+           'lines': [[('اصعده', False)], [('درجة درجة.', True)]],
+           'sub': 'الدرجات التي تعمل للوصول إليها'},
+}
+
+CONFIG['ipad_frames'] = {
+    lang: [CONFIG['frames'][lang][0], dict(_LADDER[lang])]
+    + [f for i, f in enumerate(CONFIG['frames'][lang]) if i >= 3 and i != 5]
+    for lang in ('en', 'ar')
+}

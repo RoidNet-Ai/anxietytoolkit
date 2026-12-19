@@ -18,6 +18,7 @@ import 'package:anxietytoolkit/features/home/home_page.dart';
 import 'package:anxietytoolkit/features/learn/learn_page.dart';
 import 'package:anxietytoolkit/features/learn/lesson_page.dart';
 import 'package:anxietytoolkit/features/onboarding/onboarding_page.dart';
+import 'package:anxietytoolkit/features/panic/panic_page.dart';
 import 'package:anxietytoolkit/features/paywall/paywall_page.dart';
 import 'package:anxietytoolkit/features/pattern/pattern_page.dart';
 import 'package:anxietytoolkit/features/settings/settings_page.dart';
@@ -89,7 +90,7 @@ const double _tabletDpr = 2.0;
 /// exactly these, so an iPad frame carries a real tablet render of the same
 /// screen instead of a phone capture inside a wider bezel.
 const _tabletScreens = {
-  '01', '13', '02', '03', '04', '05', '06', '07', '08', '14',
+  '01', '13', '02', '03', '04', '05', '06', '07', '08', '14', '09', '15', '16', '17', '18', '19', '20',
 };
 
 /// Put every vertical scrollable back at its top.
@@ -226,6 +227,12 @@ void main() {
       ('13', () => const BreathePage()),
       // the tenth frame: the thought record, filled in rather than empty
       ('14', () => const ExercisePage(exerciseId: 'thought_record')),
+      ('15', () => const PanicPage()),
+      ('16', () => const ExercisePage(exerciseId: 'ladder_step')),
+      ('17', () => const ExercisePage(exerciseId: 'worry_window')),
+      ('18', () => const ExercisePage(exerciseId: 'body_scan')),
+      ('19', () => const ExercisePage(exerciseId: 'values_compass')),
+      ('20', () => const ExercisePage(exerciseId: 'safety_audit')),
     ];
 
     for (final (index, build) in screens) {

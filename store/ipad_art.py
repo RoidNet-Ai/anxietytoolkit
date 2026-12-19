@@ -186,6 +186,14 @@ def run(app_root, config):
     K.LEAD = (config.get('template') or {}).get('lead', {'en': 1.16, 'ar': 1.33})
     nums = C.load(app_root)
     for lang, loc in (('en', 'en-US'), ('ar', 'ar-SA')):
-        frames = config['frames'][lang]
+        frames = (config.get('ipad_frames') or {}).get(lang) or config['frames'][lang]
+        # the kit's phone-template pass writes ten frames into this folder
+        # first; the tablet set has its own length, so clear it or a stale
+        # phone-shaped plate stays behind as the last frame
+        folder = os.path.join(app_root, 'fastlane', 'screenshots', loc, 'ipad13')
+        if os.path.isdir(folder):
+            for name in os.listdir(folder):
+                if name.endswith('.png'):
+                    os.remove(os.path.join(folder, name))
         print(f'{loc} ipad 2064x2752:')
         render_lang(app_root, config, lang, loc, palette, nums, frames)
