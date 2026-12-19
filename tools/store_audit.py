@@ -109,12 +109,26 @@ if cur:
       for d in subs.get("data", [])]}
 
 # availability / territories
-s, av = asc("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2?include=territoryAvailabilities&limit[territoryAvailabilities]=200")
-tas = [i for i in av.get("included", []) if i["type"] == "territoryAvailabilities"]
-out["apple"]["availability"] = {"status": s, "territories": len(tas),
+s, av = asc("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2")
+avid = (av.get("data") or {}).get("id")
+tas = []
+if avid:
+    url = f"/v1/appAvailabilities/{avid}/territoryAvailabilities?limit=200"
+    while url:
+        s2, page = asc("GET", url)
+        tas += page.get("data", [])
+        nxt = (page.get("links") or {}).get("next")
+        url = nxt.replace(B, "") if nxt else None
+out["apple"]["availability"] = {"status": s, "id": avid, "territories": len(tas),
   "available": sum(1 for t in tas if attrs(t).get("available")),
   "unavailable": [t["id"] for t in tas if not attrs(t).get("available")][:20],
   "availableInNewTerritories": attrs(av.get("data", {}) or {}).get("availableInNewTerritories")}
+s, bl = asc("GET", f"/v1/builds?filter[app]={APP_ID}&limit=10&sort=-uploadedDate")
+out["apple"]["builds"] = {"status": s, "items": [
+  {"id": d["id"], "version": attrs(d).get("version"),
+   "processingState": attrs(d).get("processingState"),
+   "usesNonExemptEncryption": attrs(d).get("usesNonExemptEncryption"),
+   "uploadedDate": attrs(d).get("uploadedDate")} for d in bl.get("data", [])]}
 
 # --- Apple apply (metadata only, editable states only) ---
 if MODE == "apply" and cur:
@@ -166,6 +180,21 @@ if MODE == "apply" and cur:
           "attributes": {"notes": notes, "demoAccountRequired": False},
           "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
         out["applied"].append({"reviewNotesCreate": s})
+    if cur.get("usesIdfa") is None:
+        s, r = asc("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions",
+          "id": vid, "attributes": {"usesIdfa": True}}})
+        out["applied"].append({"usesIdfaTrue": s})
+    for l in out["apple"].get("versionLocalizations", []):
+        try:
+            promo = open(f"fastlane/metadata/ios/{l['locale']}/promotional_text.txt",
+                         encoding="utf-8").read().strip()
+        except FileNotFoundError:
+            continue
+        if l.get("promotionalText") != promo:
+            s, r = asc("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}",
+              {"data": {"type": "appStoreVersionLocalizations", "id": l["id"],
+                        "attributes": {"promotionalText": promo}}})
+            out["applied"].append({"promotionalText": l["locale"], "status": s})
     # read-back
     s, rd2 = asc("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail")
     n2 = attrs(rd2.get("data", {}) or {}).get("notes") or ""
