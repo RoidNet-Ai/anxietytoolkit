@@ -123,8 +123,28 @@ _LADDER = {
            'sub': 'الدرجات التي تعمل للوصول إليها'},
 }
 
+# The grounding step is the one screen the phone set shows that a plate cannot:
+# eight chips and two sentences leave a 4:3 canvas mostly empty however they are
+# set, and blowing the components up to fill it would ship a phone held too
+# close to the face. So on iPad that slot carries a free lesson instead, which
+# fills the plate and says something no other frame says: what a lesson gives
+# you once you are inside one. The phone set keeps grounding as frame 04.
+_LESSON = {
+    'en': {'capture': '21',
+           'pill': 'INSIDE A LESSON',
+           'lines': [[('One skill,', False)], [('then practise.', True)]],
+           'sub': 'What a lesson actually gives you'},
+    'ar': {'capture': '21',
+           'pill': 'داخل الدرس',
+           'lines': [[('مهارة واحدة،', False)], [('ثم تمرين.', True)]],
+           'sub': 'ما يقدّمه الدرس فعلًا'},
+}
+
 CONFIG['ipad_frames'] = {
     lang: [CONFIG['frames'][lang][i] for i in range(5)] + [dict(_LADDER[lang])]
     + [CONFIG['frames'][lang][i] for i in range(6, 10)]
     for lang in ('en', 'ar')
 }
+
+for _lang in ('en', 'ar'):
+    CONFIG['ipad_frames'][_lang][3] = dict(_LESSON[_lang])

@@ -92,6 +92,7 @@ const double _tabletDpr = 2.0;
 /// screen instead of a phone capture inside a wider bezel.
 const _tabletScreens = {
   '01', '13', '02', '03', '04', '05', '06', '07', '08', '14', '09', '15', '16', '17', '18', '19', '20',
+  '21',
 };
 
 /// Put every vertical scrollable back at its top.
@@ -240,6 +241,8 @@ void main() {
       ('18', () => const ExercisePage(exerciseId: 'body_scan')),
       ('19', () => const ExercisePage(exerciseId: 'values_compass')),
       ('20', () => const ExercisePage(exerciseId: 'safety_audit')),
+      // a free lesson, open: the iPad set shows what a lesson gives you
+      ('21', () => const LessonPage(index: 0)),
     ];
 
     for (final (index, build) in screens) {
