@@ -19,10 +19,10 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
                     'pill': 'GUIDED BREATHING',
                     'lines': [[('Follow the', False)], [('breathing timer.', True)]],
                     'sub': 'See the phase and seconds left'},
-                   {'capture': '02',
-                    'pill': 'BREATHE',
-                    'lines': [[('Slow down,', False)], [('at your pace.', True)]],
-                    'sub': 'Follow the circle, not the clock'},
+                   {'capture': '16',
+                    'pill': 'EXPOSURE LADDER',
+                    'lines': [[('Climb it', False)], [('in steps.', True)]],
+                    'sub': 'The steps you are working up to'},
                    {'capture': '03',
                     'pill': 'GROUNDING',
                     'lines': [[('Back in', False)], [('the room.', True)]],
@@ -59,10 +59,10 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
                     'pill': 'تنفّس موجّه',
                     'lines': [[('اتبع مؤقّت', False)], [('التنفّس.', True)]],
                     'sub': 'انظر إلى مرحلة التنفّس والثواني الباقية'},
-                   {'capture': '02',
-                    'pill': 'تنفّس',
-                    'lines': [[('تنفّس بهدوء،', False)], [('على مهلك.', True)]],
-                    'sub': 'اتبع الدائرة لا الساعة'},
+                   {'capture': '16',
+                    'pill': 'السلّم',
+                    'lines': [[('اصعده', False)], [('درجة درجة.', True)]],
+                    'sub': 'الدرجات التي تعمل للوصول إليها'},
                    {'capture': '03',
                     'pill': 'تأريض',
                     'lines': [[('عد إلى', False)], [('الغرفة.', True)]],
@@ -123,6 +123,19 @@ _LADDER = {
            'sub': 'الدرجات التي تعمل للوصول إليها'},
 }
 
+# The iPad set keeps the idle Breathe screen in slot 3, because the phone set
+# gave that slot to the ladder and a plate does not need the ladder twice.
+_BREATHE_IDLE = {
+    'en': {'capture': '02',
+           'pill': 'BREATHE',
+           'lines': [[('Slow down,', False)], [('at your pace.', True)]],
+           'sub': 'Follow the circle, not the clock'},
+    'ar': {'capture': '02',
+           'pill': 'تنفّس',
+           'lines': [[('تنفّس بهدوء،', False)], [('على مهلك.', True)]],
+           'sub': 'اتبع الدائرة لا الساعة'},
+}
+
 # The grounding step is the one screen the phone set shows that a plate cannot:
 # eight chips and two sentences leave a 4:3 canvas mostly empty however they are
 # set, and blowing the components up to fill it would ship a phone held too
@@ -147,4 +160,5 @@ CONFIG['ipad_frames'] = {
 }
 
 for _lang in ('en', 'ar'):
+    CONFIG['ipad_frames'][_lang][2] = dict(_BREATHE_IDLE[_lang])
     CONFIG['ipad_frames'][_lang][3] = dict(_LESSON[_lang])
