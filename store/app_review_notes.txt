@@ -52,7 +52,7 @@ EXTERNAL SERVICES
   requested before any tracking; declining gives non-personalized ads.
   PrivacyInfo.xcprivacy declares Device ID, Advertising Data and Product
   Interaction for third-party advertising (tracking, not linked) and
-  Purchase History for app functionality (not linked, not tracking).
+  Purchase for app functionality (not linked, not tracking).
 - No analytics, crash-reporting or other third-party SDKs, and no backend
   of ours receives user data.
 
