@@ -11,4 +11,15 @@ void main() {
     expect(BillingConfig.androidKey, 'goog_IGvmEOsCkxNoDTkuzxyqXrZiIrv');
     expect(BillingConfig.iosKey, 'appl_CtYVPHtlmcDpQRJzSQDtwXepUea');
   });
+
+  test('discount product ids match the stores', () {
+    // Play keeps pro_lifetime_discount; Apple carries pro_lifetime_offer
+    // because the plain discount id is burned on App Store Connect.
+    expect(BillingConfig.lifetime, 'pro_lifetime');
+    expect(BillingConfig.lifetimeDiscount, 'pro_lifetime_discount');
+    expect(BillingConfig.lifetimeDiscountApple, 'pro_lifetime_offer');
+    expect(BillingConfig.aliasFor(BillingConfig.lifetimeDiscount),
+        'pro_lifetime_offer');
+    expect(BillingConfig.aliasFor(BillingConfig.lifetime), isNull);
+  });
 }

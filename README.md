@@ -39,7 +39,7 @@ stating the real lesson count, and the saved panic log staying bidi-safe.
    (`ADMOB_APP_ID_ANDROID`) and the five unit ids in `ad_config.dart`.
 2. **RevenueCat**: `BillingConfig` reads `RC_ANDROID_KEY` / `RC_IOS_KEY` from
    `--dart-define`; without them billing fails closed. Products:
-   `pro_lifetime`, `pro_lifetime_discount`, entitlement `pro`.
+   `pro_lifetime`, discount `pro_lifetime_discount` on Play / `pro_lifetime_offer` on Apple (the plain discount id is burned on App Store Connect), entitlement `pro`.
 3. **Signing secrets** are the owner's to upload; this repo has none.
 
 ## Store art

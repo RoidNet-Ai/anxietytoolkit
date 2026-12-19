@@ -7,8 +7,9 @@ name: iOS sign
 # cloud signing: fails closed when the pinned certificate or key halves are
 # absent, then reuses (or creates once) the App Store profile.
 #
-# It does not upload to App Store Connect and it does not submit anything: a
-# human takes the IPA from here.
+# By default it does not upload to App Store Connect and it does not submit
+# anything. With upload_to_asc=true it uploads the signed IPA to App Store
+# Connect (build processing only; still no review submission).
 
 on:
   workflow_dispatch:
@@ -17,6 +18,11 @@ on:
         description: 'versionName to stamp into pubspec.yaml (for example 1.0.0). Leave empty to keep the repo value.'
         required: false
         type: string
+      upload_to_asc:
+        description: 'Upload the signed IPA to App Store Connect (no review submission)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -362,6 +368,18 @@ jobs:
           path: build/ios/ipa/*.ipa
           retention-days: 7
           if-no-files-found: error
+
+      - name: Upload the IPA to App Store Connect
+        if: inputs.upload_to_asc
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          ipa=$(ls build/ios/ipa/*.ipa | head -1)
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "IPA uploaded to App Store Connect; no review submission was sent."
 
       - name: Say what this job did and did not do
         run: |

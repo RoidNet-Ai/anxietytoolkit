@@ -88,7 +88,7 @@ Copyright, MANUAL release, categories (Health & Fitness / Education),
 age-rating answers (advertising Yes, health/wellness topics Yes, medical
 information infrequent/mild, all else None/No), content rights
 (does not use third-party content), availability (175 territories),
-free app price, IAPs pro_lifetime + pro_lifetime_discount with prices,
+free app price, IAPs pro_lifetime + discount (Play pro_lifetime_discount, Apple pro_lifetime_offer) with prices,
 localizations, availability and review screenshots, review notes,
 screenshots and header/search placements. No build was uploaded and
 nothing was submitted for review.
