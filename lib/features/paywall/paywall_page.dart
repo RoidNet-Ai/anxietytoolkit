@@ -9,7 +9,7 @@ import '../../core/l10n/strings.dart';
 
 /// One payment, no subscription. Shown once after onboarding, and from a
 /// locked lesson. Closing this first paywall immediately shows the real
-/// discount offer ([discount] = true, product pro_lifetime_discount);
+/// discount offer ([discount] = true, product pro_lifetime_discount on Play, pro_lifetime_offer on Apple);
 /// closing the discount goes home. The discount product is never sold as
 /// the main offer, and the main product is never sold as the discount.
 class PaywallPage extends ConsumerStatefulWidget {
