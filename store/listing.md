@@ -23,7 +23,7 @@
   88 lessons are free, spread across all 8 stages (from `freePerStageFor`).
   A rewarded ad opens one named locked lesson.
 - Paid: one payment, `pro_lifetime`, unlocks all 88 lessons and removes every
-  ad; `pro_lifetime_discount` is only the second, discount paywall.
+  ad; the discount product (Play `pro_lifetime_discount`, Apple `pro_lifetime_offer`) is only the second, discount paywall.
 
 ## Store images
 - Apple: `fastlane/screenshots/{en-US,ar-SA}/designed/` 8 at 1320x2868,
