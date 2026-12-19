@@ -166,7 +166,7 @@ class Strings {
       'cyclesLeft': '{n} breaths left',
       'seconds': 'seconds',
       'breatheDone': 'Done. Notice what changed, even a little.',
-      'practiceFree': 'Always free',
+      'practiceFree': 'No sign-in needed',
       // tools
       'toolsTitle': 'Tools',
       'toolsSub': 'Written exercises. They work better than thinking harder.',
@@ -394,7 +394,7 @@ class Strings {
       'cyclesLeft': 'بقيت {n} أنفاس',
       'seconds': 'ثوانٍ',
       'breatheDone': 'تم. لاحظ ما تغيّر، ولو قليلًا.',
-      'practiceFree': 'مجاني دائمًا',
+      'practiceFree': 'بدون تسجيل دخول',
       'toolsTitle': 'أدوات',
       'toolsSub': 'تمارين مكتوبة. تعمل أفضل من التفكير الأكثر.',
       'history': 'السجلات المحفوظة',
