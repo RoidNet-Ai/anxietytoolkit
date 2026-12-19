@@ -125,149 +125,225 @@ class _BreathePageState extends ConsumerState<BreathePage> {
         _ => context.tr('hold'),
       };
 
+  /// The bloom. A phone gives it a fixed box; a tablet gives it the room it
+  /// has, which is the whole point of the tablet layout.
+  Widget _bloom(double height) => AnimatedScale(
+        scale: _running ? _scale : 0.92,
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeInOut,
+        child: Illustration(
+            scene: Scene.breathe, height: height, showGround: false),
+      );
+
+  Widget _phaseLine(BuildContext context, bool ar, AppPalette p,
+          {bool wide = false}) =>
+      Text(
+        _running ? _phaseLabel(context) : _pattern.name(ar),
+        textAlign: TextAlign.center,
+        style: wide
+            ? AppType.display2(p.ink)
+            : Theme.of(context).textTheme.displaySmall,
+      );
+
+  /// The count and the cycles left, set large on a tablet so the number is
+  /// readable from where the phone is propped up.
+  List<Widget> _runningLines(BuildContext context, AppPalette p,
+      {bool wide = false}) {
+    if (!_running) return const [];
+    final theme = Theme.of(context);
+    return [
+      // The count is seconds left in this phase, so it says so: "4 seconds",
+      // not a bare four that only the caption could explain.
+      Text.rich(
+        TextSpan(children: [
+          TextSpan(text: context.d('$_secondsLeft')),
+          TextSpan(
+            text: ' ${context.tr('seconds')}',
+            style: theme.textTheme.titleMedium?.copyWith(
+                color: p.inkSoft, fontSize: wide ? 22 : null),
+          ),
+        ]),
+        textAlign: TextAlign.center,
+        style: AppType.display1(p.plum).copyWith(fontSize: wide ? 76 : null),
+      ),
+      Text(
+        context.tr('cyclesLeft', {
+          'n': context.d('${_pattern.cycles - _cycle + 1}'),
+        }),
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(
+            color: p.inkSoft, fontSize: wide ? 16 : null),
+      ),
+    ];
+  }
+
+  /// Everything under the practice: the pattern note, the start or stop
+  /// button, the vibration switch, the finished line, the patterns and the
+  /// free line.
+  List<Widget> _tail(BuildContext context, ThemeData theme, AppPalette p,
+          bool ar) =>
+      [
+        const SizedBox(height: 12),
+        Text(_pattern.note(ar), style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 16),
+        if (!_running)
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _start,
+              child: Text(context.tr('start')),
+            ),
+          )
+        else
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => _stop(),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 62),
+                side: BorderSide(color: p.plum, width: 1.6),
+                foregroundColor: p.plum,
+                shape: const StadiumBorder(),
+                textStyle: theme.textTheme.labelLarge
+                    ?.copyWith(fontSize: 19, fontWeight: FontWeight.w800),
+              ),
+              child: Text(context.tr('stop')),
+            ),
+          ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title:
+              Text(context.tr('vibration'), style: theme.textTheme.titleMedium),
+          subtitle: Text(context.tr(
+              ref.watch(toolkitProvider).vibration
+                  ? 'vibrationOn'
+                  : 'vibrationOff')),
+          value: ref.watch(toolkitProvider).vibration,
+          onChanged: (on) =>
+              ref.read(toolkitProvider.notifier).setVibration(on),
+        ),
+        if (_finished) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.check_circle_rounded, color: p.olive, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(context.tr('breatheDone'),
+                    style:
+                        theme.textTheme.bodyLarge?.copyWith(color: p.olive)),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 18),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final pattern in breathingPatterns)
+              _PatternChip(
+                label: pattern.name(ar),
+                selected: _pattern.id == pattern.id,
+                onTap: () {
+                  _stop();
+                  setState(() {
+                    _pattern = pattern;
+                    _finished = false;
+                    _phase = 0;
+                    _secondsLeft = pattern.inhale;
+                    _cycle = 1;
+                  });
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Icon(Icons.lock_open_rounded, size: 18, color: p.plum),
+            const SizedBox(width: 6),
+            Text(context.tr('practiceFree'),
+                style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft)),
+          ],
+        ),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = AppPalette.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    // A tablet gets its own arrangement: the practice takes the room the screen
+    // has, the phase and the count are set large, and the controls sit at the
+    // bottom where a hand reaches them. The phone keeps the list it shipped.
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    final intro = <Widget>[
+      Text(
+        context.tr('breatheSub'),
+        style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
+      ),
+      const SizedBox(height: 8),
+      Text(context.tr('breatheSafety'), style: theme.textTheme.bodySmall),
+    ];
+    final tail = _tail(context, theme, p, ar);
+    if (!wide) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.tr('breatheTitle'))),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            ...intro,
+            const SizedBox(height: 12),
+            SizedBox(height: 250, child: Center(child: _bloom(240))),
+            const SizedBox(height: 4),
+            _phaseLine(context, ar, p),
+            ..._runningLines(context, p),
+            ...tail,
+          ],
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('breatheTitle'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
-          Text(
-            context.tr('breatheSub'),
-            style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
-          ),
-          const SizedBox(height: 8),
-          Text(context.tr('breatheSafety'), style: theme.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 250,
+      body: LayoutBuilder(
+        builder: (context, c) {
+          final bloom = (c.maxHeight * 0.42).clamp(280.0, 500.0);
+          // A tablet is held further from the eye than a phone, so the page's
+          // own type is set a third larger here instead of shipping phone-size
+          // text on a bigger screen.
+          final scaled = MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1.3,
+            maxScaleFactor: 1.3,
             child: Center(
-              child: AnimatedScale(
-                scale: _running ? _scale : 0.92,
-                duration: const Duration(milliseconds: 900),
-                curve: Curves.easeInOut,
-                child: const Illustration(
-                    scene: Scene.breathe, height: 240, showGround: false),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...intro,
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _bloom(bloom),
+                          const SizedBox(height: 10),
+                          _phaseLine(context, ar, p, wide: true),
+                          ..._runningLines(context, p, wide: true),
+                        ],
+                      ),
+                    ),
+                    ...tail,
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            _running ? _phaseLabel(context) : _pattern.name(ar),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.displaySmall,
-          ),
-          if (_running) ...[
-            // The count is seconds left in this phase, so it says so: "4
-            // seconds", not a bare four that only the caption could explain.
-            Text.rich(
-              TextSpan(children: [
-                TextSpan(text: context.d('$_secondsLeft')),
-                TextSpan(
-                  text: ' ${context.tr('seconds')}',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: p.inkSoft),
-                ),
-              ]),
-              textAlign: TextAlign.center,
-              style: AppType.display1(p.plum),
-            ),
-            Text(
-              context.tr('cyclesLeft', {
-                'n': context.d('${_pattern.cycles - _cycle + 1}'),
-              }),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Text(_pattern.note(ar), style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 16),
-          if (!_running)
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _start,
-                child: Text(context.tr('start')),
-              ),
-            )
-          else
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => _stop(),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 62),
-                  side: BorderSide(color: p.plum, width: 1.6),
-                  foregroundColor: p.plum,
-                  shape: const StadiumBorder(),
-                  textStyle: theme.textTheme.labelLarge?.copyWith(
-                      fontSize: 19, fontWeight: FontWeight.w800),
-                ),
-                child: Text(context.tr('stop')),
-              ),
-            ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.tr('vibration'),
-                style: theme.textTheme.titleMedium),
-            subtitle: Text(context.tr(
-                ref.watch(toolkitProvider).vibration
-                    ? 'vibrationOn'
-                    : 'vibrationOff')),
-            value: ref.watch(toolkitProvider).vibration,
-            onChanged: (on) =>
-                ref.read(toolkitProvider.notifier).setVibration(on),
-          ),
-          if (_finished) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(Icons.check_circle_rounded, color: p.olive, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(context.tr('breatheDone'),
-                      style: theme.textTheme.bodyLarge
-                          ?.copyWith(color: p.olive)),
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final pattern in breathingPatterns)
-                _PatternChip(
-                  label: pattern.name(ar),
-                  selected: _pattern.id == pattern.id,
-                  onTap: () {
-                    _stop();
-                    setState(() {
-                      _pattern = pattern;
-                      _finished = false;
-                      _phase = 0;
-                      _secondsLeft = pattern.inhale;
-                      _cycle = 1;
-                    });
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(Icons.lock_open_rounded, size: 18, color: p.plum),
-              const SizedBox(width: 6),
-              Text(context.tr('practiceFree'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft)),
-            ],
-          ),
-        ],
+          );
+          return scaled;
+        },
       ),
     );
   }

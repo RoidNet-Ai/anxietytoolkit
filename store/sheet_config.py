@@ -124,7 +124,7 @@ _LADDER = {
 }
 
 CONFIG['ipad_frames'] = {
-    lang: [CONFIG['frames'][lang][0], dict(_LADDER[lang])]
-    + [f for i, f in enumerate(CONFIG['frames'][lang]) if i >= 3 and i != 5]
+    lang: [CONFIG['frames'][lang][i] for i in range(5)] + [dict(_LADDER[lang])]
+    + [CONFIG['frames'][lang][i] for i in range(6, 10)]
     for lang in ('en', 'ar')
 }
