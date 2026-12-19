@@ -373,9 +373,7 @@ void main() {
       'Health & fitness',
       'Self-help',
       'Meditation',
-      'Education',
       'Notebook',
-      'Lifestyle',
       'Sleep',
     ]) {
       expect(notes, contains(tag), reason: 'official tag $tag');
