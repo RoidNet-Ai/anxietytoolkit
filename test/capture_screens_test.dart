@@ -27,6 +27,7 @@ import 'package:anxietytoolkit/features/tools/grounding_page.dart';
 import 'package:anxietytoolkit/features/tools/tools_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anxietytoolkit/core/widgets/plate.dart';
 
 const double _width = 1080;
 const double _height = 2290;
@@ -138,6 +139,9 @@ Future<void> _capture(
           locale: Locale(arabic ? 'ar' : 'en'),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          // the app lifts its type on a tablet through the same helper, so the
+          // capture has to as well or the frames show a scale nobody ships
+          builder: (ctx, child) => plateText(ctx, child!),
           home: page,
         ),
       ),
