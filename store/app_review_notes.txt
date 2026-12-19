@@ -36,7 +36,7 @@ paywall and in Settings.
 IN-APP PURCHASES (both unlock the same Pro entitlement, no subscription)
 - com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 29.99.
   Unlocks the remaining 56 lessons and removes all ads, permanently.
-- com.roidnet.anxietytoolkit.pro_lifetime_discount - non-consumable,
+- com.roidnet.anxietytoolkit.pro_lifetime_offer - non-consumable,
   USD 19.99, shown only on the discount offer after the first paywall is
   closed. Same unlock, permanently.
 Other territories use Apple's converted equivalent prices. Terms and the
