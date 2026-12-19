@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,30 +126,46 @@ class _BreathePageState extends ConsumerState<BreathePage> {
         _ => context.tr('hold'),
       };
 
-  /// The bloom. A phone gives it a fixed box; a tablet gives it the room it
-  /// has, which is the whole point of the tablet layout.
-  Widget _bloom(double height) => AnimatedScale(
-        scale: _running ? _scale : 0.92,
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.easeInOut,
-        child: Illustration(
-            scene: Scene.breathe, height: height, showGround: false),
-      );
+  /// The bloom. The scene is drawn for a 240-point box, so the box a layout
+  /// asks for is also its scale: a phone asks for 240 and gets the drawing as
+  /// it is, a tablet asks for the room it has and gets the same bloom at more
+  /// than twice the size. On a tablet the bloom is the subject, not a stamp.
+  Widget _bloom(double height) {
+    const art =
+        Illustration(scene: Scene.breathe, height: 240, showGround: false);
+    final scale = height / 240;
+    return AnimatedScale(
+      scale: _running ? _scale : 0.92,
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeInOut,
+      child: SizedBox(
+        height: height,
+        child: Center(
+          child: scale == 1.0
+              ? art
+              : Transform.scale(
+                  scale: scale * 1.22,
+                  child: const SizedBox(width: 320, height: 240, child: art),
+                ),
+        ),
+      ),
+    );
+  }
 
   Widget _phaseLine(BuildContext context, bool ar, AppPalette p,
-          {bool wide = false}) =>
+          {double grow = 1}) =>
       Text(
         _running ? _phaseLabel(context) : _pattern.name(ar),
         textAlign: TextAlign.center,
-        style: wide
-            ? AppType.display2(p.ink)
+        style: grow > 1
+            ? AppType.display1(p.ink).copyWith(fontSize: 44 * grow)
             : Theme.of(context).textTheme.displaySmall,
       );
 
   /// The count and the cycles left, set large on a tablet so the number is
   /// readable from where the phone is propped up.
   List<Widget> _runningLines(BuildContext context, AppPalette p,
-      {bool wide = false}) {
+      {double grow = 1}) {
     if (!_running) return const [];
     final theme = Theme.of(context);
     return [
@@ -160,11 +177,11 @@ class _BreathePageState extends ConsumerState<BreathePage> {
           TextSpan(
             text: ' ${context.tr('seconds')}',
             style: theme.textTheme.titleMedium?.copyWith(
-                color: p.inkSoft, fontSize: wide ? 22 : null),
+                color: p.inkSoft, fontSize: grow > 1 ? 16 * grow : null),
           ),
         ]),
         textAlign: TextAlign.center,
-        style: AppType.display1(p.plum).copyWith(fontSize: wide ? 76 : null),
+        style: AppType.display1(p.plum).copyWith(fontSize: grow > 1 ? 44 * grow : null),
       ),
       Text(
         context.tr('cyclesLeft', {
@@ -172,7 +189,7 @@ class _BreathePageState extends ConsumerState<BreathePage> {
         }),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall?.copyWith(
-            color: p.inkSoft, fontSize: wide ? 16 : null),
+            color: p.inkSoft, fontSize: grow > 1 ? 12 * grow : null),
       ),
     ];
   }
@@ -308,39 +325,50 @@ class _BreathePageState extends ConsumerState<BreathePage> {
       appBar: AppBar(title: Text(context.tr('breatheTitle'))),
       body: LayoutBuilder(
         builder: (context, c) {
-          final bloom = (c.maxHeight * 0.42).clamp(280.0, 500.0);
+          // Half the width, capped by the height the practice actually has:
+          // the bloom is sized from the screen, not from a phone's number.
+          final target = c.maxWidth * 0.62;
+          final grow = 1 + (target / 240 - 1) * 0.3;
           // A tablet is held further from the eye than a phone, so the page's
           // own type is set a third larger here instead of shipping phone-size
           // text on a bigger screen.
           final scaled = MediaQuery.withClampedTextScaling(
-            minScaleFactor: 1.3,
-            maxScaleFactor: 1.3,
+            minScaleFactor: 1.15,
+            maxScaleFactor: 1.15,
             child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ...intro,
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _bloom(bloom),
-                          const SizedBox(height: 10),
-                          _phaseLine(context, ar, p, wide: true),
-                          ..._runningLines(context, p, wide: true),
-                        ],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ...intro,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: LayoutBuilder(
+                                builder: (context, room) {
+                                  final bloom = math.min(
+                                      target, math.max(room.maxHeight, 200.0));
+                                  return Center(child: _bloom(bloom));
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            _phaseLine(context, ar, p, grow: grow),
+                            ..._runningLines(context, p, grow: grow),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
                       ),
-                    ),
-                    ...tail,
-                  ],
+                      ...tail,
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           );
           return scaled;
         },
