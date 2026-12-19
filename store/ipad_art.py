@@ -31,22 +31,24 @@ from sheet import artkit as K
 from sheet import counts as C
 from sheet import palette as P
 
-TABLET_FRAC = 0.68      # device height as a share of the canvas, per the skill
-TOP_FLOOR = 0.18        # the device never starts above this share of the canvas
-BOTTOM_MARGIN = 0.05    # ground left under the device
+TABLET_FRAC = 0.80      # device height as a share of the canvas: a 13" plate is
+                        # the frame's subject, so it takes the room the brand
+                        # block does not need
+TOP_FLOOR = 0.13        # the device never starts above this share of the canvas
+BOTTOM_MARGIN = 0.04    # ground left under the device
 BEZEL = 0.0157          # bezel thickness as a share of the device height
 FRAME = (14, 14, 18)    # the same bezel colour the phone frames use
 
 # The tablet canvas's own type scale. The phone frames set 54/112/40 at 1320
 # wide; a 2064-wide canvas with a 68%-height device has less room above the
 # device, so the block is set smaller and measured rather than assumed.
-PILL = 40
-TITLE = 130
-TITLE_MIN = 84
-SUB = 40
-TOP = 90
-PILL_GAP = 40
-SUB_GAP = 50
+PILL = 34
+TITLE = 104
+TITLE_MIN = 72
+SUB = 34
+TOP = 64
+PILL_GAP = 28
+SUB_GAP = 36
 
 
 def _wrap(d, text, f, lang, max_w):
