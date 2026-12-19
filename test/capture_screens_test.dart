@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:anxietytoolkit/core/billing/billing.dart';
 import 'package:anxietytoolkit/core/state/app_state.dart';
 import 'package:anxietytoolkit/core/theme/app_theme.dart';
 import 'package:anxietytoolkit/features/breathe/breathe_page.dart';
@@ -26,6 +27,8 @@ import 'package:anxietytoolkit/features/tools/grounding_page.dart';
 import 'package:anxietytoolkit/features/tools/tools_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/store_fixture.dart';
 
 const double _width = 1080;
 const double _height = 2290;
@@ -87,6 +90,7 @@ Future<void> _capture(
   required Widget page,
   Future<void> Function(WidgetTester tester)? seed,
   double pixelRatio = 3.0,
+  BillingState? billing,
 }) async {
   final key = GlobalKey();
   final prefs = await SharedPreferences.getInstance();
@@ -96,7 +100,15 @@ Future<void> _capture(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
+      overrides: [
+        prefsProvider.overrideWithValue(prefs),
+        // A capture of a paid screen seeds the state that screen reads. The
+        // paywall frame used to be generated with no store at all, so it
+        // shipped its own "the store is not reachable" line onto a listing
+        // image. Remove this override and the assertions below go red.
+        if (billing != null)
+          billingProvider.overrideWith(() => StubBilling(billing)),
+      ],
       child: RepaintBoundary(
         key: key,
         child: MaterialApp(
@@ -169,6 +181,17 @@ void main() {
           arabic: arabic,
           page: build(),
           pixelRatio: index == '13' ? 6.0 : 3.0,
+          billing: index == '11'
+              ? BillingState(
+                  configured: true,
+                  // No price: a price in a screenshot is right in one
+                  // storefront and wrong in every other, so the frame shows
+                  // the button and the product name and leaves the number to
+                  // the store. The render test proves the price appears when
+                  // the store does fill it in.
+                  current: defaultOffering(lifetimePackage(price: '')),
+                )
+              : null,
           seed: index == '13'
               ? (t) async {
                   // a session mid-practice: tap Start, then let the clock run
@@ -198,6 +221,20 @@ void main() {
                 }
               : null,
         );
+
+        if (index == '11') {
+          // The listing image sells the paid version, so it carries the
+          // store's own product and price and never the failure state.
+          expect(find.textContaining('not reachable'), findsNothing,
+              reason: 'the paywall frame rendered its failure state');
+          // No number on the frame: a price is right in one storefront and
+          // wrong in every other, and the button without one is what a person
+          // sees before the store fills in their local price.
+          expect(find.textContaining(r'$'), findsNothing,
+              reason: 'the paywall frame must not carry a price');
+          expect(find.textContaining('Pro Lifetime'), findsOneWidget,
+              reason: 'the paywall frame must name what it sells');
+        }
       });
     }
   }
