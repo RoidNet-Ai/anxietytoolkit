@@ -7,6 +7,8 @@ Nothing in this file is a colour.
 CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
  'template': {'fonts': 'nested', 'sub_gap': 18, 'phone': 'fit'},
  'captures': '{root}/fastlane/screenshots/{locale}/raw/{capture}.png',
+ # the iPad set shows the same screens captured at a tablet's own size
+ 'tablet_captures': '{root}/fastlane/screenshots/{locale}/raw-tablet/{capture}.png',
  # the header and search art show the raw set in capture order
  'art_shots': ['01', '02', '03', '04', '05', '06', '07', '08'],
  'frames': {'en': [{'capture': '01',
@@ -91,10 +93,10 @@ CONFIG = {'palette': ('paper', 'cardDeep', 'plum', 'apricot', 'ink'),
                     'sub': 'سبعة أسئلة، وتفقد الفكرة قبضتها'}]},
  'brand': {'en': ('Anxiety Toolkit',
                   'CBT skills for panic and worry',
-                  ['{n} lessons', 'Always free', 'EN + AR']),
+                  ['{n} lessons', 'Free tools', 'EN + AR']),
            'ar': ('عدة القلق',
                   'مهارات معرفية سلوكية للهلع والقلق',
-                  ['{n} درسًا', 'مجاني', 'عربي وإنجليزي'])},
+                  ['{n} درسًا', 'أدوات مجانية', 'عربي وإنجليزي'])},
  'search': {'en': 'breathing · grounding · thought records', 'ar': 'تنفس · تأريض · سجل أفكار'},
  'feature': {'en': 'Panic & Worry', 'ar': 'الهلع والقلق'},
  'feature_sub': {'en': '{n} CBT lessons', 'ar': '{n} درسًا'}}

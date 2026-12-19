@@ -80,6 +80,36 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// A 12.9" iPad's own surface: 1024x1366 points at 2x, the 2048x2732 that
+/// App Store Connect takes for the iPad 13" set.
+const Size _tablet = Size(2048, 2732);
+const double _tabletDpr = 2.0;
+
+/// The screens the iPad set shows, in frame order. The tablet pass captures
+/// exactly these, so an iPad frame carries a real tablet render of the same
+/// screen instead of a phone capture inside a wider bezel.
+const _tabletScreens = {
+  '01', '13', '02', '03', '04', '05', '06', '07', '08', '14',
+};
+
+/// Put every vertical scrollable back at its top.
+///
+/// A seed that taps a button below the fold reaches it with ensureVisible,
+/// which leaves the page scrolled: the capture then starts mid-paragraph and
+/// the screen's first lines are missing. The frame has to show the screen from
+/// its first line, so the page goes back to the top before the shutter.
+Future<void> _scrollToTop(WidgetTester tester) async {
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final state = (element as StatefulElement).state;
+    if (state is ScrollableState &&
+        state.position.axis == Axis.vertical &&
+        state.position.hasContentDimensions) {
+      state.position.jumpTo(0);
+    }
+  }
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 Future<void> _capture(
   WidgetTester tester, {
   required String path,
@@ -87,11 +117,13 @@ Future<void> _capture(
   required Widget page,
   Future<void> Function(WidgetTester tester)? seed,
   double pixelRatio = 3.0,
+  Size physical = const Size(_width, _height),
+  double dpr = 3.0,
 }) async {
   final key = GlobalKey();
   final prefs = await SharedPreferences.getInstance();
-  tester.view.physicalSize = const Size(_width, _height);
-  tester.view.devicePixelRatio = 3.0;
+  tester.view.physicalSize = physical;
+  tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
@@ -129,6 +161,44 @@ Future<void> _capture(
     image.dispose();
   });
   expect(file.lengthSync(), greaterThan(20000), reason: path);
+}
+
+/// The state a capture needs before the shutter, by screen index.
+Future<void> Function(WidgetTester)? _seedFor(String index, bool arabic) {
+  if (index == '13') {
+    return (t) async {
+      // a session mid-practice: tap Start, then let the clock run so the
+      // phase, the count and the circle are all live
+      final start = find.byType(FilledButton).first;
+      await t.ensureVisible(start);
+      await t.pump(const Duration(milliseconds: 200));
+      await t.tap(start);
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      // the tap needed the page scrolled to reach the button; the frame shows
+      // the screen from its first line, so the page returns to the top with
+      // the session still running
+      await _scrollToTop(t);
+    };
+  }
+  if (index == '03') {
+    return (t) async {
+      // Grounding is tap-to-choose now: tap three ready options so the
+      // capture shows a chosen state.
+      final taps = arabic
+          ? const ['باب', 'نافذة', 'الضوء']
+          : const ['A door', 'A window', 'The light'];
+      for (final label in taps) {
+        final chip = find.text(label).first;
+        await t.ensureVisible(chip);
+        await t.pump(const Duration(milliseconds: 200));
+        await t.tap(chip);
+        await t.pump(const Duration(milliseconds: 200));
+      }
+    };
+  }
+  return null;
 }
 
 void main() {
@@ -169,34 +239,27 @@ void main() {
           arabic: arabic,
           page: build(),
           pixelRatio: index == '13' ? 6.0 : 3.0,
-          seed: index == '13'
-              ? (t) async {
-                  // a session mid-practice: tap Start, then let the clock run
-                  // so the phase, the count and the circle are all live
-                  final start = find.byType(FilledButton).first;
-                  await t.ensureVisible(start);
-                  await t.pump(const Duration(milliseconds: 200));
-                  await t.tap(start);
-                  for (var i = 0; i < 6; i++) {
-                    await t.pump(const Duration(seconds: 1));
-                  }
-                }
-              : index == '03'
-              ? (t) async {
-                  // Grounding is tap-to-choose now: tap three ready
-                  // options so the capture shows a chosen state.
-                  final taps = arabic
-                      ? const ['باب', 'نافذة', 'الضوء']
-                      : const ['A door', 'A window', 'The light'];
-                  for (final label in taps) {
-                    final chip = find.text(label).first;
-                    await t.ensureVisible(chip);
-                    await t.pump(const Duration(milliseconds: 200));
-                    await t.tap(chip);
-                    await t.pump(const Duration(milliseconds: 200));
-                  }
-                }
-              : null,
+          seed: _seedFor(index, arabic),
+        );
+      });
+    }
+
+    // the same ten screens at a tablet's own size, for the iPad set
+    for (final (index, build) in screens.where(
+        (s) => _tabletScreens.contains(s.$1))) {
+      testWidgets('capture tablet $loc $index', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'anxietytoolkit_state_v1': arabic ? _seedAr() : _seed(),
+        });
+        await _capture(
+          tester,
+          path: 'fastlane/screenshots/$loc/raw-tablet/$index.png',
+          arabic: arabic,
+          page: build(),
+          pixelRatio: _tabletDpr,
+          physical: _tablet,
+          dpr: _tabletDpr,
+          seed: _seedFor(index, arabic),
         );
       });
     }
