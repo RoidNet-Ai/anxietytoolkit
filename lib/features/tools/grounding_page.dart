@@ -265,10 +265,12 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                 ],
                 Expanded(
                   child: Text(
-                    '${context.tr('groundChosen', {
-                          'a': bidiIsolated(context.d('${chosen.length}')),
-                          'b': bidiIsolated(context.d('${step.count}')),
-                        })} ${context.tr('groundEvenOne')}',
+                    chosen.isEmpty
+                        ? context.tr('groundEvenOne')
+                        : context.tr('groundChosen', {
+                            'a': bidiIsolated(context.d('${chosen.length}')),
+                            'b': bidiIsolated(context.d('${step.count}')),
+                          }),
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: p.inkSoft, fontWeight: FontWeight.w700),
                   ),
@@ -312,7 +314,7 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
       // Writing your own answer stays one tap away: the link opens the field
       // in place, with the cursor in it, instead of taking a whole block of
       // the screen from everyone who only wants to tap.
-      if (!_showOwn)
+      if (!_showOwn && k <= 1)
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
@@ -324,7 +326,7 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
       else
         TextField(
           controller: _ownFor(_step),
-          autofocus: true,
+          autofocus: _showOwn,
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           style: theme.textTheme.bodyLarge,
