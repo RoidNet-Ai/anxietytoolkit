@@ -82,7 +82,7 @@ class Strings {
           'Pick one tool and answer one short question at a time. Example: in the thought record you write what happened, then the thought, then a fairer sentence. You can edit or delete anything you save.',
       'guideLearnTitle': 'How the lessons work',
       'guideLearnBody':
-          'There are 8 stages with 11 lessons in each. The first 4 lessons in every stage are free. Example: lessons 1 to 4 are free, and lesson 5 is locked. A short ad can open one locked lesson.',
+          'There are 8 stages with 11 lessons in each. The first 4 lessons in every stage are open. Example: lessons 1 to 4 are open, and lesson 5 is locked. A short ad can open one locked lesson.',
       'guidePatternTitle': 'How this page works',
       'guidePatternBody':
           'This page only counts what you saved. Example: if you save 3 panic logs, it shows 3. It does not guess and it does not score you.',
@@ -94,7 +94,7 @@ class Strings {
       'entryUpdated': 'Entry updated',
       'editingEntry': 'You are editing a saved entry',
       'cancelEdit': 'Cancel editing',
-      'freePerStage': '{a} of {b} free in this stage',
+      'freePerStage': '{a} of {b} open in this stage',
       'watchAdOpenOne': 'Watch a short ad, open 1 more lesson',
       'watchAdOpenOneSub': 'It opens: {name}',
       'adLoading': 'Loading the ad...',
@@ -166,7 +166,7 @@ class Strings {
       'cyclesLeft': '{n} breaths left',
       'seconds': 'seconds',
       'breatheDone': 'Done. Notice what changed, even a little.',
-      'practiceFree': 'Always free',
+      'practiceFree': 'No sign-in needed',
       // tools
       'toolsTitle': 'Tools',
       'toolsSub': 'Written exercises. They work better than thinking harder.',
@@ -218,7 +218,7 @@ class Strings {
       // learn
       'learnTitle': 'The program',
       'learnSub': '{n} lessons in {s} stages. One a day is enough.',
-      'learnFree': '{a} of {b} lessons free',
+      'learnFree': '{a} of {b} lessons open',
       'lessonLocked': 'Locked',
       'lessonLockedBody':
           'This lesson is part of the paid program. Watch a short ad to open it, or unlock everything once.',
@@ -313,7 +313,7 @@ class Strings {
           'اختر أداة واحدة وأجب عن سؤال قصير في كل مرة. مثال: في سجل الأفكار تكتب ما حدث، ثم الفكرة، ثم جملة أعدل. ويمكنك تعديل أو حذف أي شيء تحفظه.',
       'guideLearnTitle': 'كيف تعمل الدروس',
       'guideLearnBody':
-          'هناك 8 مراحل، وفي كل مرحلة 11 درسًا. أول 4 دروس في كل مرحلة مجانية. مثال: الدروس من 1 إلى 4 مجانية، والدرس 5 مقفل. ويمكن لإعلان قصير أن يفتح درسًا مقفلًا واحدًا.',
+          'هناك 8 مراحل، وفي كل مرحلة 11 درسًا. أول 4 دروس في كل مرحلة مفتوحة. مثال: الدروس من 1 إلى 4 مفتوحة، والدرس 5 مقفل. ويمكن لإعلان قصير أن يفتح درسًا مقفلًا واحدًا.',
       'guidePatternTitle': 'كيف تعمل هذه الصفحة',
       'guidePatternBody':
           'هذه الصفحة تعدّ فقط ما حفظته. مثال: إذا حفظت 3 سجلات هلع، تظهر الرقم 3. لا تخمّن ولا تعطيك نقاطًا.',
@@ -325,7 +325,7 @@ class Strings {
       'entryUpdated': 'تم تحديث السجل',
       'editingEntry': 'أنت تعدّل سجلًا محفوظًا',
       'cancelEdit': 'إلغاء التعديل',
-      'freePerStage': '{a} من {b} مجانية في هذه المرحلة',
+      'freePerStage': '{a} من {b} مفتوحة في هذه المرحلة',
       'watchAdOpenOne': 'شاهد إعلانًا قصيرًا وافتح درسًا إضافيًا',
       'watchAdOpenOneSub': 'سيفتح: {name}',
       'adLoading': 'جارٍ تحميل الإعلان...',
@@ -394,7 +394,7 @@ class Strings {
       'cyclesLeft': 'بقيت {n} أنفاس',
       'seconds': 'ثوانٍ',
       'breatheDone': 'تم. لاحظ ما تغيّر، ولو قليلًا.',
-      'practiceFree': 'مجاني دائمًا',
+      'practiceFree': 'بدون تسجيل دخول',
       'toolsTitle': 'أدوات',
       'toolsSub': 'تمارين مكتوبة. تعمل أفضل من التفكير الأكثر.',
       'history': 'السجلات المحفوظة',
@@ -444,7 +444,7 @@ class Strings {
       'ladderDone': 'ضع علامة منفّذة',
       'learnTitle': 'البرنامج',
       'learnSub': '{n} درسًا في {s} مراحل. درس واحد في اليوم يكفي.',
-      'learnFree': '{a} من {b} درسًا مجانًا',
+      'learnFree': '{a} من {b} درسًا مفتوحًا',
       'lessonLocked': 'مقفل',
       'lessonLockedBody':
           'هذا الدرس جزء من البرنامج المدفوع. شاهد إعلانًا قصيرًا لفتحه، أو افتح كل شيء مرة واحدة.',

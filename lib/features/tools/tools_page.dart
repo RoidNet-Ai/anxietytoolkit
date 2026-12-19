@@ -151,7 +151,25 @@ class _ToolCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(exercise.title(arabic), style: theme.textTheme.titleMedium),
+                // The count rides on the title line, not on the whole card:
+                // a pill in the row took a third of the width from every
+                // description under it, which wrapped the longer tools into
+                // five short lines in English and left a one-word last line
+                // in Arabic.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(exercise.title(arabic),
+                          style: theme.textTheme.titleMedium),
+                    ),
+                    const SizedBox(width: 8),
+                    if (count > 0)
+                      Pill(label: context.plural('entries', count))
+                    else
+                      Icon(Icons.arrow_forward_ios_rounded,
+                          size: 15, color: p.plum),
+                  ],
+                ),
                 const SizedBox(height: 3),
                 Text(
                   exercise.sub(arabic),
@@ -161,11 +179,6 @@ class _ToolCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          if (count > 0)
-            Pill(label: context.plural('entries', count))
-          else
-            Icon(Icons.arrow_forward_ios_rounded, size: 15, color: p.plum),
         ],
       ),
     );
