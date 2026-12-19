@@ -108,21 +108,60 @@ if cur:
       {"id": d["id"], "state": attrs(d).get("state"), "platform": attrs(d).get("platform")}
       for d in subs.get("data", [])]}
 
-# availability / territories
-s, av = asc("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2")
+# availability / territories (v2)
+s, av = asc("GET", f"/v2/appAvailabilities/{APP_ID}")
 avid = (av.get("data") or {}).get("id")
 tas = []
 if avid:
-    url = f"/v1/appAvailabilities/{avid}/territoryAvailabilities?limit=200"
+    url = f"/v2/appAvailabilities/{avid}/territoryAvailabilities?limit=200&include=territory"
     while url:
         s2, page = asc("GET", url)
         tas += page.get("data", [])
         nxt = (page.get("links") or {}).get("next")
         url = nxt.replace(B, "") if nxt else None
+def terr_id(ta):
+    return (((ta.get("relationships") or {}).get("territory") or {}).get("data") or {}).get("id")
 out["apple"]["availability"] = {"status": s, "id": avid, "territories": len(tas),
   "available": sum(1 for t in tas if attrs(t).get("available")),
-  "unavailable": [t["id"] for t in tas if not attrs(t).get("available")][:20],
+  "unavailable": [terr_id(t) for t in tas if not attrs(t).get("available")][:20],
   "availableInNewTerritories": attrs(av.get("data", {}) or {}).get("availableInNewTerritories")}
+s, ps = asc("GET", f"/v1/apps/{APP_ID}/appPriceSchedule?include=baseTerritory,manualPrices,automaticPrices")
+incl = ps.get("included") or []
+out["apple"]["priceSchedule"] = {"status": s, "id": (ps.get("data") or {}).get("id"),
+  "prices": sum(1 for i in incl if i["type"] == "appPrices")}
+if MODE == "apply":
+    s, terr = asc("GET", "/v1/territories?limit=200")
+    territories = terr.get("data", [])
+    out["apple"]["allTerritories"] = len(territories)
+    if out["apple"]["availability"]["available"] < len(territories):
+        included, rels = [], []
+        for i, tt in enumerate(territories):
+            key = "${ta%d}" % i
+            rels.append({"type": "territoryAvailabilities", "id": key})
+            included.append({"type": "territoryAvailabilities", "id": key,
+              "attributes": {"available": True, "preOrderEnabled": False},
+              "relationships": {"territory": {"data": {"type": "territories", "id": tt["id"]}}}})
+        s, r = asc("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities",
+          "attributes": {"availableInNewTerritories": True},
+          "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
+                            "territoryAvailabilities": {"data": rels}}}, "included": included})
+        out["applied"].append({"availabilityAllTerritories": s,
+          "error": ((r.get("errors") or [{}])[0].get("detail") if s >= 300 else None)})
+    if not out["apple"]["priceSchedule"]["id"] or not out["apple"]["priceSchedule"]["prices"]:
+        s, pp = asc("GET", f"/v1/apps/{APP_ID}/appPricePoints?filter[territory]=USA&limit=200")
+        free_pp = next((p["id"] for p in pp.get("data", [])
+                        if str(attrs(p).get("customerPrice")) in ("0", "0.0", "0.00")), None)
+        if free_pp:
+            s, r = asc("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules",
+              "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
+                "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                "manualPrices": {"data": [{"type": "appPrices", "id": "${price1}"}]}}},
+              "included": [{"type": "appPrices", "id": "${price1}",
+                "attributes": {"startDate": None},
+                "relationships": {"appPricePoint": {"data": {
+                  "type": "appPricePoints", "id": free_pp}}}}]})
+            out["applied"].append({"freePriceSchedule": s})
+
 s, bl = asc("GET", f"/v1/builds?filter[app]={APP_ID}&limit=10&sort=-uploadedDate")
 out["apple"]["builds"] = {"status": s, "items": [
   {"id": d["id"], "version": attrs(d).get("version"),
