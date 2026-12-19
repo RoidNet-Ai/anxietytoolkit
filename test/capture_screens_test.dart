@@ -197,6 +197,9 @@ Future<void> Function(WidgetTester)? _seedFor(String index, bool arabic) {
         await t.tap(chip);
         await t.pump(const Duration(milliseconds: 200));
       }
+      // reaching the chips scrolls the page; the frame has to show the
+      // grounding card from its first line, so the page goes back to the top
+      await _scrollToTop(t);
     };
   }
   return null;
