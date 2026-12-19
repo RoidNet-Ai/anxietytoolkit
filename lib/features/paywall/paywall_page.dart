@@ -129,6 +129,18 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                   '${context.d(package.storeProduct.priceString)}',
                 ),
               ),
+            if (package != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                // The store's own product name, as the store shows it. A
+                // paywall that hides what it sells is a rejection under App
+                // Store 3.1.2, and a listing image of one is worse.
+                child: Text(
+                  package.storeProduct.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
             const SizedBox(height: 10),
             TextButton(
               onPressed: _busy
