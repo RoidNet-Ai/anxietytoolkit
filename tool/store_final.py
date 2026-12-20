@@ -91,8 +91,8 @@ def play():
         creds.refresh(GReq())
         rr = requests.post(f"{B}/dataSafety",
                            headers={"Authorization": f"Bearer {creds.token}",
-                                    "Content-Type": "application/octet-stream"},
-                           params={"safetyLabels": r.text}, timeout=120)
+                                    "Content-Type": "application/json"},
+                           json={"safetyLabels": r.text}, timeout=120)
         log("PLAY_DATASAFETY POST", rr.status_code, rr.text[:300])
 
     r = s.post(f"{B}/edits", json={}); eid = r.json()["id"]
@@ -148,24 +148,21 @@ def play():
     rr = s.post(f"{B}/edits/{eid}:validate")
     log("PLAY validate", rr.status_code, rr.text[:500] if not rr.ok else "ok")
     if SUBMIT:
-        rr = s.post(f"{B}/edits/{eid}:commit",
-                    params={"changesNotSentForReview": "false"})
-        log("PLAY COMMIT changesNotSentForReview=false", rr.status_code,
+        # This app is in automatic-send mode: Play rejects the
+        # changesNotSentForReview parameter entirely (400, proven in
+        # prepare run 50656525061). A plain commit sends the changes
+        # for review automatically, which is the explicit send.
+        rr = s.post(f"{B}/edits/{eid}:commit")
+        log("PLAY COMMIT plain (automatic send for review)", rr.status_code,
             rr.text[:800] if not rr.ok else "ok")
         if not rr.ok:
             s.delete(f"{B}/edits/{eid}")
             log("PLAY_SUBMIT_BLOCKED edit deleted, nothing sent")
     else:
-        rr = s.post(f"{B}/edits/{eid}:commit",
-                    params={"changesNotSentForReview": "true"})
-        log("PLAY COMMIT draft changesNotSentForReview=true", rr.status_code,
-            rr.text[:800] if not rr.ok else "ok")
-        if not rr.ok:
-            # Draft app may refuse true; plain commit of a draft release
-            # does not send for review. Retry once in a fresh edit is
-            # complex; report and delete so nothing is sent accidentally.
-            s.delete(f"{B}/edits/{eid}")
-            log("PLAY_PREPARE_BLOCKED edit deleted, nothing sent")
+        # Automatic-send app: committing in prepare would send the
+        # changes for review, so prepare is a validated dry run only.
+        s.delete(f"{B}/edits/{eid}")
+        log("PLAY_PREPARE_DRYRUN edit validated then deleted, nothing sent")
     readback("PLAY_AFTER")
 
 # ---------------- Apple ----------------

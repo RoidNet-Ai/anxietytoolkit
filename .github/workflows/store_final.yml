@@ -39,6 +39,7 @@ jobs:
       VERSION_CODE: '9'
       IOS_BUILD: '9'
       CONFIRM: ${{ inputs.confirm }}
+      ART_STAMP: run${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
 
