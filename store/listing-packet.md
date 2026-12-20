@@ -16,7 +16,7 @@ Rootd carries 1M+ installs and 38.7K Play ratings. نوبة هلع is about 6,60
 - Title (30/30): Anxiety Toolkit: Panic & Worry
 - Subtitle, iOS (29/30): CBT tools for panic and worry
 - Short description, Play (69/80): CBT tools for panic and worry: breathing, grounding, thought records.
-- Promotional text, iOS: Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 32 free CBT lessons.
+- Promotional text, iOS: Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. 32 of 88 CBT lessons are open.
 - Keywords, iOS (85/100): anxiety,panic attack,cbt,grounding,breathing,thought record,worry,exposure,panic help
 - Play tags (7, official list, English): Health & fitness, Self-help,
   Meditation, Education, Notebook, Lifestyle, Sleep
@@ -93,7 +93,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 - Title (23/30): عدة القلق: الهلع والخوف
 - Subtitle, iOS (24/30): أدوات لنوبة الهلع والقلق
 - Short description, Play (63/80): أدوات معرفية سلوكية لنوبة الهلع والقلق: تنفس وتأريض وسجل أفكار.
-- Promotional text, iOS: تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 32 درسًا معرفيًا سلوكيًا مجانيًا لنوبة الهلع والقلق.
+- Promotional text, iOS: تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. 32 من 88 درسًا معرفيًا سلوكيًا مفتوحة.
 - Keywords, iOS: نوبة هلع,القلق,تهدئة,تنفس,تأريض,سجل أفكار,خوف,رهاب,مهارات معرفية
 - Play tags (same 7, always English): Health & fitness, Self-help,
   Meditation, Education, Notebook, Lifestyle, Sleep
@@ -174,7 +174,7 @@ competitor reading. No keyword tool was used, and no volume figure is claimed fo
 any word outside the two measured ones.
 
 ## Content rating and policy items for a human
-- Ads: AdMob is wired with the pinned real record pair (banner, interstitial, app-open, native, rewarded; Pro removes all). Play "Contains ads" Yes; iOS ATT before tracking.
+- Ads: AdMob is wired with the pinned real record pair (banner, interstitial, app-open, native, rewarded; Pro removes all). Play "Contains ads" Yes; iOS never tracks (no ATT prompt, non-personalized ads only).
 - Purchases: two non-consumables, `pro_lifetime` (USD 29.99) and `pro_lifetime_discount` (USD 19.99, discount offer only), Restore Purchase on the paywall and in Settings.
 - Data safety: nothing leaves the phone except the store and RevenueCat.
 - Health copy: educational, no diagnosis or treatment claim; the disclaimer is in-app and in both descriptions.
