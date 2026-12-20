@@ -13,10 +13,11 @@ capture test writes at 2048x2732 (fastlane/screenshots/<locale>/raw-tablet/):
     drawn, and every frame in the set starts its device at the same y, one gap
     below the tallest block, so the set lines up when a shopper swipes and no
     device can cover a line of its own copy;
-  * the tablet is shown whole at 68% of the canvas height, the store-screenshot
-    skill's tablet figure, with its bezel following the capture's own 3:4
-    aspect, so nothing the app draws is cut and no strip of ground shows at the
-    frame's edges.
+  * the tablet is shown whole at 80% of the canvas height, with its bezel
+    following the capture's own 3:4 aspect. The raw viewport may end while a
+    scrollable list continues; judge the last visible text, not the card border.
+    A finished phrase or value may bleed at the device edge, but a sentence
+    left mid-clause is a defect.
 
 The palette, the copy and the counts are the app's own, read the same way the
 phone frames read them.
