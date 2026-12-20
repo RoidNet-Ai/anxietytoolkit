@@ -13,6 +13,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/entry_actions.dart';
+import '../../core/widgets/plate.dart';
 
 /// The programme, in order, with a picture at the head of each stage and the
 /// gate drawn where it actually is.
@@ -31,72 +32,75 @@ class LearnPage extends ConsumerWidget {
     final nextLocked = nextLockedLesson(
         pro: billing.pro, rewardedUnlocked: state.rewardedUnlockedLessons);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.tr('learnTitle'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+    final header = <Widget>[
+      Text(
+        context.tr('learnSub', copyCounts),
+        style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
+      ),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          Text(
-            context.tr('learnSub', copyCounts),
-            style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
+          Pill(
+            label: context.tr('learnFree', {
+              'a': context.d('${open > lessonCount ? lessonCount : open}'),
+              'b': context.d('$lessonCount'),
+            }),
+            icon: Icons.lock_open_rounded,
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Pill(
-                label: context.tr('learnFree', {
-                  'a': context.d('${open > lessonCount ? lessonCount : open}'),
-                  'b': context.d('$lessonCount'),
-                }),
-                icon: Icons.lock_open_rounded,
-              ),
-              Pill(
-                label: context.tr('progress', {
-                  'a': context.d('${state.readLessons.length}'),
-                  'b': context.d('$lessonCount'),
-                }),
-                icon: Icons.menu_book_rounded,
-              ),
-            ],
+          Pill(
+            label: context.tr('progress', {
+              'a': context.d('${state.readLessons.length}'),
+              'b': context.d('$lessonCount'),
+            }),
+            icon: Icons.menu_book_rounded,
           ),
-          const SizedBox(height: 14),
-          const GuideCard(
-            id: 'learn',
-            titleKey: 'guideLearnTitle',
-            bodyKey: 'guideLearnBody',
-          ),
-          if (!billing.pro && nextLocked != null) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(context.tr('watchAdOpenOne'),
-                        style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.tr('watchAdOpenOneSub',
-                          {'name': nextLocked.title(ar)}),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: p.inkSoft),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () =>
-                          showRewardedUnlock(context, ref, nextLocked),
-                      child: Text(context.tr('lessonUnlockAd')),
-                    ),
-                  ],
+        ],
+      ),
+      const SizedBox(height: 14),
+      const GuideCard(
+        id: 'learn',
+        titleKey: 'guideLearnTitle',
+        bodyKey: 'guideLearnBody',
+      ),
+      if (!billing.pro && nextLocked != null) ...[
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(context.tr('watchAdOpenOne'),
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  context.tr('watchAdOpenOneSub', {'name': nextLocked.title(ar)}),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: p.inkSoft),
                 ),
-              ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => showRewardedUnlock(context, ref, nextLocked),
+                  child: Text(context.tr('lessonUnlockAd')),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
-          ],
-          if (!billing.pro) const NativeAdCard(),
-          for (final stage in stages) ...[
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (!billing.pro) const NativeAdCard(),
+    ];
+
+    // One block per stage: the head, the open count and its lessons. On a
+    // tablet the blocks run in two columns, because eight stages in a single
+    // column down a 1366-point plate leave the other half of it bare.
+    final blocks = <Widget>[
+      for (final stage in stages)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             _StageHead(
               stage: stage,
               arabic: ar,
@@ -131,7 +135,17 @@ class LearnPage extends ConsumerWidget {
               ),
             const SizedBox(height: 18),
           ],
-        ],
+        ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.tr('learnTitle'))),
+      body: plateSplit(
+        context,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+        header: header,
+        left: [for (var i = 0; i < blocks.length; i += 2) blocks[i]],
+        right: [for (var i = 1; i < blocks.length; i += 2) blocks[i]],
       ),
     );
   }

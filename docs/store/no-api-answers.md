@@ -5,28 +5,32 @@ Package/bundle: com.roidnet.anxietytoolkit (suffix: anxietytoolkit)
 Privacy: https://roidnet.com/links/app-privacy.html
 Terms: https://roidnet.com/links/app-terms.html
 
-These fields have no usable API (Apple App Privacy questionnaire, Google
-Play Data Safety / App content declarations, Play category/tags). The
-answers below are copy-ready only; they were not filled by API.
+Apple App Privacy and Google Play App content / category / tags have no
+usable API: the answers below are copy-ready only. Data Safety is the
+exception: it is posted by Muse through the official Play API.
 
-## Apple App Privacy (matches ios/Runner/PrivacyInfo.xcprivacy + AdMob/ATT)
+## Apple App Privacy (matches ios/Runner/PrivacyInfo.xcprivacy)
 
-Tracking: Yes
+Tracking: No. Nothing the app collects is used to track across apps or
+websites. No ATT prompt, no NSUserTrackingUsageDescription, every ad
+request non-personalized, NSPrivacyTracking=false.
 
-Data used to track you (Not linked to you):
-1. Device ID — Purposes: Third-Party Advertising — Linked: No — Tracking: Yes
-2. Advertising Data — Purposes: Third-Party Advertising — Linked: No — Tracking: Yes
-3. Product Interaction — Purposes: Third-Party Advertising — Linked: No — Tracking: Yes
+Data used to track you: None (tick 0 boxes).
+Data linked to you: None (tick 0 boxes; no account, no login).
 
-Data linked to you: None (no account, no login, anonymous RevenueCat ID)
+Data not linked to you (tick 9 boxes, Tracking: No for every one):
+1. Device ID — Third-Party Advertising + Analytics
+2. Advertising Data — Third-Party Advertising + Analytics
+3. Product Interaction — Third-Party Advertising + Analytics
+4. Coarse Location — Third-Party Advertising + Analytics
+5. Performance Data — Third-Party Advertising + Analytics
+6. Crash Data — Analytics + App Functionality
+7. Other Diagnostic Data — Third-Party Advertising + Analytics + App Functionality
+8. User ID — App Functionality
+9. Purchase — App Functionality
 
-Data not linked to you:
-1. Purchase — Purposes: App Functionality — Linked: No — Tracking: No
-
-Note: dashboard wording is "Purchase" only. In App Store Connect the
-checkbox itself is labelled "Purchase History"; tick that one box.
-ATT prompt is requested before tracking; declining gives
-non-personalized ads. UMP consent where required.
+Note: dashboard wording is "Purchase" only. Save, then Publish.
+UMP consent where required.
 
 ## Google Play — store settings (no API)
 
@@ -62,7 +66,7 @@ non-personalized ads. UMP consent where required.
 - News app: No
 - COVID-19 / contact tracing: No
 
-## Google Play — Data Safety (no API)
+## Google Play — Data Safety (posted via official API by Muse)
 
 With ads wired (intended release state):
 - Collects/shares data: Yes

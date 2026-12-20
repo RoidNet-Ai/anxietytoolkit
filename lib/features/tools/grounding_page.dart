@@ -8,6 +8,7 @@ import '../../core/l10n/bidi.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../core/widgets/plate.dart';
 
 /// 5-4-3-2-1, one sense at a time. Grounding is not a test and has no
 /// right answer: the person taps ready-made things they notice, so nothing
@@ -35,6 +36,7 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
   final Map<int, TextEditingController> _own = {};
 
   bool _showFullHint = false;
+  bool _showOwn = false;
 
   TextEditingController _ownFor(int step) =>
       _own.putIfAbsent(step, TextEditingController.new);
@@ -86,11 +88,42 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final finished = _step >= groundingSteps.length;
 
-    final body = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+    final tablet =
+        MediaQuery.sizeOf(context).shortestSide >= kPlateMinShortSide;
+    final parts =
+        finished ? null : _stepParts(context, theme, p, ar, k: tablet ? 1.5 : 1);
+    final body = plateBody(
+      context,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      columnWidth: 1240,
       children: finished
           ? _finishedChildren(context, theme, p, ar)
-          : _stepChildren(context, theme, p, ar),
+          : tablet
+              ? [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: parts!.card,
+                        ),
+                      ),
+                      const SizedBox(width: 28),
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: parts.choices,
+                        ),
+                      ),
+                    ],
+                  ),
+                ]
+              : [...parts!.card, ...parts.choices],
     );
 
     final actions = finished ? null : _actionBar(context, theme, p);
@@ -165,21 +198,24 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
     ];
   }
 
-  List<Widget> _stepChildren(
-      BuildContext context, ThemeData theme, AppPalette p, bool ar) {
+  /// The step, split into the card that explains it and the choices that answer
+  /// it. A phone stacks them; a tablet has the width to set them side by side,
+  /// which is the only way the block fills a plate instead of floating in it.
+  ({List<Widget> card, List<Widget> choices}) _stepParts(
+      BuildContext context, ThemeData theme, AppPalette p, bool ar,
+      {double k = 1}) {
     final step = groundingSteps[_step];
     final chosen = _chosenFor(_step);
-    return [
-      Text(
-        context.tr('groundSub'),
-        style: theme.textTheme.bodyLarge?.copyWith(color: p.inkSoft),
-      ),
-      const SizedBox(height: 12),
+    // The card's own help line carries the instruction, so the page does not
+    // repeat it above the card: a whole grounding step has to fit a phone
+    // screen without scrolling to reach the chips.
+    final card = <Widget>[
+      const SizedBox(height: 4),
       // Warm header: the count, the clear instruction, one simple line
       // with an example.
       PaperCard(
         tinted: true,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        padding: EdgeInsets.fromLTRB(16 * k, 14 * k, 16 * k, 14 * k),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -187,8 +223,8 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 64,
-                  height: 64,
+                  width: 56 * k,
+                  height: 56 * k,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -205,9 +241,9 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 10 * k),
             Text(step.help(ar), style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 14),
+            SizedBox(height: 10 * k),
             Row(
               children: [
                 for (var i = 0; i < step.count; i++) ...[
@@ -229,10 +265,12 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
                 ],
                 Expanded(
                   child: Text(
-                    '${context.tr('groundChosen', {
-                          'a': bidiIsolated(context.d('${chosen.length}')),
-                          'b': bidiIsolated(context.d('${step.count}')),
-                        })} ${context.tr('groundEvenOne')}',
+                    chosen.isEmpty
+                        ? context.tr('groundEvenOne')
+                        : context.tr('groundChosen', {
+                            'a': bidiIsolated(context.d('${chosen.length}')),
+                            'b': bidiIsolated(context.d('${step.count}')),
+                          }),
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: p.inkSoft, fontWeight: FontWeight.w700),
                   ),
@@ -242,17 +280,24 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
           ],
         ),
       ),
-      const SizedBox(height: 16),
-      // Tap-to-choose is the main path: big, warm, easy targets.
+    ];
+
+    final choices = <Widget>[
+      SizedBox(height: 8 * k),
+      // Tap-to-choose is the main path: big, warm, easy targets, two across.
+      // Three across was tried and broke the labels: at a phone's width a third
+      // of the row cannot hold "A door" beside its tick, and the word broke
+      // mid-letter.
       Wrap(
-        spacing: 10,
-        runSpacing: 10,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final (i, option) in step.options(ar).indexed)
             _OptionChip(
               label: option,
               selected: chosen.contains(i),
               onTap: () => _toggle(i),
+              scale: k,
             ),
         ],
       ),
@@ -265,42 +310,61 @@ class _GroundingPageState extends ConsumerState<GroundingPage> {
               ?.copyWith(color: p.plum, fontWeight: FontWeight.w700),
         ),
       ],
-      const SizedBox(height: 18),
-      Text(context.tr('groundWriteOwn'),
-          style: theme.textTheme.titleMedium),
-      const SizedBox(height: 8),
-      TextField(
-        controller: _ownFor(_step),
-        textInputAction: TextInputAction.done,
-        onChanged: (_) => setState(() {}),
-        style: theme.textTheme.bodyLarge,
-        decoration: InputDecoration(
-          hintText: step.hint(ar),
-          prefixIcon: const Icon(Icons.edit_outlined),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
+      const SizedBox(height: 6),
+      // Writing your own answer stays one tap away: the link opens the field
+      // in place, with the cursor in it, instead of taking a whole block of
+      // the screen from everyone who only wants to tap.
+      if (!_showOwn && k <= 1)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _showOwn = true),
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            label: Text(context.tr('groundWriteOwn')),
           ),
-          filled: true,
-          fillColor: p.card,
+        )
+      else
+        TextField(
+          controller: _ownFor(_step),
+          autofocus: _showOwn,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() {}),
+          style: theme.textTheme.bodyLarge,
+          decoration: InputDecoration(
+            hintText: step.hint(ar),
+            prefixIcon: const Icon(Icons.edit_outlined),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            filled: true,
+            fillColor: p.card,
+          ),
         ),
-      ),
-      const SizedBox(height: 18),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: LinearProgressIndicator(
-          value: (_step + 1) / groundingSteps.length,
-          minHeight: 8,
-        ),
-      ),
       const SizedBox(height: 10),
-      Text(
-        context.tr('stepOf', {
-          'a': bidiIsolated(context.d('${_step + 1}')),
-          'b': bidiIsolated(context.d('${groundingSteps.length}')),
-        }),
-        style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+      Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: (_step + 1) / groundingSteps.length,
+                minHeight: 8,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            context.tr('stepOf', {
+              'a': bidiIsolated(context.d('${_step + 1}')),
+              'b': bidiIsolated(context.d('${groundingSteps.length}')),
+            }),
+            style: theme.textTheme.bodySmall?.copyWith(color: p.inkSoft),
+          ),
+        ],
       ),
     ];
+
+    return (card: card, choices: choices);
   }
 
 
@@ -365,11 +429,15 @@ class _OptionChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.scale = 1,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// A plate has the room for a larger target than a phone does.
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
@@ -381,8 +449,9 @@ class _OptionChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(30),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          constraints: BoxConstraints(minHeight: 56 * scale),
+          padding: EdgeInsets.symmetric(
+              horizontal: 18 * scale, vertical: 12 * scale),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
             border: Border.all(

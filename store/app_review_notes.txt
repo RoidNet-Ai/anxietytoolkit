@@ -48,11 +48,14 @@ EXTERNAL SERVICES
   has no accounts.
 - Google AdMob (google_mobile_ads) serves banner, interstitial, app-open,
   native (labelled Ad) and rewarded ads to free users only; Pro removes
-  all ads. UMP consent is shown where required and the ATT prompt is
-  requested before any tracking; declining gives non-personalized ads.
-  PrivacyInfo.xcprivacy declares Device ID, Advertising Data and Product
-  Interaction for third-party advertising (tracking, not linked) and
-  Purchase for app functionality (not linked, not tracking).
+  all ads. Every ad request is non-personalized
+  (nonPersonalizedAds: true); UMP consent is shown where required. The
+  app never tracks: no ATT prompt is requested and no
+  NSUserTrackingUsageDescription is declared. PrivacyInfo.xcprivacy
+  declares 9 data types (Device ID, Advertising Data, Product
+  Interaction, Coarse Location, Performance Data, Crash Data, Other
+  Diagnostic Data, User ID and Purchase), every one not linked to the
+  user and not used for tracking; NSPrivacyTracking is false.
 - No analytics, crash-reporting or other third-party SDKs, and no backend
   of ours receives user data.
 

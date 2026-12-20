@@ -1,0 +1,105 @@
+name: Store final (images, texts, Data Safety, submit)
+
+# anxietytoolkit only. Modes:
+#   audit   - read-only read-back of both stores
+#   prepare - replace images/texts, post Data Safety, upload AAB,
+#             attach iOS build, draft release; nothing sent for review
+#   submit  - prepare + send both stores for review (guarded)
+# Apple: MANUAL release, version + both IAPs in one review submission.
+# Play: production, explicit changesNotSentForReview=false on submit.
+# No certificate is created or revoked here; iOS build upload is the
+# separate ios-sign workflow with the pinned distribution certificate.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'audit | prepare | submit'
+        required: true
+        default: 'audit'
+        type: choice
+        options: [audit, prepare, submit]
+      confirm:
+        description: 'For submit only: SEND_ANXIETYTOOLKIT'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-final
+  cancel-in-progress: false
+
+jobs:
+  store-final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      VERSION_CODE: '9'
+      IOS_BUILD: '9'
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard identity and version
+        run: |
+          grep -q '^version: 1.1.4+9' pubspec.yaml
+          grep -q 'applicationId = "com.roidnet.anxietytoolkit"' android/app/build.gradle.kts
+          grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.roidnet.anxietytoolkit;' ios/Runner.xcodeproj/project.pbxproj
+          echo "identity com.roidnet.anxietytoolkit, version 1.1.4+9"
+
+      - uses: actions/setup-java@v4
+        if: inputs.mode != 'audit'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: inputs.mode != 'audit'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare Android signing
+        if: inputs.mode != 'audit'
+        env:
+          STORE_PW: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEY_PW: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::KEYSTORE_BASE64 missing"; exit 1; }
+          {
+            echo "storePassword=$STORE_PW"
+            echo "keyPassword=${KEY_PW:-$STORE_PW}"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=upload-key.jks"
+          } > android/key.properties
+          echo "$KEYSTORE_B64" | base64 --decode > android/app/upload-key.jks
+          sed -i '/org.gradle.java.home/d' android/gradle.properties || true
+
+      - name: Build release AAB 1.1.4+9
+        if: inputs.mode != 'audit'
+        env:
+          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
+        run: |
+          flutter pub get
+          flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
+          ls -l build/app/outputs/bundle/release/app-release.aab
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Run store final tool
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          pip install --quiet requests pyjwt cryptography google-auth
+          AAB=""
+          if [ "${{ inputs.mode }}" != "audit" ]; then
+            AAB="build/app/outputs/bundle/release/app-release.aab"
+          fi
+          python3 tool/store_final.py "${{ inputs.mode }}" "$AAB"

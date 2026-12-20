@@ -19,6 +19,7 @@ import 'package:anxietytoolkit/features/home/home_page.dart';
 import 'package:anxietytoolkit/features/learn/learn_page.dart';
 import 'package:anxietytoolkit/features/learn/lesson_page.dart';
 import 'package:anxietytoolkit/features/onboarding/onboarding_page.dart';
+import 'package:anxietytoolkit/features/panic/panic_page.dart';
 import 'package:anxietytoolkit/features/paywall/paywall_page.dart';
 import 'package:anxietytoolkit/features/pattern/pattern_page.dart';
 import 'package:anxietytoolkit/features/settings/settings_page.dart';
@@ -27,6 +28,7 @@ import 'package:anxietytoolkit/features/tools/grounding_page.dart';
 import 'package:anxietytoolkit/features/tools/tools_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anxietytoolkit/core/widgets/plate.dart';
 
 import 'support/store_fixture.dart';
 
@@ -88,6 +90,37 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// A 12.9" iPad's own surface: 1024x1366 points at 2x, the 2048x2732 that
+/// App Store Connect takes for the iPad 13" set.
+const Size _tablet = Size(2048, 2732);
+const double _tabletDpr = 2.0;
+
+/// The screens the iPad set shows, in frame order. The tablet pass captures
+/// exactly these, so an iPad frame carries a real tablet render of the same
+/// screen instead of a phone capture inside a wider bezel.
+const _tabletScreens = {
+  '01', '13', '02', '03', '04', '05', '06', '07', '08', '14', '09', '15', '16', '17', '18', '19', '20',
+  '21',
+};
+
+/// Put every vertical scrollable back at its top.
+///
+/// A seed that taps a button below the fold reaches it with ensureVisible,
+/// which leaves the page scrolled: the capture then starts mid-paragraph and
+/// the screen's first lines are missing. The frame has to show the screen from
+/// its first line, so the page goes back to the top before the shutter.
+Future<void> _scrollToTop(WidgetTester tester) async {
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final state = (element as StatefulElement).state;
+    if (state is ScrollableState &&
+        state.position.axis == Axis.vertical &&
+        state.position.hasContentDimensions) {
+      state.position.jumpTo(0);
+    }
+  }
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 Future<void> _capture(
   WidgetTester tester, {
   required String path,
@@ -96,11 +129,13 @@ Future<void> _capture(
   Future<void> Function(WidgetTester tester)? seed,
   double pixelRatio = 3.0,
   BillingState? billing,
+  Size physical = const Size(_width, _height),
+  double dpr = 3.0,
 }) async {
   final key = GlobalKey();
   final prefs = await SharedPreferences.getInstance();
-  tester.view.physicalSize = const Size(_width, _height);
-  tester.view.devicePixelRatio = 3.0;
+  tester.view.physicalSize = physical;
+  tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
@@ -122,6 +157,9 @@ Future<void> _capture(
           locale: Locale(arabic ? 'ar' : 'en'),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          // the app lifts its type on a tablet through the same helper, so the
+          // capture has to as well or the frames show a scale nobody ships
+          builder: (ctx, child) => plateText(ctx, child!),
           home: page,
         ),
       ),
@@ -146,6 +184,47 @@ Future<void> _capture(
     image.dispose();
   });
   expect(file.lengthSync(), greaterThan(20000), reason: path);
+}
+
+/// The state a capture needs before the shutter, by screen index.
+Future<void> Function(WidgetTester)? _seedFor(String index, bool arabic) {
+  if (index == '13') {
+    return (t) async {
+      // a session mid-practice: tap Start, then let the clock run so the
+      // phase, the count and the circle are all live
+      final start = find.byType(FilledButton).first;
+      await t.ensureVisible(start);
+      await t.pump(const Duration(milliseconds: 200));
+      await t.tap(start);
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      // the tap needed the page scrolled to reach the button; the frame shows
+      // the screen from its first line, so the page returns to the top with
+      // the session still running
+      await _scrollToTop(t);
+    };
+  }
+  if (index == '03') {
+    return (t) async {
+      // Grounding is tap-to-choose now: tap three ready options so the
+      // capture shows a chosen state.
+      final taps = arabic
+          ? const ['باب', 'نافذة', 'الضوء']
+          : const ['A door', 'A window', 'The light'];
+      for (final label in taps) {
+        final chip = find.text(label).first;
+        await t.ensureVisible(chip);
+        await t.pump(const Duration(milliseconds: 200));
+        await t.tap(chip);
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      // reaching the chips scrolls the page; the frame has to show the
+      // grounding card from its first line, so the page goes back to the top
+      await _scrollToTop(t);
+    };
+  }
+  return null;
 }
 
 void main() {
@@ -173,6 +252,14 @@ void main() {
       ('13', () => const BreathePage()),
       // the tenth frame: the thought record, filled in rather than empty
       ('14', () => const ExercisePage(exerciseId: 'thought_record')),
+      ('15', () => const PanicPage()),
+      ('16', () => const ExercisePage(exerciseId: 'ladder_step')),
+      ('17', () => const ExercisePage(exerciseId: 'worry_window')),
+      ('18', () => const ExercisePage(exerciseId: 'body_scan')),
+      ('19', () => const ExercisePage(exerciseId: 'values_compass')),
+      ('20', () => const ExercisePage(exerciseId: 'safety_audit')),
+      // a free lesson, open: the iPad set shows what a lesson gives you
+      ('21', () => const LessonPage(index: 0)),
     ];
 
     for (final (index, build) in screens) {
@@ -197,34 +284,27 @@ void main() {
                   current: defaultOffering(lifetimePackage(price: '')),
                 )
               : null,
-          seed: index == '13'
-              ? (t) async {
-                  // a session mid-practice: tap Start, then let the clock run
-                  // so the phase, the count and the circle are all live
-                  final start = find.byType(FilledButton).first;
-                  await t.ensureVisible(start);
-                  await t.pump(const Duration(milliseconds: 200));
-                  await t.tap(start);
-                  for (var i = 0; i < 6; i++) {
-                    await t.pump(const Duration(seconds: 1));
-                  }
-                }
-              : index == '03'
-              ? (t) async {
-                  // Grounding is tap-to-choose now: tap three ready
-                  // options so the capture shows a chosen state.
-                  final taps = arabic
-                      ? const ['باب', 'نافذة', 'الضوء']
-                      : const ['A door', 'A window', 'The light'];
-                  for (final label in taps) {
-                    final chip = find.text(label).first;
-                    await t.ensureVisible(chip);
-                    await t.pump(const Duration(milliseconds: 200));
-                    await t.tap(chip);
-                    await t.pump(const Duration(milliseconds: 200));
-                  }
-                }
-              : null,
+          seed: _seedFor(index, arabic),
+        );
+      });
+    }
+
+    // the same ten screens at a tablet's own size, for the iPad set
+    for (final (index, build) in screens.where(
+        (s) => _tabletScreens.contains(s.$1))) {
+      testWidgets('capture tablet $loc $index', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'anxietytoolkit_state_v1': arabic ? _seedAr() : _seed(),
+        });
+        await _capture(
+          tester,
+          path: 'fastlane/screenshots/$loc/raw-tablet/$index.png',
+          arabic: arabic,
+          page: build(),
+          pixelRatio: _tabletDpr,
+          physical: _tablet,
+          dpr: _tabletDpr,
+          seed: _seedFor(index, arabic),
         );
 
         if (index == '11') {

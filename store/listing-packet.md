@@ -174,7 +174,7 @@ competitor reading. No keyword tool was used, and no volume figure is claimed fo
 any word outside the two measured ones.
 
 ## Content rating and policy items for a human
-- Ads: AdMob is wired with the pinned real record pair (banner, interstitial, app-open, native, rewarded; Pro removes all). Play "Contains ads" Yes; iOS ATT before tracking.
+- Ads: AdMob is wired with the pinned real record pair (banner, interstitial, app-open, native, rewarded; Pro removes all). Play "Contains ads" Yes; iOS never tracks (no ATT prompt, non-personalized ads only).
 - Purchases: two non-consumables, `pro_lifetime` (USD 29.99) and `pro_lifetime_discount` (USD 19.99, discount offer only), Restore Purchase on the paywall and in Settings.
 - Data safety: nothing leaves the phone except the store and RevenueCat.
 - Health copy: educational, no diagnosis or treatment claim; the disclaimer is in-app and in both descriptions.

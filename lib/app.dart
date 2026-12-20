@@ -23,6 +23,7 @@ import 'features/settings/settings_page.dart';
 import 'features/tools/exercise_page.dart';
 import 'features/tools/grounding_page.dart';
 import 'features/tools/tools_page.dart';
+import 'core/widgets/plate.dart';
 
 final _router = GoRouter(
   initialLocation: '/home',
@@ -116,7 +117,7 @@ class AnxietyToolkitApp extends ConsumerWidget {
             systemNavigationBarIconBrightness:
                 dark ? Brightness.light : Brightness.dark,
           ),
-          child: _FirstRunGate(child: child!),
+          child: plateText(context, _FirstRunGate(child: child!)),
         );
       },
     );

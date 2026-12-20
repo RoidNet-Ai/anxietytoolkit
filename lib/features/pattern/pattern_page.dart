@@ -6,6 +6,7 @@ import '../../core/data/pattern.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/entry_actions.dart';
+import '../../core/widgets/plate.dart';
 
 /// The record read back: how often panic was logged, how long it lasted, how
 /// far up the ladder the person has got, and what they have practised. Every
@@ -27,7 +28,8 @@ class PatternPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('patternTitle'))),
-      body: ListView(
+      body: plateBody(
+        context,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           Text(context.tr('patternSub'), style: theme.textTheme.bodyMedium),
