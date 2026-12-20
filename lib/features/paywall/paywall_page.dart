@@ -125,8 +125,27 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                         if (ok && context.mounted) context.go('/home');
                       },
                 child: Text(
-                  '${context.tr(widget.discount ? 'discountCta' : 'paywallCta')} · '
-                  '${context.d(package.storeProduct.priceString)}',
+                  // The price is the storefront's, and it is not the same in
+                  // every country. When the store has not filled it in yet the
+                  // button says what it sells without a number, which is also
+                  // what a screenshot of it can honestly show.
+                  package.storeProduct.priceString.isEmpty
+                      ? context.tr(
+                          widget.discount ? 'discountCta' : 'paywallCta')
+                      : '${context.tr(widget.discount ? 'discountCta' : 'paywallCta')} · '
+                          '${context.d(package.storeProduct.priceString)}',
+                ),
+              ),
+            if (package != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                // The store's own product name, as the store shows it, so the
+                // frame carries what is being sold even when the price is the
+                // storefront's to fill in.
+                child: Text(
+                  package.storeProduct.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
             const SizedBox(height: 10),

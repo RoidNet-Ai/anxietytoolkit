@@ -23,20 +23,30 @@ class AdConfig {
 
   // Units: banner, rewarded (opens one more lesson), interstitial, app open
   // (warm resume only), native (inside the programme list, labelled Ad).
-  static const String androidBannerUnitId = 'ca-app-pub-1953373847953177/5066541994';
-  static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/1722088157';
-  static const String androidRewardedUnitId = 'ca-app-pub-1953373847953177/8661017129';
-  static const String iosRewardedUnitId = 'ca-app-pub-1953373847953177/5495655518';
-  static const String androidInterstitialUnitId = 'ca-app-pub-1953373847953177/9894207740';
-  static const String iosInterstitialUnitId = 'ca-app-pub-1953373847953177/6782843144';
-  static const String androidAppOpenUnitId = 'ca-app-pub-1953373847953177/8393423819';
-  static const String iosAppOpenUnitId = 'ca-app-pub-1953373847953177/2843598135';
-  static const String androidNativeUnitId = 'ca-app-pub-1953373847953177/5644292348';
-  static const String iosNativeUnitId = 'ca-app-pub-1953373847953177/5683036971';
+  static const String androidBannerUnitId =
+      'ca-app-pub-1953373847953177/5066541994';
+  static const String iosBannerUnitId =
+      'ca-app-pub-1953373847953177/1722088157';
+  static const String androidRewardedUnitId =
+      'ca-app-pub-1953373847953177/8661017129';
+  static const String iosRewardedUnitId =
+      'ca-app-pub-1953373847953177/5495655518';
+  static const String androidInterstitialUnitId =
+      'ca-app-pub-1953373847953177/9894207740';
+  static const String iosInterstitialUnitId =
+      'ca-app-pub-1953373847953177/6782843144';
+  static const String androidAppOpenUnitId =
+      'ca-app-pub-1953373847953177/8393423819';
+  static const String iosAppOpenUnitId =
+      'ca-app-pub-1953373847953177/2843598135';
+  static const String androidNativeUnitId =
+      'ca-app-pub-1953373847953177/5644292348';
+  static const String iosNativeUnitId =
+      'ca-app-pub-1953373847953177/5683036971';
 
   /// Set by the ATT answer on iOS: authorised means personalised ads may
   /// be requested; anything else is non-personalised only.
-  static bool nonPersonalized = false;
+  static bool nonPersonalized = true;
 
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -56,7 +66,8 @@ class AdConfig {
   /// True only when every identifier this app uses is a real one.
   /// Capture builds run with ads off: a store screenshot may not carry an ad.
   /// Defaults to false, so only the screenshot job turns it on.
-  static const bool captureMode = bool.fromEnvironment('CAPTURE_MODE');
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
   static bool get isConfigured =>
       !captureMode &&

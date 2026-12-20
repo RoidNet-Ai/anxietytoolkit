@@ -106,7 +106,7 @@ const List<Lesson> lessonsCore = [
     actionEn:
         'When you feel settled, write one sensation you have noticed and describe it without guessing the cause.',
     actionAr:
-        'عندما تكون هادئًا، اكتب إحساسًا لاحظته وصفه من دون أن تخمّن سببه.',
+        'عندما تكون هادئًا، اكتب إحساسًا لاحظته، وصِفه من دون أن تخمّن سببه.',
   ),
   Lesson(
     index: 41,
@@ -232,7 +232,7 @@ const List<Lesson> lessonsCore = [
     actionEn:
         'Set the worry window for 6 p.m. today and keep it for a week, even on good days.',
     actionAr:
-        'اجعل موعد القلق السادسة مساءً اليوم، والتزم به أسبوعًا، حتى في الأيام الجيدة.',
+        'اجعل موعد القلق في السادسة مساءً اليوم، والتزم به أسبوعًا، حتى في الأيام الجيدة.',
   ),
   Lesson(
     index: 31,
