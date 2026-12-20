@@ -192,7 +192,7 @@ def asc():
         except Exception: d = {"raw": r.text[:400]}
         log("ASC", m, path, r.status_code)
         if r.status_code >= 400:
-            log("ASC_ERR", json.dumps(d.get("errors") or d)[:900])
+            log("ASC_ERR", json.dumps(d.get("errors") or d)[:4000])
         return r.status_code, d
     def getall(path, **params):
         out, url, first = [], path, True
@@ -372,12 +372,18 @@ def asc():
         log("ASC submit iaps", [(x["attributes"].get("productId"),
                                  x["attributes"].get("state")) for x in wanted])
         assert len(wanted) == 2
-        st, d = call("POST", "/v1/reviewSubmissions", {"data": {
-            "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
-            "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
-        assert st < 400, "reviewSubmission create"
-        sub_id = d["data"]["id"]
-        log("ASC submission created", sub_id)
+        existing = [x for x in getall(f"/v1/apps/{APP}/reviewSubmissions", limit=10)
+                    if x["attributes"].get("state") == "READY_FOR_REVIEW"]
+        if existing:
+            sub_id = existing[0]["id"]
+            log("ASC submission reused", sub_id)
+        else:
+            st, d = call("POST", "/v1/reviewSubmissions", {"data": {
+                "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
+            assert st < 400, "reviewSubmission create"
+            sub_id = d["data"]["id"]
+            log("ASC submission created", sub_id)
         st, d = call("POST", "/v1/reviewSubmissionItems", {"data": {
             "type": "reviewSubmissionItems",
             "relationships": {
@@ -389,7 +395,7 @@ def asc():
                 "type": "reviewSubmissionItems",
                 "relationships": {
                     "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
-                    "inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}})
+                    "inAppPurchase": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}})
             log("ASC item iap", x["attributes"].get("productId"), st)
         st, d = call("PATCH", f"/v1/reviewSubmissions/{sub_id}", {"data": {
             "type": "reviewSubmissions", "id": sub_id,
