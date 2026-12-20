@@ -16,7 +16,7 @@ Rootd carries 1M+ installs and 38.7K Play ratings. نوبة هلع is about 6,60
 - Title (30/30): Anxiety Toolkit: Panic & Worry
 - Subtitle, iOS (29/30): CBT tools for panic and worry
 - Short description, Play (69/80): CBT tools for panic and worry: breathing, grounding, thought records.
-- Promotional text, iOS: Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. 32 of 88 CBT lessons are open.
+- Promotional text, iOS: Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 32 free CBT lessons.
 - Keywords, iOS (85/100): anxiety,panic attack,cbt,grounding,breathing,thought record,worry,exposure,panic help
 - Play tags (7, official list, English): Health & fitness, Self-help,
   Meditation, Education, Notebook, Lifestyle, Sleep
@@ -93,7 +93,7 @@ Self-help only: not therapy, not a diagnosis, not a replacement for a doctor or 
 - Title (23/30): عدة القلق: الهلع والخوف
 - Subtitle, iOS (24/30): أدوات لنوبة الهلع والقلق
 - Short description, Play (63/80): أدوات معرفية سلوكية لنوبة الهلع والقلق: تنفس وتأريض وسجل أفكار.
-- Promotional text, iOS: تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. 32 من 88 درسًا معرفيًا سلوكيًا مفتوحة.
+- Promotional text, iOS: تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 32 درسًا معرفيًا سلوكيًا مجانيًا لنوبة الهلع والقلق.
 - Keywords, iOS: نوبة هلع,القلق,تهدئة,تنفس,تأريض,سجل أفكار,خوف,رهاب,مهارات معرفية
 - Play tags (same 7, always English): Health & fitness, Self-help,
   Meditation, Education, Notebook, Lifestyle, Sleep

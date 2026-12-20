@@ -24,8 +24,8 @@ def log(*a): print(*a, flush=True)
 def read(path): return open(path, encoding="utf-8").read().strip()
 
 PROMO = {
- "en-US": "Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. 32 of 88 CBT lessons are open.",
- "ar-SA": "تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. 32 من 88 درسًا معرفيًا سلوكيًا مفتوحة.",
+ "en-US": "Breathing, grounding, thought records, a worry window, a panic log and an exposure ladder. Every practice stays free. 32 free CBT lessons.",
+ "ar-SA": "تنفس وتأريض وسجل أفكار وموعد قلق وسجل هلع وسلّم تعرّض. كل تمرين مجاني. 32 درسًا معرفيًا سلوكيًا مجانيًا لنوبة الهلع والقلق.",
 }
 NOTES = {
  "en-US": read("fastlane/metadata/android/en-US/changelogs/default.txt"),
