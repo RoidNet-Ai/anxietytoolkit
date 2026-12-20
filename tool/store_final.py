@@ -55,7 +55,7 @@ def play():
         for loc in ("en-US", "ar"):
             for t in ("icon", "featureGraphic", "phoneScreenshots", "tenInchScreenshots"):
                 rr = s.get(f"{B}/edits/{eid}/listings/{loc}/{t}")
-                out["images"][(loc, t)] = len(rr.json().get("images", [])) if rr.ok else rr.status_code
+                out["images"][loc + "/" + t] = len(rr.json().get("images", [])) if rr.ok else rr.status_code
         rr = s.get(f"{B}/edits/{eid}/tracks")
         out["tracks"] = [(tr.get("track"), rel.get("status"), rel.get("versionCodes"),
                           [(n.get("language"), len(n.get("text") or ""))
