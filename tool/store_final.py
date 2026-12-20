@@ -139,7 +139,9 @@ def play():
                     headers={"Content-Type": "application/octet-stream"}, timeout=900)
         log("PLAY bundle upload", rr.status_code, rr.text[:300] if not rr.ok else rr.json())
         assert rr.ok, "bundle upload failed"
-    status = "completed" if SUBMIT else "draft"
+    # Draft app: only draft releases may be created; the first plain
+    # commit sends the draft release + changes for review automatically.
+    status = "draft"
     track = {"track": "production", "releases": [{
         "name": "1.1.4", "status": status, "versionCodes": [VERSION_CODE],
         "releaseNotes": [{"language": k, "text": v} for k, v in NOTES.items()]}]}
@@ -177,10 +179,15 @@ def asc():
                           algorithm="ES256",
                           headers={"kid": "XNCL6YSP92", "typ": "JWT"})
     def call(m, path, body=None, **params):
-        h = {"Authorization": "Bearer " + tok()}
-        if body is not None: h["Content-Type"] = "application/json"
-        r = requests.request(m, API + path, headers=h, params=params,
-                             data=None if body is None else json.dumps(body), timeout=180)
+        for attempt in range(5):
+            h = {"Authorization": "Bearer " + tok()}
+            if body is not None: h["Content-Type"] = "application/json"
+            r = requests.request(m, API + path, headers=h, params=params,
+                                 data=None if body is None else json.dumps(body), timeout=180)
+            if r.status_code < 500 or attempt == 4:
+                break
+            log("ASC retry", m, path, r.status_code, attempt)
+            time.sleep(15 * (attempt + 1))
         try: d = r.json() if r.content else {}
         except Exception: d = {"raw": r.text[:400]}
         log("ASC", m, path, r.status_code)
