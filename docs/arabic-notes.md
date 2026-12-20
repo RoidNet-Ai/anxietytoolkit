@@ -32,3 +32,11 @@ read".
 
 ## Open items
 None left open. The brand is RoidNet in Latin everywhere, never رويد نت.
+
+## How much was looked at
+
+315 pairs were extracted and compared against their English, out of
+986 Arabic strings in this repo - about 32%. Everything outside the
+pair set was not read at all. Inside it, the strings in the sections above are
+the ones that failed a check; the rest passed a comparison against their
+English, which is not the same as a full review by a reader.
