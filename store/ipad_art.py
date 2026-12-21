@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import os
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from sheet import artkit as K
@@ -119,6 +120,78 @@ def _draw_block(img, lang, b, cx, top):
     return y
 
 
+GROUND_TOL = 10     # a pixel this close to the screen's own ground is ground
+DARK = 140          # below this the pixel is a glyph, an icon or a hairline
+MAX_CUT = 0.20      # never give back more than a fifth of the viewport
+ICON_SAT = 26       # above the ground's own 22: a coloured icon, not a card edge
+GROUND_MAX = 0.10   # a ground cut may give back a tenth, no more: a wider
+                    # band of empty paper is its own defect
+
+
+def _sliced(a):
+    """True when the capture's last row is not one flat colour, so the edge
+    crosses a glyph, an icon or a card's edge. A flat last row cuts nothing."""
+    w = a.shape[1]
+    band = a[-1, int(w * 0.04):int(w * 0.96)]
+    med = np.median(band, axis=0)
+    return (np.abs(band - med).max(axis=1) > 12).mean() > 0.002
+
+
+def _cut_row(a):
+    """Where to cut the capture so its bottom edge cuts no word.
+
+    The capture is a viewport, so its last row can land inside a line of text:
+    the frame then shows half a word at the device's bottom edge, which is the
+    cut the review named. A row of pure ground drops the partial row whole and
+    is preferred while it costs less than a tenth of the viewport, because a
+    wider band of empty paper is its own defect. Otherwise the cut goes at the
+    lowest row that carries no dark pixel: a card or an icon may then bleed at
+    the edge, which is how a screen edge looks, but no letter is halved.
+    """
+    h, w, _ = a.shape
+    band = a[:, int(w * 0.04):int(w * 0.96)]
+    paper = (np.abs(band - a[2, w // 2]).max(axis=2) < GROUND_TOL).mean(axis=1)
+    dark = (band.sum(axis=2) < DARK * 3).any(axis=1)
+    floor = int(h * (1 - MAX_CUT))
+    rows = np.where(paper >= 0.97)[0]
+    rows = rows[rows >= floor]
+    ground_cut = int(rows.max()) if len(rows) else None
+    if ground_cut is not None and (h - 1 - ground_cut) <= GROUND_MAX * h:
+        return ground_cut, 'ground'
+    rows = np.where(~dark)[0]
+    rows = rows[rows >= floor]
+    # a row with no letter can still slice an icon, which reads as a defect in
+    # the same way: take the lowest clean row that nothing coloured crosses
+    sat = (band.max(axis=2) - band.min(axis=2)) > ICON_SAT
+    for r in sorted((int(r) for r in rows), reverse=True):
+        if not sat[r:r + 5].any():
+            return r, 'text'
+    if len(rows):
+        return int(rows.max()), 'text'
+    return ground_cut, 'ground'
+
+
+def clean_bottom(screen: Image.Image) -> Image.Image:
+    """Cut the capture where its last row cuts nothing, and give the ground it
+    releases back in that row's own colour, so the screen still ends at the
+    device edge and the set keeps one geometry."""
+    a = np.asarray(screen.convert('RGB'))
+    if not _sliced(a.astype(int)):
+        return screen
+    cut, why = _cut_row(a.astype(int))
+    if cut is None or cut >= screen.height - 1:
+        return screen
+    band = a[cut, int(screen.width * 0.04):int(screen.width * 0.96)]
+    fill = tuple(int(v) for v in np.median(band.reshape(-1, 3), axis=0))
+    out = Image.new('RGB', screen.size, fill)
+    out.paste(screen.crop((0, 0, screen.width, cut + 1)), (0, 0))
+    if _sliced(np.asarray(out).astype(int)):
+        raise SystemExit(f'a tablet capture still ends mid-element at {cut}')
+    print(f'    bottom cut at {cut} of {screen.height - 1} ({why} row), '
+          f'filled {fill}')
+    return out
+
+
 def tablet(screen: Image.Image, outer_h: int) -> Image.Image:
     """A capture inside a tablet bezel: whole, at the capture's own 3:4 aspect."""
     bez = max(int(outer_h * BEZEL), 8)
@@ -166,8 +239,8 @@ def render_lang(app_root, config, lang, loc, palette, nums, frames):
     for i, (frame, b) in enumerate(zip(frames, blocks), start=1):
         page = K.decorate(K.vertical(W, H, top, bottom), accent, 3)
         _draw_block(page, lang, b, W / 2, TOP)
-        shot = Image.open(config['tablet_captures'].format(
-            root=app_root, capture=frame['capture'], locale=loc)).convert('RGB')
+        shot = clean_bottom(Image.open(config['tablet_captures'].format(
+            root=app_root, capture=frame['capture'], locale=loc)).convert('RGB'))
         tab = tablet(shot, device_h)
         K.paste_shadow(page, tab, int((W - tab.width) / 2), device_top,
                        blur=int(40 * u), dy=int(20 * u))
