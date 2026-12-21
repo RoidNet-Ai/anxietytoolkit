@@ -113,7 +113,7 @@ const List<BreathingPattern> breathingPatterns = [
     noteEn:
         'In through the nose for four, then hum the whole way out. The hum forces a long exhale and puts the vibration in your chest, which is easier to follow than counting.',
     noteAr:
-        'شهيق من الأنف أربعا، ثم همهمة طوال الزفير. الهمهمة تفرض زفيرا طويلا وتضع الاهتزاز في صدرك، وهو أسهل متابعة من العد.',
+        'شهيق من الأنف أربعًا، ثم همهمة طوال الزفير. الهمهمة تفرض زفيرًا طويلًا وتضع الاهتزاز في صدرك، وهو أسهل متابعة من العد.',
     inhale: 4,
     holdIn: 0,
     exhale: 8,
@@ -619,8 +619,8 @@ const List<WrittenExercise> writtenExercises = [
     fieldsAr: [
       'الشيء الذي أريد معرفته بيقين',
       'ما أفعله عادة لأعرفه',
-      'ما تركته مجهولا بدلا من ذلك',
-      'ما حدث فعلا',
+      'ما تركته مجهولًا بدلًا من ذلك',
+      'ما حدث فعلًا',
       'ما تعلمته عن عدم المعرفة',
     ],
     examplesEn: [
