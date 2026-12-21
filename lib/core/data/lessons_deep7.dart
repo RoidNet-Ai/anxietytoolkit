@@ -14,7 +14,7 @@ const List<Lesson> lessonsDeep7 = [
     actionEn:
         'Rate the dread at 8am and at noon for three days, and put one task by the bed tonight.',
     actionAr:
-        'قيّم الخوف الثامنة والظهر ثلاثة أيام، وضع مهمة واحدة قرب السرير الليلة.',
+        'قيّم الخوف في الثامنة وفي الظهر ثلاثة أيام، وضع مهمة واحدة قرب السرير الليلة.',
   ),
   Lesson(
     index: 62,

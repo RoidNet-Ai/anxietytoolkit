@@ -10,11 +10,11 @@ const List<Lesson> lessonsDeep2 = [
     bodyEn:
         'Breathing is the one part of the alarm you can move by hand, which is why everyone tells you to breathe. But the tool is not the big breath in. It is the long breath out.\n\nBreathe in through the nose for a slow count of four, then out through the mouth for six to eight. The out has to be longer than the in; that is the whole trick, because a long exhale is what slows the heart. Ten breaths is enough. Do not chase a full lung, and do not breathe bigger than you need: if you go light-headed or tingly you are over-breathing and adding symptoms, so make each breath smaller and slower.\n\nUse it before a hard thing and during it, but do not make it a ritual you cannot leave the house without. It is a dial you can turn. It is not a switch that has to stay on.',
     bodyAr:
-        'التنفس هو الجزء الوحيد من الإنذار الذي تحرّكه بيدك، ولهذا ينصحك الجميع بالتنفس. لكن الأداة ليست الشهيق الكبير، بل الزفير الطويل.\n\nخذ شهيقًا من الأنف بعدّ بطيء إلى أربعة، ثم زفيرًا من الفم إلى ستة أو ثمانية. ويجب أن يكون الزفير أطول من الشهيق؛ وهذه هي الحيلة كلها، لأن الزفير الطويل هو ما يُبطئ القلب. عشر نفسات تكفي. لا تلاحق رئة ممتلئة، ولا تتنفس أكبر من حاجتك: إن دُرت أو نمّلت فأنت تتنفس أكثر من اللازم وتضيف أعراضًا، فاجعل كل نفسة أصغر وأبطأ.\n\nاستخدمه قبل الأمر الصعب وأثناءه، لكن لا تجعله طقسًا لا تخرج من البيت دونه. هو مِقبض تُديره، لا مفتاح يجب أن يبقى مفتوحًا.',
+        'التنفس هو الجزء الوحيد من الإنذار الذي تحرّكه بيدك، ولهذا ينصحك الجميع بالتنفس. لكن الأداة ليست الشهيق الكبير، بل الزفير الطويل.\n\nخذ شهيقًا من الأنف بعدّ بطيء إلى أربعة، ثم زفيرًا من الفم إلى ستة أو ثمانية. ويجب أن يكون الزفير أطول من الشهيق؛ وهذه هي الحيلة كلها، لأن الزفير الطويل هو ما يُبطئ القلب. عشر نفسات تكفي. لا تلاحق رئة ممتلئة، ولا تتنفس أكبر من حاجتك: إن دُرت أو نمّلت فأنت تتنفس أكثر من اللازم وتضيف أعراضًا، فاجعل كل نَفَس أصغر وأبطأ.\n\nاستخدمه قبل الأمر الصعب وأثناءه، لكن لا تجعله طقسًا لا تخرج من البيت دونه. هو مِقبض تُديره، لا مفتاح يجب أن يبقى مفتوحًا.',
     actionEn:
         'Ten breaths now, counting only the out. If you feel dizzy, make the next ones smaller.',
     actionAr:
-        'عشر نفسات الآن، واعدّ الزفير وحده. إن دُرت، فاجعل التالية أصغر.',
+        'عشر أنفاس الآن، واعدّ الزفير وحده. إن دُرت، فاجعل التالية أصغر.',
   ),
   Lesson(
     index: 17,
@@ -70,6 +70,6 @@ const List<Lesson> lessonsDeep2 = [
     actionEn:
         'Ten brisk minutes today. Notice the heart rate rise, and let it be a walk, not a warning.',
     actionAr:
-        'عشر دقائق سريعة اليوم. لاحظ ارتفاع النبض، واتره مشيًا لا إنذارًا.',
+        'عشر دقائق سريعة اليوم. لاحظ ارتفاع النبض، واعتبره مشيًا لا إنذارًا.',
   ),
 ];
