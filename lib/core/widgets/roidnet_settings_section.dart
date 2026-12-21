@@ -67,13 +67,28 @@ Future<void> _roidnetLaunch(String url) async {
 /// Standard RoidNet settings items. Items the page already has are skipped
 /// through [skip] (keys: rate, feedback, share, apps, channel, privacy,
 /// terms, developer).
-class RoidnetSettingsSection extends StatelessWidget {
+class RoidnetSettingsSection extends StatefulWidget {
   const RoidnetSettingsSection({super.key, this.skip = const {}});
 
   final Set<String> skip;
 
   @override
+  State<RoidnetSettingsSection> createState() =>
+      _RoidnetSettingsSectionState();
+}
+
+class _RoidnetSettingsSectionState extends State<RoidnetSettingsSection> {
+  late final Future<PackageInfo> _packageInfo;
+
+  @override
+  void initState() {
+    super.initState();
+    _packageInfo = PackageInfo.fromPlatform();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final skip = widget.skip;
     final code = Localizations.localeOf(context).languageCode;
     final s = _roidnetStrings[code] ?? _roidnetStrings['en']!;
     String t(String k) => s[k] ?? _roidnetStrings['en']![k]!;
@@ -144,7 +159,7 @@ class RoidnetSettingsSection extends StatelessWidget {
         leading: const Icon(Icons.info_outline),
         title: Text(t('dev')),
         subtitle: FutureBuilder<PackageInfo>(
-          future: PackageInfo.fromPlatform(),
+          future: _packageInfo,
           builder: (c, snap) =>
               Text('${t('version')}: ${snap.data?.version ?? ''}'),
         ),
