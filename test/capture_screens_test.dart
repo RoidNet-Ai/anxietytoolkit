@@ -121,6 +121,30 @@ Future<void> _scrollToTop(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Put every vertical scrollable at the end of its content.
+///
+/// A page whose last rows at the top of its scroll are not paper cannot end a
+/// tablet frame in paper: the program's two staggered columns run to the
+/// bottom edge, so a 1366-point viewport taken at the top of the list stops
+/// inside the "Stage 3" head and the device edge slices a heading and its
+/// icon. The list's own end is the one place that page ends in its own paper,
+/// so that is where the shutter goes for it. Named here with its reason, like
+/// a NO_PAPER_ROW entry in store/ipad_art.py: an exception that is not written
+/// down is how the sliced heading shipped.
+const _tabletAtListEnd = {('en', '04')};
+
+Future<void> _scrollToEnd(WidgetTester tester) async {
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final state = (element as StatefulElement).state;
+    if (state is ScrollableState &&
+        state.position.axis == Axis.vertical &&
+        state.position.hasContentDimensions) {
+      state.position.jumpTo(state.position.maxScrollExtent);
+    }
+  }
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Future<void> _capture(
   WidgetTester tester, {
   required String path,
@@ -304,7 +328,10 @@ void main() {
           pixelRatio: _tabletDpr,
           physical: _tablet,
           dpr: _tabletDpr,
-          seed: _seedFor(index, arabic),
+          seed: _seedFor(index, arabic) ??
+              (_tabletAtListEnd.contains((arabic ? 'ar' : 'en', index))
+                  ? _scrollToEnd
+                  : null),
         );
 
         if (index == '11') {

@@ -18,8 +18,9 @@ capture test writes at 2048x2732 (fastlane/screenshots/<locale>/raw-tablet/):
     scroll left it, so each capture is cut at the lowest row that is the page's
     own paper and the ground it releases is filled in that row's own colour: a
     frame ends in a whole card and paper, never in half a word. A capture with
-    no paper row to cut to is named in NO_PAPER_ROW with its reason, and the
-    guard fails the run for any capture that is not.
+    no such row is a capture to re-shoot at a state where the page ends in its
+    own paper - the program page at the top of its scroll is the case that
+    taught us this - and the guard stops the run rather than shipping a slice.
 
 The palette, the copy and the counts are the app's own, read the same way the
 phone frames read them.
@@ -135,17 +136,15 @@ MIN_BAND = 0.015    # paper that must sit under the last ink, as a share of the
 # at the bottom of a scrolling screen, and it belongs to the set, not to one
 # frame, so the check runs on every capture of every run.
 #
-# One screen has no paper row to cut to: the two-column lesson grid fills both
-# columns to the viewport edge and its lowest full-width paper row sits at 33%
-# of the screen, where a cut would gut the frame. That capture takes the lowest
-# band of EDGE_ROWS + 1 rows with no ink instead, which leaves a card edge at
-# the device edge - how a screen edge looks - but never a halved glyph. Naming
-# it here is the point: an exception is written down with its reason, and any
-# new one fails the run.
-NO_PAPER_ROW = {
-    ('en', '04'): 'the lesson grid has no full-width paper row below 33% of the '
-                  'viewport; the lowest ink-free band leaves a card edge, no glyph',
-}
+# There is no exception, and the reason is a frame that shipped under one. The
+# program page's two staggered columns run to the bottom edge, so no row in the
+# lower viewport is paper across the width; an earlier version named that
+# capture here and cut it at the lowest band free of *dark* ink. A plum section
+# heading and a pale stage icon are not dark, so the band it chose ran through
+# "Stage 3" and the device edge sliced the heading and its icon - the defect the
+# store review found on en-US frame 05. The capture was re-shot at the end of
+# the list instead, where the page ends in its own paper. A capture that cannot
+# end in paper is now a capture to re-shoot, and the guard says so.
 
 
 def _rows(a):
@@ -164,15 +163,14 @@ def _last_ink(ink, upto):
 
 
 def _cut_row(a):
-    """Where to cut the capture so the frame ends in paper with no glyph halved.
+    """Where to cut the capture so the frame ends in the page's own paper.
 
     The capture is a viewport, so its last row lands wherever the scroll left
     it: inside a sentence, a card, an icon. The cut goes at the lowest row in
     the bottom fifth that is the page's own paper across its width, so the
-    frame ends the way a screen ends: a whole card, then ground. Where no such
-    row exists the cut takes the lowest band of EDGE_ROWS + 1 rows that carries
-    no ink at all, so a card edge may sit at the device edge but no letter is
-    halved and nothing crosses the cut.
+    frame ends the way a screen ends: a whole card, then ground. A row that is
+    merely free of dark ink is not enough: a plum heading and a pale icon are
+    ink too, and a cut through them is the sliced heading this rule replaced.
     """
     h = a.shape[0]
     paper, ink = _rows(a)
@@ -181,14 +179,7 @@ def _cut_row(a):
     rows = [r for r in range(floor, h)
             if paper[r] >= 0.999 and not ink[r]
             and (h - 1 - _last_ink(ink, r)) >= need]
-    if rows:
-        return max(rows), 'paper'
-    rows = [r for r in range(floor, h)
-            if not ink[max(0, r - EDGE_ROWS):r + 1].any()
-            and (h - 1 - _last_ink(ink, r)) >= need]
-    if rows:
-        return max(rows), 'ink-free'
-    return None, 'none'
+    return max(rows) if rows else None
 
 
 def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
@@ -205,27 +196,19 @@ def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
     if (paper[-1] >= 0.999 and not ink[-1 - EDGE_ROWS:].any()
             and (h - 1 - _last_ink(ink, h - 1)) >= MIN_BAND * h):
         return screen
-    cut, why = _cut_row(a)
+    cut = _cut_row(a)
     if cut is None:
         raise SystemExit(
-            f'{lang} capture {capture}: the bottom edge cuts a glyph and no row '
-            f'in the last fifth of the viewport is free of ink')
-    if why != 'paper' and (lang, capture) not in NO_PAPER_ROW:
-        raise SystemExit(
-            f'{lang} capture {capture}: no paper row in the last fifth of the '
-            f'viewport (best {why} cut at {cut}); fix the screen, or name the '
-            f'capture in NO_PAPER_ROW with its reason')
+            f'{lang} capture {capture}: the bottom edge cuts content and no row '
+            f"in the last fifth of the viewport is the page's own paper across "
+            f'its width; re-shoot the capture where the page ends in its paper')
     band = a[cut, int(screen.width * 0.04):int(screen.width * 0.96)]
     fill = tuple(int(v) for v in np.median(band.reshape(-1, 3), axis=0))
     out = Image.new('RGB', screen.size, fill)
     out.paste(screen.crop((0, 0, screen.width, cut + 1)), (0, 0))
     # the guard, run on the frame that is about to be written
     paper2, ink2 = _rows(np.asarray(out).astype(int))
-    if ink2[cut]:
-        raise SystemExit(
-            f'{lang} capture {capture}: the cut row {cut} carries ink; a glyph '
-            f'would be halved')
-    if why == 'paper' and (paper2[cut] < 0.999 or ink2[cut]):
+    if ink2[cut] or paper2[cut] < 0.999:
         raise SystemExit(
             f'{lang} capture {capture}: the cut at {cut} is not the page paper')
     band = h - 1 - _last_ink(ink2, cut)
@@ -233,8 +216,7 @@ def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
         raise SystemExit(
             f'{lang} capture {capture}: only {band} rows of paper under the last '
             f'ink at the cut of {cut}; a line would read as clipped')
-    print(f'    bottom cut at {cut} of {screen.height - 1} ({why}), '
-          f'filled {fill}')
+    print(f'    bottom cut at {cut} of {screen.height - 1}, filled {fill}')
     return out
 
 
