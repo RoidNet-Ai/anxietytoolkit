@@ -128,10 +128,11 @@ Future<void> _scrollToTop(WidgetTester tester) async {
 /// bottom edge, so a 1366-point viewport taken at the top of the list stops
 /// inside the "Stage 3" head and the device edge slices a heading and its
 /// icon. The list's own end is the one place that page ends in its own paper,
-/// so that is where the shutter goes for it. Named here with its reason, like
-/// a NO_PAPER_ROW entry in store/ipad_art.py: an exception that is not written
-/// down is how the sliced heading shipped.
-const _tabletAtListEnd = {('en', '04')};
+/// so that is where the shutter goes - in both locales. Frame 05 is one slot of
+/// a bilingual set and a buyer who switches language is looking at the same
+/// position; showing the top of the page in one language and the end of it in
+/// the other is a set assembled from two screens rather than translated.
+const _tabletAtListEnd = {'04'};
 
 Future<void> _scrollToEnd(WidgetTester tester) async {
   for (final element in find.byType(Scrollable).evaluate()) {
@@ -329,9 +330,7 @@ void main() {
           physical: _tablet,
           dpr: _tabletDpr,
           seed: _seedFor(index, arabic) ??
-              (_tabletAtListEnd.contains((arabic ? 'ar' : 'en', index))
-                  ? _scrollToEnd
-                  : null),
+              (_tabletAtListEnd.contains(index) ? _scrollToEnd : null),
         );
 
         if (index == '11') {
