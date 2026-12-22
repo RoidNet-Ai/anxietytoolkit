@@ -126,6 +126,9 @@ GROUND_TOL = 10     # a pixel this close to the screen's own ground is ground
 DARK = 140          # below this the pixel is a glyph, an icon or a hairline
 MAX_CUT = 0.20      # never give back more than a fifth of the viewport
 EDGE_ROWS = 3       # the rows above the cut that must carry no ink
+MIN_BAND = 0.015    # paper that must sit under the last ink, as a share of the
+                    # viewport: less than this and a line reads as clipped even
+                    # when every glyph is whole
 
 # A frame ends in the page's own paper: the last thing a shopper sees is a whole
 # card, then paper, then the device edge. That is what "nothing clipped" means
@@ -154,6 +157,12 @@ def _rows(a):
     return paper, ink
 
 
+def _last_ink(ink, upto):
+    """The lowest row that carries ink at or above [upto], or -1."""
+    rows = np.where(ink[:upto + 1])[0]
+    return int(rows.max()) if len(rows) else -1
+
+
 def _cut_row(a):
     """Where to cut the capture so the frame ends in paper with no glyph halved.
 
@@ -168,11 +177,15 @@ def _cut_row(a):
     h = a.shape[0]
     paper, ink = _rows(a)
     floor = int(h * (1 - MAX_CUT))
-    rows = [r for r in range(floor, h) if paper[r] >= 0.995]
+    need = MIN_BAND * h
+    rows = [r for r in range(floor, h)
+            if paper[r] >= 0.999 and not ink[r]
+            and (h - 1 - _last_ink(ink, r)) >= need]
     if rows:
         return max(rows), 'paper'
     rows = [r for r in range(floor, h)
-            if not ink[max(0, r - EDGE_ROWS):r + 1].any()]
+            if not ink[max(0, r - EDGE_ROWS):r + 1].any()
+            and (h - 1 - _last_ink(ink, r)) >= need]
     if rows:
         return max(rows), 'ink-free'
     return None, 'none'
@@ -188,7 +201,9 @@ def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
     """
     a = np.asarray(screen.convert('RGB')).astype(int)
     paper, ink = _rows(a)
-    if paper[-1] >= 0.995 and not ink[-1 - EDGE_ROWS:].any():
+    h = a.shape[0]
+    if (paper[-1] >= 0.999 and not ink[-1 - EDGE_ROWS:].any()
+            and (h - 1 - _last_ink(ink, h - 1)) >= MIN_BAND * h):
         return screen
     cut, why = _cut_row(a)
     if cut is None:
@@ -206,13 +221,18 @@ def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
     out.paste(screen.crop((0, 0, screen.width, cut + 1)), (0, 0))
     # the guard, run on the frame that is about to be written
     paper2, ink2 = _rows(np.asarray(out).astype(int))
-    if ink2[cut - EDGE_ROWS:cut + 1].any():
+    if ink2[cut]:
         raise SystemExit(
-            f'{lang} capture {capture}: ink within {EDGE_ROWS} rows of the cut '
-            f'at {cut}; a glyph would be halved')
-    if why == 'paper' and paper2[cut] < 0.995:
+            f'{lang} capture {capture}: the cut row {cut} carries ink; a glyph '
+            f'would be halved')
+    if why == 'paper' and (paper2[cut] < 0.999 or ink2[cut]):
         raise SystemExit(
             f'{lang} capture {capture}: the cut at {cut} is not the page paper')
+    band = h - 1 - _last_ink(ink2, cut)
+    if band < MIN_BAND * h:
+        raise SystemExit(
+            f'{lang} capture {capture}: only {band} rows of paper under the last '
+            f'ink at the cut of {cut}; a line would read as clipped')
     print(f'    bottom cut at {cut} of {screen.height - 1} ({why}), '
           f'filled {fill}')
     return out
