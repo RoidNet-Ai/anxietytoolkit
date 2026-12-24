@@ -81,10 +81,10 @@ const List<Lesson> lessonsDeep3 = [
     bodyEn:
         'Most worries arrive asking to be held. You can sort each one in under two minutes with a single question: can I do something about this today?\n\nIf yes, and it takes under two minutes, do it now. If yes, and it takes longer, put the next step in the calendar and let the worry go until then. If no, then the only decision left is what you will do with the next ten minutes, and the answer is not "carry it".\n\nThree piles, one question, two minutes. What it stops is the fourth pile, the one where a worry with no action gets carried all day as if carrying it were the action.',
     bodyAr:
-        'أكثر القلق يصل طالبًا أن تحمله. ويمكنك فرز كل واحد في أقل من دقيقتين بسؤال واحد: هل أستطيع أن أفعل شيئًا بشأنه اليوم؟\n\nإن كان نعم ويأخذ أقل من دقيقتين، فافعله الآن. وإن كان نعم ويأخذ أكثر، فضع الخطوة التالية في التقويم واترك القلق حتى ذلك الحين. وإن كان لا، فالقرار الوحيد الباقي هو ما ستفعله في العشر دقائق القادمة، والجواب ليس «أحمله».\n\nثلاثة أكوام، وسؤال واحد، ودقيقتان. والذي يمنعه هو الكوم الرابع، حيث يُحمل قلق بلا فعل طوال اليوم كأن الحمل نفسه فعل.',
+        'أكثر القلق يصل طالبًا أن تحمله. ويمكنك فرز كل واحد في أقل من دقيقتين بسؤال واحد: هل أستطيع أن أفعل شيئًا بشأنه اليوم؟\n\nإن كان نعم ويأخذ أقل من دقيقتين، فافعله الآن. وإن كان نعم ويأخذ أكثر، فضع الخطوة التالية في التقويم واترك القلق حتى ذلك الحين. وإن كان لا، فالقرار الوحيد الباقي هو ما ستفعله في العشر دقائق القادمة، والجواب ليس «أحمله».\n\nثلاثة أكوام، وسؤال واحد، ودقيقتان. والذي يمنعه هو الكومة الرابعة، حيث يُحمل قلق بلا فعل طوال اليوم كأن الحمل نفسه فعل.',
     actionEn:
         'Take the worry you have right now through the three piles and write which pile it landed in.',
     actionAr:
-        'خذ قلقك الآن عبر الأكوام الثلاثة واكتب في أي كوم وقع.',
+        'خذ قلقك الآن عبر الأكوام الثلاثة واكتب في أي كومة وقع.',
   ),
 ];

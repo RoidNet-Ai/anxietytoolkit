@@ -270,7 +270,7 @@ const List<Lesson> lessonsCore = [
     bodyEn:
         'The way back to an avoided situation is a ladder: the feared thing at the top, and five to eight steps from it down to something almost easy. Each step should be uncomfortable but possible.\n\nThe first step is often smaller than people want it to be, and that is correct. A step you actually take teaches the brain something; a step you plan and avoid teaches it the opposite. Write the ladder down, and put a number on how much you expect to fear each step.',
     bodyAr:
-        'الطريق عائدًا إلى موقف متجنَّب هو سلّم: الشيء المخيف في الأعلى، وخمس إلى ثماني درجات تحته حتى شيء شبه سهل.\n\nالدرجة الأولى غالبًا أصغر مما يريدها الناس، وهذا صحيح. فالدرجة التي تأخذها فعلًا تعلّم الدماغ شيئًا، والدرجة التي تخطط لها وتتجنبها تعلّمه العكس. اكتب السلّم، وضع رقمًا لمقدار الخوف المتوقع في كل درجة.',
+        'الطريق عائدًا إلى موقف متجنَّب هو سلّم: الشيء المخيف في الأعلى، وخمس إلى ثماني درجات تحته حتى شيء شبه سهل. وكل درجة يجب أن تكون غير مريحة لكن ممكنة.\n\nالدرجة الأولى غالبًا أصغر مما يريدها الناس، وهذا صحيح. فالدرجة التي تأخذها فعلًا تعلّم الدماغ شيئًا، والدرجة التي تخطط لها وتتجنبها تعلّمه العكس. اكتب السلّم، وضع رقمًا لمقدار الخوف المتوقع في كل درجة.',
     actionEn:
         'Write the top of your ladder and the smallest step you could take this week.',
     actionAr:
