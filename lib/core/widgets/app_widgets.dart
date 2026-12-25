@@ -158,7 +158,16 @@ class PageHeader extends StatelessWidget {
           Text(kicker!.toUpperCase(), style: context.kickerStyle),
           const SizedBox(height: 8),
         ],
-        Text(title, style: theme.textTheme.displaySmall),
+        // A single Arabic word has no space to wrap at, so when it does not fit
+        // the line Flutter breaks it between letters, and the joined glyphs
+        // make «الإعدادات» read as «الاعداد» plus a stray «ت». Scale down
+        // instead: the word stays whole, and the scale only applies where it
+        // would otherwise have broken.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(title, style: theme.textTheme.displaySmall),
+        ),
         if (subtitle != null) ...[
           const SizedBox(height: 8),
           Text(
