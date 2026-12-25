@@ -228,29 +228,37 @@ HEADER_MAX = 0.15   # an ink block shorter than this share of the viewport is
                    # a page header, not content
 
 
-def clean_top(screen: Image.Image, lang: str, capture: str) -> Image.Image:
+def clean_top(screen: Image.Image, lang: str, capture: str,
+              mode: str = 'band') -> Image.Image:
     """Start the capture on the page's own paper, not mid-row.
 
     A capture is a viewport, so its top row lands wherever the scroll left it.
     On this app's program page the list is scrolled under the app bar, so under
     the bar sits the bottom half of a row of cards: the store review read that
-    as cut cards at the top of frame 05, in both languages. The frame is cropped
-    to the paper band under that half row, so the screen opens on the page's own
-    paper and the first thing under it is a whole card. The app bar goes with
-    the crop: a bar over half a row reads worse than no bar, and the frame's own
-    headline says what the page is.
+    as cut cards at the top of frame 05, in both languages. The app bar goes
+    with the crop; a bar over half a row reads worse than no bar, and the
+    frame's own headline says what the page is.
 
-    The Arabic capture carries one more half row than the English one: the band
-    under the bar is followed by a half row and then by another band, so the
-    crop takes one more step when the block under the first band is a sliver.
-    Nothing is cropped deeper than MAX_TOP_CUT of the viewport.
+    Two cuts, because the two captures differ under the bar:
+
+    ``band``  the crop goes to the last paper band before the list. This is what
+              the Arabic capture needs: under its bar there is a half row and
+              then a band, and the frame was reviewed and approved at that cut.
+    ``block`` the crop goes to the end of the half row itself. The English
+              capture's columns are staggered: its half row is followed by a
+              card in one column and paper in the other, so there is no band
+              across the width to cut on, and the last row of the half row is
+              the row that leaves both columns starting at a card's own edge.
+
+    This cut keeps the capture's own height, which is what the Arabic frame was
+    reviewed and approved at; the English one is cut by crop_top, which gives
+    the rows back so its device matches the rest of its set.
     """
     a = np.asarray(screen.convert('RGB')).astype(int)
     paper, ink = _rows(a)
     h = a.shape[0]
 
     def band(r):
-        """The paper band that starts at or after r, as its last row."""
         while r < h and not (paper[r] >= 0.999 and not ink[r]):
             r += 1
         k = r
@@ -259,7 +267,6 @@ def clean_top(screen: Image.Image, lang: str, capture: str) -> Image.Image:
         return (k - 1) if k - r >= TOP_RUN else None
 
     def block(r):
-        """The end of the content block that starts at r."""
         j = r
         while j < h and (ink[j] or paper[j] < 0.999):
             j += 1
@@ -273,9 +280,12 @@ def clean_top(screen: Image.Image, lang: str, capture: str) -> Image.Image:
         return screen
     after = block(cut + 1)
     if (after - cut) < h * 0.06:            # a half row, not the list
-        nxt = band(after)
-        if nxt is not None:
-            cut = nxt
+        if mode == 'block':
+            cut = after - 1
+        else:
+            nxt = band(after)
+            if nxt is not None:
+                cut = nxt
     if cut > h * MAX_TOP_CUT:
         print(f'    {lang} capture {capture}: the first clean row under the header '
               f'is at {cut}, past the {int(MAX_TOP_CUT * 100)}% this crop allows; '
@@ -285,10 +295,36 @@ def clean_top(screen: Image.Image, lang: str, capture: str) -> Image.Image:
     paper2, ink2 = _rows(np.asarray(out.convert('RGB')).astype(int))
     if paper2[0] < 0.999 or ink2[0] or not ink2[1:].any():
         print(f'    {lang} capture {capture}: the top cut at {cut} is not a clean '
-              f'paper row over content; left as it is')
+              f'row over content; left as it is')
         return screen
     print(f'    top cut at {cut} of {screen.height - 1}')
     return out
+
+
+def crop_top(screen: Image.Image, cut: int) -> Image.Image:
+    """Crop the capture at a measured row and give the rows back at the bottom.
+
+    Used where no rule can find the row on its own. The English program capture
+    is two staggered columns: the half row under the app bar ends at row 133 in
+    one column and its cards begin at 134, while the other column stays on paper
+    until 152, so every row in between is paper in one column and card in the
+    other and no "a band across the width" rule can pick it. The row was read
+    off this capture by measuring, not guessed: rows 113-131 are 95% card, row
+    134 is 48% card and 51% paper, and 134 is the top edge of card 50.
+
+    The rows taken off the top are given back under the device in the paper the
+    capture already ends in, so the device keeps the size it has in every other
+    frame of the set.
+    """
+    if not 0 < cut < screen.height // 2:
+        raise SystemExit(f'top crop {cut} is not inside the capture')
+    out = screen.crop((0, cut, screen.width, screen.height))
+    tail = np.asarray(out.convert('RGB'))[-1]
+    fill = tuple(int(v) for v in np.median(tail, axis=0))
+    padded = Image.new('RGB', screen.size, fill)
+    padded.paste(out, (0, 0))
+    print(f'    top crop at {cut}, {cut} rows of paper added under the device')
+    return padded
 
 
 def tablet(screen: Image.Image, outer_h: int) -> Image.Image:
@@ -341,8 +377,10 @@ def render_lang(app_root, config, lang, loc, palette, nums, frames):
         shot = clean_bottom(Image.open(config['tablet_captures'].format(
             root=app_root, capture=frame['capture'], locale=loc)).convert('RGB'),
             lang, frame['capture'])
-        if frame.get('top_crop'):
-            shot = clean_top(shot, lang, frame['capture'])
+        if frame.get('top_crop_px'):
+            shot = crop_top(shot, frame['top_crop_px'])
+        elif frame.get('top_crop'):
+            shot = clean_top(shot, lang, frame['capture'], frame['top_crop'])
         tab = tablet(shot, device_h)
         K.paste_shadow(page, tab, int((W - tab.width) / 2), device_top,
                        blur=int(40 * u), dy=int(20 * u))

@@ -173,6 +173,8 @@ for _lang in ('en', 'ar'):
 # on the page's own paper and a whole card. Opted in here rather than applied
 # to every frame, because the other nine already open on a complete card and
 # cropping them would remove an app bar nobody asked to lose.
+_TOP_CROP = {'en': 186, 'ar': 'band'}
 for _lang in ('en', 'ar'):
+    _key = ('top_crop_px' if isinstance(_TOP_CROP[_lang], int) else 'top_crop')
     CONFIG['ipad_frames'][_lang][4] = dict(CONFIG['ipad_frames'][_lang][4],
-                                           top_crop=True)
+                                           **{_key: _TOP_CROP[_lang]})
