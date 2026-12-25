@@ -164,3 +164,15 @@ CONFIG['ipad_frames'] = {
 for _lang in ('en', 'ar'):
     CONFIG['ipad_frames'][_lang][2] = dict(_BREATHE_IDLE[_lang])
     CONFIG['ipad_frames'][_lang][3] = dict(_LESSON[_lang])
+
+
+# Frame 5 shows the program page, whose list is scrolled under the app bar, so
+# the first thing under the bar is the bottom half of a row of cards: the cut
+# cards the store review found at the top of en-US and ar-SA frame 05. The
+# capture is cropped to the paper band under that half row, so the frame opens
+# on the page's own paper and a whole card. Opted in here rather than applied
+# to every frame, because the other nine already open on a complete card and
+# cropping them would remove an app bar nobody asked to lose.
+for _lang in ('en', 'ar'):
+    CONFIG['ipad_frames'][_lang][4] = dict(CONFIG['ipad_frames'][_lang][4],
+                                           top_crop=True)
