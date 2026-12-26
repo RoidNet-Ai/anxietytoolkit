@@ -17,9 +17,37 @@ Widget plateText(BuildContext context, Widget child) {
   final media = MediaQuery.of(context);
   if (media.size.shortestSide < kPlateMinShortSide) return child;
   return MediaQuery(
-    data: media.copyWith(textScaler: TextScaler.linear(kPlateTypeScale)),
+    data: media.copyWith(textScaler: _PlateTextScaler(media.textScaler)),
     child: child,
   );
+}
+
+/// The plate's own type lift, composed onto the reader's setting.
+///
+/// This used to be `TextScaler.linear(kPlateTypeScale)`, which replaced the
+/// reader's text size outright: on a tablet a reader at 2.0 was shrunk to 1.3
+/// and a reader at 1.0 was enlarged to 1.3. The lift is meant to sit on top of
+/// the size the reader has chosen, so it multiplies instead: 1.0 -> 1.3,
+/// 1.3 -> 1.69, 2.0 -> 2.6. Nothing is ever scaled down.
+class _PlateTextScaler extends TextScaler {
+  const _PlateTextScaler(this._inner);
+
+  final TextScaler _inner;
+
+  @override
+  double scale(double fontSize) => _inner.scale(fontSize * kPlateTypeScale);
+
+  // Not annotated @override: `textScaleFactor` is deprecated on TextScaler and
+  // is not declared on every SDK this app builds against. Defining it here is
+  // harmless when it is declared.
+  double get textScaleFactor => _inner.textScaleFactor * kPlateTypeScale;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PlateTextScaler && other._inner == _inner;
+
+  @override
+  int get hashCode => Object.hash(_PlateTextScaler, _inner);
 }
 
 /// How wide a page's text block runs on a tablet.

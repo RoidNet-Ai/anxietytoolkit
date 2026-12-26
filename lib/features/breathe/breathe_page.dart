@@ -329,40 +329,39 @@ class _BreathePageState extends ConsumerState<BreathePage> {
           // the bloom is sized from the screen, not from a phone's number.
           final target = c.maxWidth * 0.62;
           final grow = 1 + (target / 240 - 1) * 0.3;
-          // A tablet is held further from the eye than a phone, so the page's
-          // own type is set a third larger here instead of shipping phone-size
-          // text on a bigger screen.
-          final scaled = MediaQuery.withClampedTextScaling(
-            minScaleFactor: 1.15,
-            maxScaleFactor: 1.15,
+          // A tablet is held further from the eye than a phone, so a tablet's
+          // page is set a third larger than a phone's. That lift belongs to the
+          // plate (core/widgets/plate.dart), which multiplies it onto whatever
+          // text size the reader has chosen. This page used to pin the scale to
+          // 1.15 here, overriding the reader's own setting in both directions:
+          // a reader at 2.0 was shrunk, a reader at 1.0 enlarged. Nothing here
+          // touches the reader's scale.
+          // The page gives way to the reader, not the other way round: the
+          // column scrolls, and the bloom takes a share of the screen rather
+          // than the whole remainder. The old Expanded made the bloom absorb
+          // every spare pixel, which is why a reader at 1.3 or 2.0 overflowed
+          // the bottom by 813px - there was no spare pixel left to give.
+          final bloomHeight =
+              math.max(200.0, math.min(target, c.maxHeight * 0.45));
+          return SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
+                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ...intro,
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, room) {
-                                  final bloom = math.min(
-                                      target, math.max(room.maxHeight, 200.0));
-                                  return Center(child: _bloom(bloom));
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _phaseLine(context, ar, p, grow: grow),
-                            ..._runningLines(context, p, grow: grow),
-                            const SizedBox(height: 8),
-                          ],
-                        ),
+                      SizedBox(
+                        height: bloomHeight,
+                        child: Center(child: _bloom(bloomHeight)),
                       ),
+                      const SizedBox(height: 8),
+                      _phaseLine(context, ar, p, grow: grow),
+                      ..._runningLines(context, p, grow: grow),
+                      const SizedBox(height: 8),
                       ...tail,
                     ],
                   ),
@@ -370,7 +369,6 @@ class _BreathePageState extends ConsumerState<BreathePage> {
               ),
             ),
           );
-          return scaled;
         },
       ),
     );
