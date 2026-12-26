@@ -121,6 +121,31 @@ Future<void> _scrollToTop(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Put every vertical scrollable at the end of its content.
+///
+/// A page whose last rows at the top of its scroll are not paper cannot end a
+/// tablet frame in paper: the program's two staggered columns run to the
+/// bottom edge, so a 1366-point viewport taken at the top of the list stops
+/// inside the "Stage 3" head and the device edge slices a heading and its
+/// icon. The list's own end is the one place that page ends in its own paper,
+/// so that is where the shutter goes - in both locales. Frame 05 is one slot of
+/// a bilingual set and a buyer who switches language is looking at the same
+/// position; showing the top of the page in one language and the end of it in
+/// the other is a set assembled from two screens rather than translated.
+const _tabletAtListEnd = {'04'};
+
+Future<void> _scrollToEnd(WidgetTester tester) async {
+  for (final element in find.byType(Scrollable).evaluate()) {
+    final state = (element as StatefulElement).state;
+    if (state is ScrollableState &&
+        state.position.axis == Axis.vertical &&
+        state.position.hasContentDimensions) {
+      state.position.jumpTo(state.position.maxScrollExtent);
+    }
+  }
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Future<void> _capture(
   WidgetTester tester, {
   required String path,
@@ -304,7 +329,8 @@ void main() {
           pixelRatio: _tabletDpr,
           physical: _tablet,
           dpr: _tabletDpr,
-          seed: _seedFor(index, arabic),
+          seed: _seedFor(index, arabic) ??
+              (_tabletAtListEnd.contains(index) ? _scrollToEnd : null),
         );
 
         if (index == '11') {

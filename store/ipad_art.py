@@ -14,10 +14,13 @@ capture test writes at 2048x2732 (fastlane/screenshots/<locale>/raw-tablet/):
     below the tallest block, so the set lines up when a shopper swipes and no
     device can cover a line of its own copy;
   * the tablet is shown whole at 80% of the canvas height, with its bezel
-    following the capture's own 3:4 aspect. The raw viewport may end while a
-    scrollable list continues; judge the last visible text, not the card border.
-    A finished phrase or value may bleed at the device edge, but a sentence
-    left mid-clause is a defect.
+    following the capture's own 3:4 aspect. The raw viewport ends wherever the
+    scroll left it, so each capture is cut at the lowest row that is the page's
+    own paper and the ground it releases is filled in that row's own colour: a
+    frame ends in a whole card and paper, never in half a word. A capture with
+    no such row is a capture to re-shoot at a state where the page ends in its
+    own paper - the program page at the top of its scroll is the case that
+    taught us this - and the guard stops the run rather than shipping a slice.
 
 The palette, the copy and the counts are the app's own, read the same way the
 phone frames read them.
@@ -26,6 +29,7 @@ from __future__ import annotations
 
 import os
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from sheet import artkit as K
@@ -119,6 +123,210 @@ def _draw_block(img, lang, b, cx, top):
     return y
 
 
+GROUND_TOL = 10     # a pixel this close to the screen's own ground is ground
+DARK = 140          # below this the pixel is a glyph, an icon or a hairline
+MAX_CUT = 0.20      # never give back more than a fifth of the viewport
+EDGE_ROWS = 3       # the rows above the cut that must carry no ink
+MIN_BAND = 0.015    # paper that must sit under the last ink, as a share of the
+                    # viewport: less than this and a line reads as clipped even
+                    # when every glyph is whole
+
+# A frame ends in the page's own paper: the last thing a shopper sees is a whole
+# card, then paper, then the device edge. That is what "nothing clipped" means
+# at the bottom of a scrolling screen, and it belongs to the set, not to one
+# frame, so the check runs on every capture of every run.
+#
+# There is no exception, and the reason is a frame that shipped under one. The
+# program page's two staggered columns run to the bottom edge, so no row in the
+# lower viewport is paper across the width; an earlier version named that
+# capture here and cut it at the lowest band free of *dark* ink. A plum section
+# heading and a pale stage icon are not dark, so the band it chose ran through
+# "Stage 3" and the device edge sliced the heading and its icon - the defect the
+# store review found on en-US frame 05. The capture was re-shot at the end of
+# the list instead, where the page ends in its own paper. A capture that cannot
+# end in paper is now a capture to re-shoot, and the guard says so.
+
+
+def _rows(a):
+    """Per row: the share that is the page's own ground, and whether it has ink."""
+    h, w, _ = a.shape
+    band = a[:, int(w * 0.04):int(w * 0.96)]
+    paper = (np.abs(band - a[2, w // 2]).max(axis=2) < GROUND_TOL).mean(axis=1)
+    ink = (band.sum(axis=2) < DARK * 3).any(axis=1)
+    return paper, ink
+
+
+def _last_ink(ink, upto):
+    """The lowest row that carries ink at or above [upto], or -1."""
+    rows = np.where(ink[:upto + 1])[0]
+    return int(rows.max()) if len(rows) else -1
+
+
+def _cut_row(a):
+    """Where to cut the capture so the frame ends in the page's own paper.
+
+    The capture is a viewport, so its last row lands wherever the scroll left
+    it: inside a sentence, a card, an icon. The cut goes at the lowest row in
+    the bottom fifth that is the page's own paper across its width, so the
+    frame ends the way a screen ends: a whole card, then ground. A row that is
+    merely free of dark ink is not enough: a plum heading and a pale icon are
+    ink too, and a cut through them is the sliced heading this rule replaced.
+    """
+    h = a.shape[0]
+    paper, ink = _rows(a)
+    floor = int(h * (1 - MAX_CUT))
+    need = MIN_BAND * h
+    rows = [r for r in range(floor, h)
+            if paper[r] >= 0.999 and not ink[r]
+            and (h - 1 - _last_ink(ink, r)) >= need]
+    return max(rows) if rows else None
+
+
+def clean_bottom(screen: Image.Image, lang: str, capture: str) -> Image.Image:
+    """End the capture in the page's own paper, with no glyph halved.
+
+    The rows below the cut are given back in the cut row's own colour, so the
+    screen still ends at the device edge and every frame in a locale keeps one
+    device geometry. A capture that cannot end cleanly stops the run rather
+    than shipping: that guard is why this defect cannot come back silently.
+    """
+    a = np.asarray(screen.convert('RGB')).astype(int)
+    paper, ink = _rows(a)
+    h = a.shape[0]
+    if (paper[-1] >= 0.999 and not ink[-1 - EDGE_ROWS:].any()
+            and (h - 1 - _last_ink(ink, h - 1)) >= MIN_BAND * h):
+        return screen
+    cut = _cut_row(a)
+    if cut is None:
+        raise SystemExit(
+            f'{lang} capture {capture}: the bottom edge cuts content and no row '
+            f"in the last fifth of the viewport is the page's own paper across "
+            f'its width; re-shoot the capture where the page ends in its paper')
+    band = a[cut, int(screen.width * 0.04):int(screen.width * 0.96)]
+    fill = tuple(int(v) for v in np.median(band.reshape(-1, 3), axis=0))
+    out = Image.new('RGB', screen.size, fill)
+    out.paste(screen.crop((0, 0, screen.width, cut + 1)), (0, 0))
+    # the guard, run on the frame that is about to be written
+    paper2, ink2 = _rows(np.asarray(out).astype(int))
+    if ink2[cut] or paper2[cut] < 0.999:
+        raise SystemExit(
+            f'{lang} capture {capture}: the cut at {cut} is not the page paper')
+    band = h - 1 - _last_ink(ink2, cut)
+    if band < MIN_BAND * h:
+        raise SystemExit(
+            f'{lang} capture {capture}: only {band} rows of paper under the last '
+            f'ink at the cut of {cut}; a line would read as clipped')
+    print(f'    bottom cut at {cut} of {screen.height - 1}, filled {fill}')
+    return out
+
+
+MAX_TOP_CUT = 0.20   # never take more than a fifth of the viewport off the top
+TOP_RUN = 8          # a paper band has to be a band, not one row between glyphs
+
+
+HEADER_MAX = 0.15   # an ink block shorter than this share of the viewport is
+                   # a page header, not content
+
+
+def clean_top(screen: Image.Image, lang: str, capture: str,
+              mode: str = 'band') -> Image.Image:
+    """Start the capture on the page's own paper, not mid-row.
+
+    A capture is a viewport, so its top row lands wherever the scroll left it.
+    On this app's program page the list is scrolled under the app bar, so under
+    the bar sits the bottom half of a row of cards: the store review read that
+    as cut cards at the top of frame 05, in both languages. The app bar goes
+    with the crop; a bar over half a row reads worse than no bar, and the
+    frame's own headline says what the page is.
+
+    Two cuts, because the two captures differ under the bar:
+
+    ``band``  the crop goes to the last paper band before the list. This is what
+              the Arabic capture needs: under its bar there is a half row and
+              then a band, and the frame was reviewed and approved at that cut.
+    ``block`` the crop goes to the end of the half row itself. The English
+              capture's columns are staggered: its half row is followed by a
+              card in one column and paper in the other, so there is no band
+              across the width to cut on, and the last row of the half row is
+              the row that leaves both columns starting at a card's own edge.
+
+    This cut keeps the capture's own height, which is what the Arabic frame was
+    reviewed and approved at; the English one is cut by crop_top, which gives
+    the rows back so its device matches the rest of its set.
+    """
+    a = np.asarray(screen.convert('RGB')).astype(int)
+    paper, ink = _rows(a)
+    h = a.shape[0]
+
+    def band(r):
+        while r < h and not (paper[r] >= 0.999 and not ink[r]):
+            r += 1
+        k = r
+        while k < h and paper[k] >= 0.999 and not ink[k]:
+            k += 1
+        return (k - 1) if k - r >= TOP_RUN else None
+
+    def block(r):
+        j = r
+        while j < h and (ink[j] or paper[j] < 0.999):
+            j += 1
+        return j
+
+    i = 0
+    while i < h and paper[i] >= 0.999 and not ink[i]:
+        i += 1
+    cut = band(i)
+    if cut is None:
+        return screen
+    after = block(cut + 1)
+    if (after - cut) < h * 0.06:            # a half row, not the list
+        if mode == 'block':
+            cut = after - 1
+        else:
+            nxt = band(after)
+            if nxt is not None:
+                cut = nxt
+    if cut > h * MAX_TOP_CUT:
+        print(f'    {lang} capture {capture}: the first clean row under the header '
+              f'is at {cut}, past the {int(MAX_TOP_CUT * 100)}% this crop allows; '
+              f'left as it is')
+        return screen
+    out = screen.crop((0, cut, screen.width, screen.height))
+    paper2, ink2 = _rows(np.asarray(out.convert('RGB')).astype(int))
+    if paper2[0] < 0.999 or ink2[0] or not ink2[1:].any():
+        print(f'    {lang} capture {capture}: the top cut at {cut} is not a clean '
+              f'row over content; left as it is')
+        return screen
+    print(f'    top cut at {cut} of {screen.height - 1}')
+    return out
+
+
+def crop_top(screen: Image.Image, cut: int) -> Image.Image:
+    """Crop the capture at a measured row and give the rows back at the bottom.
+
+    Used where no rule can find the row on its own. The English program capture
+    is two staggered columns: the half row under the app bar ends at row 133 in
+    one column and its cards begin at 134, while the other column stays on paper
+    until 152, so every row in between is paper in one column and card in the
+    other and no "a band across the width" rule can pick it. The row was read
+    off this capture by measuring, not guessed: rows 113-131 are 95% card, row
+    134 is 48% card and 51% paper, and 134 is the top edge of card 50.
+
+    The rows taken off the top are given back under the device in the paper the
+    capture already ends in, so the device keeps the size it has in every other
+    frame of the set.
+    """
+    if not 0 < cut < screen.height // 2:
+        raise SystemExit(f'top crop {cut} is not inside the capture')
+    out = screen.crop((0, cut, screen.width, screen.height))
+    tail = np.asarray(out.convert('RGB'))[-1]
+    fill = tuple(int(v) for v in np.median(tail, axis=0))
+    padded = Image.new('RGB', screen.size, fill)
+    padded.paste(out, (0, 0))
+    print(f'    top crop at {cut}, {cut} rows of paper added under the device')
+    return padded
+
+
 def tablet(screen: Image.Image, outer_h: int) -> Image.Image:
     """A capture inside a tablet bezel: whole, at the capture's own 3:4 aspect."""
     bez = max(int(outer_h * BEZEL), 8)
@@ -166,8 +374,13 @@ def render_lang(app_root, config, lang, loc, palette, nums, frames):
     for i, (frame, b) in enumerate(zip(frames, blocks), start=1):
         page = K.decorate(K.vertical(W, H, top, bottom), accent, 3)
         _draw_block(page, lang, b, W / 2, TOP)
-        shot = Image.open(config['tablet_captures'].format(
-            root=app_root, capture=frame['capture'], locale=loc)).convert('RGB')
+        shot = clean_bottom(Image.open(config['tablet_captures'].format(
+            root=app_root, capture=frame['capture'], locale=loc)).convert('RGB'),
+            lang, frame['capture'])
+        if frame.get('top_crop_px'):
+            shot = crop_top(shot, frame['top_crop_px'])
+        elif frame.get('top_crop'):
+            shot = clean_top(shot, lang, frame['capture'], frame['top_crop'])
         tab = tablet(shot, device_h)
         K.paste_shadow(page, tab, int((W - tab.width) / 2), device_top,
                        blur=int(40 * u), dy=int(20 * u))
