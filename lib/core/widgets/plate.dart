@@ -37,11 +37,6 @@ class _PlateTextScaler extends TextScaler {
   @override
   double scale(double fontSize) => _inner.scale(fontSize * kPlateTypeScale);
 
-  // Not annotated @override: `textScaleFactor` is deprecated on TextScaler and
-  // is not declared on every SDK this app builds against. Defining it here is
-  // harmless when it is declared.
-  double get textScaleFactor => _inner.textScaleFactor * kPlateTypeScale;
-
   @override
   bool operator ==(Object other) =>
       other is _PlateTextScaler && other._inner == _inner;
