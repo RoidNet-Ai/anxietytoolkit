@@ -45,8 +45,8 @@ class _PlateTextScaler extends TextScaler {
   // avoided while the interface still declares it - so it carries a named ignore
   // rather than being removed. Removing it is what broke this branch on 26
   // December, and the failure named the exact member.
-  // ignore: deprecated_member_use
   @override
+  // ignore: deprecated_member_use
   double get textScaleFactor => _inner.textScaleFactor * kPlateTypeScale;
 
   @override
