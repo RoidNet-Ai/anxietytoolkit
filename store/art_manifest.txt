@@ -1,5 +1,6 @@
 # Shipping graphics the store uploads, and the sha256 of each.
-# Written by scripts/art_manifest.py --write; checked by --check.
+# Written by RoidNet-Ai/roidnet-workflows .github/scripts/art_manifest.py --write; checked by --check.
+# The script lives in the kit, not in this repo: an app has no scripts/art_manifest.py.
 # A line that no longer matches is a graphic that changed without the manifest,
 # which is how a stale count or a stale screenshot reaches a store page.
 fastlane/metadata/android/ar/images/featureGraphic.png	d3ec367c70857c296b7536639df88ea1765462676b70d301e592f68fa2360cab
@@ -44,20 +45,20 @@ fastlane/screenshots/ar-SA/designed/09.png	46285b026307f6397931ce3b5159f5f4a32f9
 fastlane/screenshots/ar-SA/designed/10.png	c768d54fad158d10bd6bc8c8e3c5e027a3606b8a1e5f1a1b14b5d758cf5d99bc
 fastlane/screenshots/ar-SA/designed/header-3840x1646.png	27df62a4c1896a664bdda4cbf8211267729eddd5b01df1710f5153a2f5bd6e04
 fastlane/screenshots/ar-SA/designed/search-3840x2560.png	5649b029491788b92d572c8699640fa07d654d36dd1c656e32bac818cbd43db3
-fastlane/screenshots/ar-SA/ipad13/01.png	564a49b457b47870baf5402cee7a4a98ce462ca4bab55223e28bbb4f346ea726
-fastlane/screenshots/ar-SA/ipad13/02.png	ae0fcbe51fc7f0712f92b359ae503df82a48c402defd4ab891b2152569d7c3e9
-fastlane/screenshots/ar-SA/ipad13/03.png	fa176c3b649e744560d22b3bcabef7eee8a5a893854666a278724b3fe91ecbfc
+fastlane/screenshots/ar-SA/ipad13/01.png	86bd197f53a29e10cc35f465f1cb0897568fd20e0aaf7988d738472b7617611f
+fastlane/screenshots/ar-SA/ipad13/02.png	a9baa3a3536379bf09882d7d5339e6f494f238bfad039542ecc44a7022dc108b
+fastlane/screenshots/ar-SA/ipad13/03.png	070d4ac699495a3327434616577166232f59b96d11ae7f3947b1d020bc1a3cf7
 fastlane/screenshots/ar-SA/ipad13/04.png	1708e56640e1d7f268b2b83b7a233e358d53ea1f03272cb82a3d4b6ffbc58188
-fastlane/screenshots/ar-SA/ipad13/05.png	d9b09237d1244e2d53584c9030cd3be247864345b8affcb917a8f75ac5ec6ddb
-fastlane/screenshots/ar-SA/ipad13/06.png	9e000a5d7ab63848cd2b296878d91c31528a38c82f377a677d329162f6e5bae1
-fastlane/screenshots/ar-SA/ipad13/07.png	ec47030a3483a1ff965943c6d62462ab767ad3c1dbbf70275d4cc6457dfebf5f
-fastlane/screenshots/ar-SA/ipad13/08.png	9afebd98000beff3b12153390ad0126ebc6b1d262cda4fae16a7cf33adf10ef6
-fastlane/screenshots/ar-SA/ipad13/09.png	b196bc3788157290ac07b8cb5e375676c9b3710b6e50ec520839aeb9eeb846da
+fastlane/screenshots/ar-SA/ipad13/05.png	d6745c2b03d8dbae42c540764b9b929129cf282196e8dde7ec474daca74a4a5f
+fastlane/screenshots/ar-SA/ipad13/06.png	53f430434f4caba9a2e3bbc0ff2f1c237fe57260bef9fa76f725948b5bb617f1
+fastlane/screenshots/ar-SA/ipad13/07.png	dacd2b0829fb0e80d3a0297fdf3323128820abd02be9a69e1cbe2e6b5571d7d8
+fastlane/screenshots/ar-SA/ipad13/08.png	fd59c155518999e2b00ae45155a4856f88e5258330c78039ea40280d999458ea
+fastlane/screenshots/ar-SA/ipad13/09.png	740cdac1a6b4dbf8032e6605a994586f54e7bc21935a1747084e6fff780d2d85
 fastlane/screenshots/ar-SA/ipad13/10.png	269ec787496b6f532b367529870d990693fdb061cc9ed4442f4e45fc986e04bc
 fastlane/screenshots/ar-SA/raw-tablet/01.png	af372311fb0b2cf212bc21302322616ad155ba2b25a506c996270041b8a5569b
 fastlane/screenshots/ar-SA/raw-tablet/02.png	fa409d0d15eec86ecf51e97bfb1d3311693d195ddb5ea4479c1f606d06e394fd
 fastlane/screenshots/ar-SA/raw-tablet/03.png	59b2c59f0525c9f72559eb230c1a4e40dd6334b9e39e4cf24fc5fda3b328b07a
-fastlane/screenshots/ar-SA/raw-tablet/04.png	30d1af5a3181de4b72c92f9efb2eed2d3d81ef1a9958f003ed9ea4670ce0ad1c
+fastlane/screenshots/ar-SA/raw-tablet/04.png	7e04631d9d78894e3dbccb0e03ba8a8fe95f5ee31e7ce933999e0e354f23c8d7
 fastlane/screenshots/ar-SA/raw-tablet/05.png	c4e95190cf0c4fff26e8be4c2e55a0c3fffed93910ca8d8c18dff72e81581618
 fastlane/screenshots/ar-SA/raw-tablet/06.png	4f60a06bbbe003c39178d6fe1320418997399351ae5f54a1f4693b8bc337f4b3
 fastlane/screenshots/ar-SA/raw-tablet/07.png	27a9ecbd1463e34496b7cc5e42cc5150a7defbb9eb9f996baa54ed45f2af1939
@@ -104,20 +105,20 @@ fastlane/screenshots/en-US/designed/09.png	f1ea8db7157479ac44c7a8d1270884352c371
 fastlane/screenshots/en-US/designed/10.png	cbf8170ebdeb1de0dfb72ffd2145d7bd0e7ddbda9e7fecef3293c75f41466386
 fastlane/screenshots/en-US/designed/header-3840x1646.png	03d7a869f17edd184ae6a2873ef055a9d4e6fdf89820c1b49ea2ddbdc7bbac93
 fastlane/screenshots/en-US/designed/search-3840x2560.png	a5d8818a313a004bbada9057cf473cdd49fdf4905dd42067b445b3200b9863b8
-fastlane/screenshots/en-US/ipad13/01.png	83d95d9c91a62eea038a5f80f80f13d4a019b91fb311954b7835a49eb181ec6f
-fastlane/screenshots/en-US/ipad13/02.png	11865f434962203cc34724024cc538e8aca92870d3c4b4f48ac4ddd0bf1c9d4d
-fastlane/screenshots/en-US/ipad13/03.png	560a7bd2b9c51efc96c60f934870e1d9e4a9d109c0234c361d80d4f0bb1aa436
+fastlane/screenshots/en-US/ipad13/01.png	00b72d6df9ea52efd7292fe5f5945de0d1d3e68ddfcacbb2a85f879c77cecbe4
+fastlane/screenshots/en-US/ipad13/02.png	fccbc97866ee0c5e7f519b1d70abe3bf4b438b5981bacf4375aec9eedaf25a2f
+fastlane/screenshots/en-US/ipad13/03.png	98ab3f0e5a2c621b0dfb16dfdcf4906757cf75c0f601270c1f1ceedd12952fbd
 fastlane/screenshots/en-US/ipad13/04.png	244058ea79b53891a4bd4f2617b1771853349f109a77ee1f6b12de6b51973cd9
-fastlane/screenshots/en-US/ipad13/05.png	e771c6b9801a5e931c771377fb55077795824c9671494550fa3eed885f97cd4b
-fastlane/screenshots/en-US/ipad13/06.png	bb02fe223c324d48dd2ab3c767b5184dd43c6a06a88d723e8f676255a70016dc
-fastlane/screenshots/en-US/ipad13/07.png	de108ef33255a478f750f0cf916aa97993c52a80416ffff30baa9872d5fbce62
-fastlane/screenshots/en-US/ipad13/08.png	a42bff7fc32703bf497129b64a6d4b9ace8aeab56ae6c4a503b2fef880c8a8f8
-fastlane/screenshots/en-US/ipad13/09.png	d3d45fae535a1daa8663769eebbba9a0cfbd3a35cdcf6a53f60b7fc4bdcadb93
+fastlane/screenshots/en-US/ipad13/05.png	049e94af71aba20bcaa67893c8452c6ef37680f9cb68c897dae8a6cf1e50dae5
+fastlane/screenshots/en-US/ipad13/06.png	8bb37dea2bfcfa1ad7007e7e1f56f8cc856bd1a71d1d21eef1a5b140d9ba1b58
+fastlane/screenshots/en-US/ipad13/07.png	89e89339b3c44df6888f1b70488ca7eb8886fefe4d239c4eee4f05ca88f89bd7
+fastlane/screenshots/en-US/ipad13/08.png	ccb5ea440acb374c59d15af7c3b132ab8d155b1d982cdda80479022d6ef2f784
+fastlane/screenshots/en-US/ipad13/09.png	91ee8effb246497f7f5a429b05907acd46a9083b1077c13f380d0a26a7c64b94
 fastlane/screenshots/en-US/ipad13/10.png	60021a3c34cce95297c63b78dffca5ff4d1a4a71263f79411ba33d70eb64e0e5
 fastlane/screenshots/en-US/raw-tablet/01.png	ccf1a5986899d6c000526ba980b74b4822b7e4b104dc6b06090c23dc7954738d
 fastlane/screenshots/en-US/raw-tablet/02.png	63308b261da0869f2a333d7a811e936c08fd6fe0c03b8df9caf8ede669a11887
 fastlane/screenshots/en-US/raw-tablet/03.png	eb24effac239293a560d363a580134fe04faf89dc0727446ef6787236a28dd7a
-fastlane/screenshots/en-US/raw-tablet/04.png	235e9a86c36bec6f4ba91c158c423da2a95a7e23c23e65bbe39426f455504e5a
+fastlane/screenshots/en-US/raw-tablet/04.png	65d855e951adf99262c89aa12d26a5f84cbf2b6dce6d9155cbed157dda0d4439
 fastlane/screenshots/en-US/raw-tablet/05.png	7e8fd79cf19d38121b7def9b0ce194e4965caf9cb2baa7f5edd2aa8311f09c37
 fastlane/screenshots/en-US/raw-tablet/06.png	bf85e79ff878b4ebbafc7fb60cf80ae90cd47ac80815e5b4d77ad65af5946f32
 fastlane/screenshots/en-US/raw-tablet/07.png	4e4f5f68db0f9c013e9447059315e66e9f802f08d8d6890db0fd9ffeb77c01e8
