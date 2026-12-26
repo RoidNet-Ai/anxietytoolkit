@@ -37,9 +37,16 @@ class _PlateTextScaler extends TextScaler {
   @override
   double scale(double fontSize) => _inner.scale(fontSize * kPlateTypeScale);
 
-  // Not annotated @override: `textScaleFactor` is deprecated on TextScaler and
-  // is not declared on every SDK this app builds against. Defining it here is
-  // harmless when it is declared.
+  // REQUIRED, not dead code. On Flutter 3.50.3 TextScaler declares
+  // `textScaleFactor` as a member a subclass must implement: deleting this
+  // getter makes _PlateTextScaler non-abstract with a missing implementation and
+  // the whole tree stops compiling (non_abstract_class_inherits_abstract_member).
+  // The analyzer reports it as deprecated_member_use, which is true and cannot be
+  // avoided while the interface still declares it - so it carries a named ignore
+  // rather than being removed. Removing it is what broke this branch on 26
+  // December, and the failure named the exact member.
+  @override
+  // ignore: deprecated_member_use
   double get textScaleFactor => _inner.textScaleFactor * kPlateTypeScale;
 
   @override

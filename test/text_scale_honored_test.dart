@@ -13,7 +13,6 @@
 //
 // Run with: flutter test test/text_scale_honored_test.dart --update-goldens
 // to write the renders into test/goldens/ and look at them.
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anxietytoolkit/core/state/app_state.dart';
