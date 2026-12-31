@@ -355,6 +355,18 @@ def revenuecat_state():
                                 "detail": detail})
             pkgs[off.get("lookup_key")] = entries
     out["revenuecat"]["offeringPackages"] = pkgs
+    # Entitlement -> products linking proof.
+    ent = (out["revenuecat"].get("entitlements", {}).get("items") or [{}])[0]
+    if ent.get("id"):
+        r = requests.get(
+            f"{rb}/projects/{pid}/entitlements/{ent['id']}/products",
+            headers=rh, timeout=60)
+        entry = {"status": r.status_code}
+        if r.status_code == 200:
+            entry["storeIdentifiers"] = [
+                (i.get("product") or i).get("store_identifier")
+                for i in r.json().get("items", [])]
+        out["revenuecat"]["entitlementProducts"] = entry
 
 
 cur = apple_state()
