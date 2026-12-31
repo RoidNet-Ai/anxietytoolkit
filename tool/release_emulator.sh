@@ -94,11 +94,27 @@ sleep 6
 shot 03_paywall_once; dump 03
 adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*35/100)) 400; sleep 2
 shot 03b_paywall_buttons; dump 03b
+# Restore Purchases button on the paywall (Guideline 3.1.1): visible,
+# tap-only, plain-words result. No purchase exists on this emulator
+# account, so "no previous purchase" (or a retryable error) is the
+# honest expected answer; success would also pass.
+grep -q "Restore Purchases" "$OUT/ui-03b.xml" && echo "RESTOREPROOF paywall-button OK" || echo "RESTOREPROOF paywall-button MISSING"
+tap_text "Restore Purchases" || true
+sleep 8
+shot 03c_paywall_restore_result; dump 03c
+grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-03c.xml" && echo "RESTOREPROOF paywall-tap-responded OK" || echo "RESTOREPROOF paywall-tap-responded MISSING"
+sleep 6
 tap_text "Not now" || tap_text "Close" || true
 sleep 5
 shot 04_discount_offer; dump 04
 adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*35/100)) 400; sleep 2
 shot 04b_discount_buttons; dump 04b
+grep -q "Restore Purchases" "$OUT/ui-04b.xml" && echo "RESTOREPROOF discount-button OK" || echo "RESTOREPROOF discount-button MISSING"
+tap_text "Restore Purchases" || true
+sleep 8
+shot 04c_discount_restore_result; dump 04c
+grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-04c.xml" && echo "RESTOREPROOF discount-tap-responded OK" || echo "RESTOREPROOF discount-tap-responded MISSING"
+sleep 6
 tap_text "Continue with the free lessons" || tap_text "Close" || true
 sleep 4
 shot 05_home_free; dump 05
@@ -161,6 +177,14 @@ shot 17_after_interstitial; dump 17
 # --- Settings + Arabic UI (Latin digits) ---
 tap_text "Settings" || true; sleep 3
 shot 18_settings; dump 18
+# Restore Purchases is the first card in Settings: visible and tappable.
+grep -q "Restore Purchases" "$OUT/ui-18.xml" && echo "RESTOREPROOF settings-button OK" || echo "RESTOREPROOF settings-button MISSING"
+tap_text "Restore Purchases" || true
+sleep 8
+shot 18b_settings_restore_result; dump 18b
+grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-18b.xml" && echo "RESTOREPROOF settings-tap-responded OK" || echo "RESTOREPROOF settings-tap-responded MISSING"
+sleep 6
+adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
 tap_text "Language" || true; sleep 2
 tap_text "العربية" || true; sleep 4
 tap_text "الآن" || true; sleep 3
@@ -280,6 +304,34 @@ for i in 1 2; do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/1
 shot 45_settings_contact_ar; dump 45
 adb shell settings put system font_scale 1.0 || true
 
+# --- Double-press back to exit on home + repeated launches ---
+# Back from Settings tab returns home first.
+adb shell input keyevent KEYCODE_BACK; sleep 3
+shot 46_back_to_home; dump 46
+# First back on home: notice shown, app stays.
+adb shell input keyevent KEYCODE_BACK; sleep 1
+shot 47_back_first_notice; dump 47
+grep -q "Press back again to exit" "$OUT/ui-47.xml" && echo "BACKPROOF first-press-notice OK" || echo "BACKPROOF first-press-notice MISSING"
+PID1=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+echo "BACKPROOF pid after first back: ${PID1:-DEAD}"
+sleep 3
+# Two quick backs inside the 2s window: second one exits.
+adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input keyevent KEYCODE_BACK; sleep 3
+shot 48_back_second_exited; dump 48
+PID2=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+echo "BACKPROOF pid after second back: ${PID2:-EXITED}"
+if [ -n "$PID1" ] && [ -z "$PID2" ]; then echo "BACKPROOF double-press-exit OK"; else echo "BACKPROOF double-press-exit MISSING"; fi
+# Repeated launches: no crash, app comes back every time.
+for i in 1 2 3; do
+  adb shell am force-stop "$PKG" || true; sleep 2
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+  sleep 8
+  PIDI=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
+  echo "LAUNCHPROOF launch $i pid: ${PIDI:-DEAD}"
+  shot "49_relaunch_$i"; dump "49_$i"
+done
+
 PID=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)
 echo "PID after walk: ${PID:-DEAD}"
 adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
@@ -306,6 +358,12 @@ grep -q "اختر 5 أشياء تراها" "$OUT/ui-38.xml" || { echo "MISSING g
 grep -q "اختر 4 أشياء تسمعها" "$OUT/ui-39.xml" || { echo "MISSING grounding hear ar"; fail=1; }
 grep -q "Email support" "$OUT/ui-35.xml" || { echo "MISSING english email contact"; fail=1; }
 grep -q "تواصل معنا على واتساب" "$OUT/ui-45.xml" || { echo "MISSING arabic whatsapp contact"; fail=1; }
+grep -q "Restore Purchases" "$OUT/ui-03b.xml" || { echo "MISSING restore button paywall"; fail=1; }
+grep -q "Restore Purchases" "$OUT/ui-04b.xml" || { echo "MISSING restore button discount"; fail=1; }
+grep -q "Restore Purchases" "$OUT/ui-18.xml" || { echo "MISSING restore button settings"; fail=1; }
+grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-03c.xml" || { echo "MISSING restore result paywall"; fail=1; }
+grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-18b.xml" || { echo "MISSING restore result settings"; fail=1; }
+grep -q "Press back again to exit" "$OUT/ui-47.xml" || { echo "MISSING double-back notice"; fail=1; }
 for pat in "banner loaded" "native loaded" "rewarded loaded" "interstitial showing" "appOpen showing"; do
   grep -q "AdsInit: $pat" "$OUT/logcat.txt" || { echo "ADPROOF MISSING $pat"; fail=1; }
 done

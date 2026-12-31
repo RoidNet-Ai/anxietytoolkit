@@ -62,6 +62,9 @@ class BillingConfig {
       productId == lifetimeDiscount ? lifetimeDiscountApple : null;
 }
 
+/// What a user-tapped restore found, so the UI can say it in plain words.
+enum RestoreOutcome { restored, none, error }
+
 class BillingState {
   const BillingState({
     this.configured = false,
@@ -206,16 +209,28 @@ class BillingNotifier extends Notifier<BillingState> {
     }
   }
 
-  Future<bool> restore() async {
-    if (!state.configured) return false;
+  /// Restores a previous purchase. Called ONLY from the explicit
+  /// "Restore Purchases" button (Settings and the paywall); never
+  /// automatically at launch (Apple Guideline 3.1.1).
+  Future<RestoreOutcome> restore() async {
     state = state.copyWith(loading: true, clearError: true);
     try {
+      if (!state.configured) {
+        await _init();
+      }
+      if (!state.configured) {
+        state = state.copyWith(loading: false, error: 'restore');
+        return RestoreOutcome.error;
+      }
       _apply(await Purchases.restorePurchases());
       state = state.copyWith(loading: false);
-      return state.pro;
+      return state.pro ? RestoreOutcome.restored : RestoreOutcome.none;
     } on PlatformException {
       state = state.copyWith(loading: false, error: 'restore');
-      return false;
+      return RestoreOutcome.error;
+    } catch (_) {
+      state = state.copyWith(loading: false, error: 'restore');
+      return RestoreOutcome.error;
     }
   }
 }

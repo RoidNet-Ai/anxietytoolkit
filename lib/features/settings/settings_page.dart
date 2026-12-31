@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/billing/restore_purchases_button.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
@@ -50,6 +51,23 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
+          // Distinct Restore Purchases button (Guideline 3.1.1): first
+          // card in Settings, restores only when tapped.
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(context.tr('restorePurchasesHint'),
+                      style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: 10),
+                  const RestorePurchasesButton(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             child: Column(
               children: [

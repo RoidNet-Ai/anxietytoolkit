@@ -178,10 +178,10 @@ if MODE == "apply" and cur:
         s, r = asc("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions",
           "id": vid, "attributes": {"copyright": "2026 RoidNet"}}})
         out["applied"].append({"copyright": s})
-    if cur.get("releaseType") != "MANUAL":
+    if cur.get("releaseType") != "AFTER_APPROVAL":
         s, r = asc("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions",
-          "id": vid, "attributes": {"releaseType": "MANUAL"}}})
-        out["applied"].append({"releaseTypeManual": s, "was": cur.get("releaseType")})
+          "id": vid, "attributes": {"releaseType": "AFTER_APPROVAL"}}})
+        out["applied"].append({"releaseTypeAfterApproval": s, "was": cur.get("releaseType")})
     if out["apple"]["app"].get("contentRightsDeclaration") is None:
         s, r = asc("PATCH", f"/v1/apps/{APP_ID}", {"data": {"type": "apps", "id": APP_ID,
           "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})

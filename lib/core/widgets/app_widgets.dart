@@ -160,7 +160,7 @@ class PageHeader extends StatelessWidget {
         ],
         // A single Arabic word has no space to wrap at, so when it does not fit
         // the line Flutter breaks it between letters, and the joined glyphs
-        // make «الإعدادات» read as «الاعداد» plus a stray «ت». Scale down
+        // make «الإعدادات» read as «الأعداد» plus a stray «ت». Scale down
         // instead: the word stays whole, and the scale only applies where it
         // would otherwise have broken.
         FittedBox(

@@ -260,7 +260,15 @@ class Strings {
       'paywallBullet2': 'Every practice and every tool stays free',
       'paywallBullet3': 'Remove all ads',
       'paywallCta': 'Unlock once',
-      'paywallRestore': 'Restore a purchase',
+      'paywallRestore': 'Restore Purchases',
+      'restorePurchases': 'Restore Purchases',
+      'restorePurchasesHint':
+          'Already paid on this store account? Tap to bring your purchase back.',
+      'restoreSuccess': 'Your purchase is back. Pro is open now.',
+      'restoreNone':
+          'No previous purchase was found for this store account.',
+      'restoreError':
+          'Restore did not finish. Check your connection and try again.',
       'paywallLater': 'Not now',
       'paywallLoading': 'Loading the store...',
       'paywallError':
@@ -483,7 +491,13 @@ class Strings {
       'paywallBullet2': 'كل تمرين وكل أداة تبقى مجانية',
       'paywallBullet3': 'إزالة كل الإعلانات',
       'paywallCta': 'افتح مرة واحدة',
-      'paywallRestore': 'استعادة عملية شراء',
+      'paywallRestore': 'استعادة المشتريات',
+      'restorePurchases': 'استعادة المشتريات',
+      'restorePurchasesHint':
+          'هل دفعت من قبل بهذا الحساب في المتجر؟ اضغط لاسترجاع شرائك.',
+      'restoreSuccess': 'تمت استعادة شرائك. النسخة الكاملة مفتوحة الآن.',
+      'restoreNone': 'لم نجد أي شراء سابق لهذا الحساب في المتجر.',
+      'restoreError': 'لم تكتمل الاستعادة. تحقق من الاتصال وحاول مرة أخرى.',
       'paywallLater': 'ليس الآن',
       'paywallLoading': 'جارٍ تحميل المتجر...',
       'paywallError': 'المتجر غير متاح الآن. كل التمارين تعمل كما هي.',
