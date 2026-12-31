@@ -193,6 +193,11 @@ def apple_state():
             if pt["id"] in pp_ids:
                 usa = attrs(pt).get("customerPrice")
                 break
+        if usa is None and base_terr == "USA":
+            for ip in entry.get("includedPricePoints", []):
+                if ip["id"] in pp_ids:
+                    usa = ip["customerPrice"]
+                    break
         if usa is None and pp_ids:
             # Fallback: read the price point directly.
             for pp in pp_ids:
@@ -329,15 +334,24 @@ def revenuecat_state():
             entries = []
             for i in r.json().get("items", []):
                 detail = None
-                r2 = requests.get(
-                    f"{rb}/projects/{pid}/offerings/{off['id']}"
-                    f"/packages/{i['id']}",
-                    headers=rh, timeout=60)
-                if r2.status_code == 200:
-                    detail = r2.json()
+                probes = {}
+                for label, url in (
+                    ("packageProducts",
+                     f"{rb}/projects/{pid}/packages/{i['id']}/products"),
+                    ("offeringExpand",
+                     f"{rb}/projects/{pid}/offerings/{off['id']}"
+                     "?expand=packages.product"),
+                    ("packagesExpand",
+                     f"{rb}/projects/{pid}/offerings/{off['id']}/packages"
+                     "?expand=product"),
+                ):
+                    r2 = requests.get(url, headers=rh, timeout=60)
+                    probes[label] = r2.status_code
+                    if r2.status_code == 200 and detail is None:
+                        detail = {label: r2.json()}
                 entries.append({"lookup_key": i.get("lookup_key"),
                                 "id": i.get("id"),
-                                "detailStatus": r2.status_code,
+                                "probes": probes,
                                 "detail": detail})
             pkgs[off.get("lookup_key")] = entries
     out["revenuecat"]["offeringPackages"] = pkgs
