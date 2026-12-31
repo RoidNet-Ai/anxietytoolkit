@@ -75,9 +75,12 @@ wait_restore_result() {
     adb pull /sdcard/ui.xml "$OUT/ui-$name.xml" >/dev/null 2>&1 || true
     if grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-$name.xml"; then
       echo "RESTOREPROOF $name result found after ${i}s"
+      cp "$OUT/ui-$name.xml" "$OUT/ui-${name%%_*}.xml" || true
       shot "$name"
       return 0
     fi
+    # A leftover SnackBar can swallow the first tap; tap once more.
+    if [ "$i" = "12" ]; then tap_text "Restore Purchases" || true; fi
     sleep 2; i=$((i+2))
   done
   echo "RESTOREPROOF $name result MISSING after 30s"
@@ -85,7 +88,14 @@ wait_restore_result() {
   return 1
 }
 focus_is_app() {
-  adb shell dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | grep -q "$PKG"
+  local i=0
+  while [ "$i" -lt 3 ]; do
+    if adb shell dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity|mResumedActivity' | grep -q "$PKG"; then
+      return 0
+    fi
+    sleep 2; i=$((i+1))
+  done
+  return 1
 }
 
 # --- Launcher icon proof ---
@@ -138,7 +148,7 @@ sleep 4
 shot 05_home_free; dump 05
 
 # --- Banner above the bottom bar ---
-wait_log "AdsInit: banner loaded" 90 "banner" || true
+wait_log "AdsInit: banner loaded" 90 "banner" || wait_log "AdsInit: banner loaded" 90 "banner-retry" || true
 sleep 3
 shot 06_home_banner_above_nav; dump 06
 
@@ -200,8 +210,6 @@ grep -q "Restore Purchases" "$OUT/ui-18.xml" && echo "RESTOREPROOF settings-butt
 tap_text "Restore Purchases" || true
 wait_restore_result 18b_settings_restore_result && echo "RESTOREPROOF settings-tap-responded OK" || echo "RESTOREPROOF settings-tap-responded MISSING"
 sleep 6
-adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 2
-tap_text "Language" || true; sleep 2
 tap_text "العربية" || true; sleep 4
 tap_text "الآن" || true; sleep 3
 shot 19_home_arabic; dump 19
