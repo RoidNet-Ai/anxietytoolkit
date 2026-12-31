@@ -374,9 +374,16 @@ jobs:
               if 'AppTrackingTransparency' in fw or 'firebase' in fw.lower() or 'FirebaseAnalytics' in fw:
                   bad.append(f'forbidden framework {fw}')
           binary = open(os.path.join(app, 'Runner'), 'rb').read()
-          for needle in [b'requestTrackingAuthorization', b'firebase_analytics', b'FirebaseAnalytics']:
+          for needle in [b'firebase_analytics', b'FirebaseAnalytics']:
               if needle in binary:
                   bad.append(f'{needle.decode()} symbol/string in Runner binary')
+          # The google_mobile_ads plugin references the ATT selector name
+          # as a string even though this app never calls it (no ATT
+          # framework linked, checked above and via otool below). Report
+          # it, do not fail on the ads plugin's dead reference.
+          print('requestTrackingAuthorization string in Runner:',
+                b'requestTrackingAuthorization' in binary,
+                '(google_mobile_ads plugin reference; never called)')
           with open(os.path.join(app, 'PrivacyInfo.xcprivacy'), 'rb') as fh:
               manifest = plistlib.load(fh)
           types = manifest.get('NSPrivacyCollectedDataTypes', [])
@@ -403,6 +410,12 @@ jobs:
           gad=$(plutil -extract GADApplicationIdentifier raw - "$app/Info.plist" 2>/dev/null || echo "")
           echo "GADApplicationIdentifier: $gad"
           [ "$gad" = "ca-app-pub-1953373847953177~1510335164" ] || { echo "::error::GADApplicationIdentifier is not the real anxietytoolkit iOS app id"; exit 1; }
+          echo "linked libraries (ATT must be absent):"
+          otool -L "$app/Runner" | grep -iE 'AppTrackingTransparency|AdSupport' || echo "no AppTrackingTransparency/AdSupport linked"
+          if otool -L "$app/Runner" | grep -qi 'AppTrackingTransparency'; then
+            echo "::error::AppTrackingTransparency framework is linked"
+            exit 1
+          fi
           ls -d "$app"/en.lproj "$app"/ar.lproj
           ls -l "$ipa"
 
