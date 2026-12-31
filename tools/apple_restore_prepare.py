@@ -177,6 +177,7 @@ def apple_state():
                                      attrs(ppd.get("data", {})))
                     break
         entry["usaPrice"] = str(usa) if usa is not None else None
+        short = (a.get("productId") or "").replace(PKG + ".", "")
         entry["shortId"] = short
         entry["expectedUsd"] = EXPECT["apple"].get(short)
         entry["priceMatches"] = (
