@@ -86,7 +86,12 @@ void main() {
           reason: '${f.path} must not declare tracking (no ATT)');
     }
     final pubspec = _read('pubspec.yaml');
-    expect(pubspec, isNot(contains('firebase_analytics')));
-    expect(pubspec, isNot(contains('app_tracking_transparency')));
+    // Dependency lines only; a comment naming the banned package is fine.
+    expect(pubspec,
+        isNot(contains(RegExp(r'^\s+firebase_analytics:', multiLine: true))));
+    expect(
+        pubspec,
+        isNot(contains(
+            RegExp(r'^\s+app_tracking_transparency:', multiLine: true))));
   });
 }

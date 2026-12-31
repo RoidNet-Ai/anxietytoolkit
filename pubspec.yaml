@@ -20,7 +20,8 @@ dependencies:
   package_info_plus: ^10.2.2
   in_app_review: ^2.0.12
   google_mobile_ads: ^9.2.0
-  app_tracking_transparency: ^2.0.7
+  # No app_tracking_transparency: this app never tracks (no ATT prompt,
+  # non-personalized ads only), so the plugin must not link into the IPA.
   flutter_localizations:
     sdk: flutter
 
