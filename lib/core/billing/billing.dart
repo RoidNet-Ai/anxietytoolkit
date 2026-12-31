@@ -218,7 +218,9 @@ class BillingNotifier extends Notifier<BillingState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       if (!state.configured) {
-        await _init();
+        // Never leave the button spinning: init gets 10 seconds.
+        await _init().timeout(const Duration(seconds: 10),
+            onTimeout: () {});
       }
       if (!state.configured) {
         state = state.copyWith(loading: false, error: 'restore');

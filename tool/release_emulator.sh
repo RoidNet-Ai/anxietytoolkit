@@ -80,7 +80,7 @@ wait_restore_result() {
       return 0
     fi
     # A leftover SnackBar can swallow the first tap; tap once more.
-    if [ "$i" = "12" ]; then tap_text "Restore Purchases" || true; fi
+    if [ "$i" = "12" ] || [ "$i" = "30" ]; then tap_text "Restore Purchases" || true; fi
     sleep 2; i=$((i+2))
   done
   echo "RESTOREPROOF $name result MISSING after 50s"
