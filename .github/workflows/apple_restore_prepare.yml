@@ -25,7 +25,7 @@ jobs:
     env:
       ASC_KEY_ID: XNCL6YSP92
       ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
-      NEW_BUILD: '10'
+      NEW_BUILD: '11'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

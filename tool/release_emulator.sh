@@ -70,7 +70,7 @@ close_ad() {
 # 5s, so a fixed sleep misses it). Copies the winning dump to ui-$1.xml.
 wait_restore_result() {
   local name="$1" i=0
-  while [ "$i" -lt 30 ]; do
+  while [ "$i" -lt 50 ]; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml "$OUT/ui-$name.xml" >/dev/null 2>&1 || true
     if grep -qE "No previous purchase|Your purchase is back|Restore did not finish" "$OUT/ui-$name.xml"; then
@@ -83,7 +83,7 @@ wait_restore_result() {
     if [ "$i" = "12" ]; then tap_text "Restore Purchases" || true; fi
     sleep 2; i=$((i+2))
   done
-  echo "RESTOREPROOF $name result MISSING after 30s"
+  echo "RESTOREPROOF $name result MISSING after 50s"
   shot "$name"
   return 1
 }
