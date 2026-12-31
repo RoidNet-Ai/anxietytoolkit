@@ -133,8 +133,13 @@ def apple_state():
                  "type": a.get("inAppPurchaseType")}
         s2, sched = asc(
             "GET",
-            f"/v1/inAppPurchases/{d['id']}/iapPriceSchedule"
+            f"/v2/inAppPurchases/{d['id']}/iapPriceSchedule"
             "?include=manualPrices,automaticPrices,baseTerritory")
+        if s2 >= 300:
+            s2, sched = asc(
+                "GET",
+                f"/v1/inAppPurchases/{d['id']}/iapPriceSchedule"
+                "?include=manualPrices,automaticPrices,baseTerritory")
         incl = sched.get("included") or []
         prices = [attrs(i) for i in incl if i["type"] == "inAppPurchasePrices"]
         entry["priceScheduleStatus"] = s2
@@ -148,10 +153,14 @@ def apple_state():
             terr = ((rel.get("territory") or {}).get("data") or {}).get("id")
             pp = ((rel.get("inAppPurchasePricePoint") or {}).get("data")
                   or {}).get("id")
-            if terr in (None, "USA") and pp:
-                s3, ppd = asc("GET", f"/v1/inAppPurchasePricePoints/{pp}")
-                usa = attrs(ppd.get("data", {})).get("customerPrice")
-                if terr == "USA":
+            if pp:
+                s3, ppd = asc(
+                    "GET",
+                    f"/v1/inAppPurchasePricePoints/{pp}?include=territory")
+                pp_terr = (((ppd.get("data", {}).get("relationships") or {})
+                            .get("territory") or {}).get("data") or {}).get("id")
+                if terr == "USA" or pp_terr == "USA":
+                    usa = attrs(ppd.get("data", {})).get("customerPrice")
                     break
         entry["usaPrice"] = str(usa) if usa is not None else None
         short = (a.get("productId") or "").replace(PKG + ".", "")
@@ -280,8 +289,8 @@ def revenuecat_state():
         if r.status_code == 200:
             pkgs[off.get("lookup_key")] = [
                 {"lookup_key": i.get("lookup_key"),
-                 "product_id": (i.get("product") or {}).get("id")
-                 if isinstance(i.get("product"), dict) else i.get("product_id")}
+                 "products": i.get("products"),
+                 "product": i.get("product")}
                 for i in r.json().get("items", [])]
     out["revenuecat"]["offeringPackages"] = pkgs
 
