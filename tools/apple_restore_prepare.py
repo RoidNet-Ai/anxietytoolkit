@@ -156,6 +156,31 @@ def apple_state():
                   or {}).get("id")
             if pp:
                 pp_ids.append(pp)
+        if not pp_ids:
+            sched_id = (sched.get("data") or {}).get("id")
+            entry["scheduleId"] = sched_id
+            if sched_id:
+                for kind in ("manualPrices", "automaticPrices"):
+                    s5, mp = asc(
+                        "GET",
+                        f"/v1/inAppPurchasePriceSchedules/{sched_id}/{kind}"
+                        "?include=inAppPurchasePricePoint,territory&limit=200")
+                    entry[kind + "Status"] = s5
+                    for i in mp.get("data", []):
+                        rel = i.get("relationships") or {}
+                        terr = ((rel.get("territory") or {}).get("data")
+                                or {}).get("id")
+                        pp = ((rel.get("inAppPurchasePricePoint") or {})
+                              .get("data") or {}).get("id")
+                        if pp and terr in (None, "USA"):
+                            pp_ids.append(pp)
+                    for i in mp.get("included", []):
+                        if i["type"] == "inAppPurchasePricePoints":
+                            entry.setdefault("includedPricePoints", []).append(
+                                {"id": i["id"],
+                                 "customerPrice": attrs(i).get("customerPrice")})
+                    if pp_ids:
+                        break
         entry["pricePointIds"] = pp_ids[:5]
         # Match the schedule's price point against USA price points.
         usa = None
@@ -301,12 +326,20 @@ def revenuecat_state():
             f"{rb}/projects/{pid}/offerings/{off['id']}/packages?limit=100",
             headers=rh, timeout=60)
         if r.status_code == 200:
-            pkgs[off.get("lookup_key")] = [
-                {"lookup_key": i.get("lookup_key"),
-                 "keys": sorted(i.keys()),
-                 "raw": {k: v for k, v in i.items()
-                         if k not in ("created_at", "updated_at")}}
-                for i in r.json().get("items", [])]
+            entries = []
+            for i in r.json().get("items", []):
+                detail = None
+                r2 = requests.get(
+                    f"{rb}/projects/{pid}/offerings/{off['id']}"
+                    f"/packages/{i['id']}",
+                    headers=rh, timeout=60)
+                if r2.status_code == 200:
+                    detail = r2.json()
+                entries.append({"lookup_key": i.get("lookup_key"),
+                                "id": i.get("id"),
+                                "detailStatus": r2.status_code,
+                                "detail": detail})
+            pkgs[off.get("lookup_key")] = entries
     out["revenuecat"]["offeringPackages"] = pkgs
 
 
