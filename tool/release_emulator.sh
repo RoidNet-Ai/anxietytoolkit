@@ -77,6 +77,8 @@ wait_restore_result() {
       echo "RESTOREPROOF $name result found after ${i}s"
       cp "$OUT/ui-$name.xml" "$OUT/ui-${name%%_*}.xml" || true
       shot "$name"
+      tap_text "OK" || true
+      sleep 2
       return 0
     fi
     # A leftover SnackBar can swallow the first tap; tap once more.

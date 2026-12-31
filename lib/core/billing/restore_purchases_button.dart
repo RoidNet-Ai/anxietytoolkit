@@ -36,8 +36,20 @@ class _RestorePurchasesButtonState
       RestoreOutcome.none => context.tr('restoreNone'),
       RestoreOutcome.error => context.tr('restoreError'),
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 5)),
+    // A dialog, not a passing SnackBar: the result stays on screen
+    // until the user taps OK, so nobody can miss what happened.
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('restorePurchases')),
+        content: Text(message),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(ctx.tr('ok')),
+          ),
+        ],
+      ),
     );
     if (outcome == RestoreOutcome.restored) widget.onRestored?.call();
   }
