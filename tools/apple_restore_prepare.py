@@ -141,29 +141,42 @@ def apple_state():
                 f"/v1/inAppPurchases/{d['id']}/iapPriceSchedule"
                 "?include=manualPrices,automaticPrices,baseTerritory")
         incl = sched.get("included") or []
-        prices = [attrs(i) for i in incl if i["type"] == "inAppPurchasePrices"]
+        prices = [i for i in incl if i["type"] == "inAppPurchasePrices"]
         entry["priceScheduleStatus"] = s2
         entry["priceCount"] = len(prices)
-        # Resolve the USA manual price point amount.
-        usa = None
+        base_terr = None
         for i in incl:
-            if i["type"] != "inAppPurchasePrices":
-                continue
-            rel = (i.get("relationships") or {})
-            terr = ((rel.get("territory") or {}).get("data") or {}).get("id")
+            if i["type"] == "territories":
+                base_terr = i["id"]
+        entry["baseTerritory"] = base_terr
+        pp_ids = []
+        for i in prices:
+            rel = i.get("relationships") or {}
             pp = ((rel.get("inAppPurchasePricePoint") or {}).get("data")
                   or {}).get("id")
             if pp:
-                s3, ppd = asc(
-                    "GET",
-                    f"/v1/inAppPurchasePricePoints/{pp}?include=territory")
-                pp_terr = (((ppd.get("data", {}).get("relationships") or {})
-                            .get("territory") or {}).get("data") or {}).get("id")
-                if terr == "USA" or pp_terr == "USA":
-                    usa = attrs(ppd.get("data", {})).get("customerPrice")
+                pp_ids.append(pp)
+        entry["pricePointIds"] = pp_ids[:5]
+        # Match the schedule's price point against USA price points.
+        usa = None
+        s3, pts = asc(
+            "GET",
+            f"/v2/inAppPurchases/{d['id']}/pricePoints"
+            "?filter[territory]=USA&limit=200")
+        entry["usaPricePointsStatus"] = s3
+        for pt in pts.get("data", []):
+            if pt["id"] in pp_ids:
+                usa = attrs(pt).get("customerPrice")
+                break
+        if usa is None and pp_ids:
+            # Fallback: read the price point directly.
+            for pp in pp_ids:
+                s4, ppd = asc("GET", f"/v1/inAppPurchasePricePoints/{pp}")
+                if s4 < 300:
+                    entry.setdefault("pricePointSample",
+                                     attrs(ppd.get("data", {})))
                     break
         entry["usaPrice"] = str(usa) if usa is not None else None
-        short = (a.get("productId") or "").replace(PKG + ".", "")
         entry["shortId"] = short
         entry["expectedUsd"] = EXPECT["apple"].get(short)
         entry["priceMatches"] = (
@@ -289,8 +302,9 @@ def revenuecat_state():
         if r.status_code == 200:
             pkgs[off.get("lookup_key")] = [
                 {"lookup_key": i.get("lookup_key"),
-                 "products": i.get("products"),
-                 "product": i.get("product")}
+                 "keys": sorted(i.keys()),
+                 "raw": {k: v for k, v in i.items()
+                         if k not in ("created_at", "updated_at")}}
                 for i in r.json().get("items", [])]
     out["revenuecat"]["offeringPackages"] = pkgs
 
