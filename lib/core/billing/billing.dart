@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,7 +224,8 @@ class BillingNotifier extends Notifier<BillingState> {
         state = state.copyWith(loading: false, error: 'restore');
         return RestoreOutcome.error;
       }
-      _apply(await Purchases.restorePurchases());
+      _apply(await Purchases.restorePurchases()
+          .timeout(const Duration(seconds: 20)));
       state = state.copyWith(loading: false);
       return state.pro ? RestoreOutcome.restored : RestoreOutcome.none;
     } on PlatformException {
