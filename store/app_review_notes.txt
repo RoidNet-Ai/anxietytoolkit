@@ -30,8 +30,16 @@ be opened one at a time by watching a rewarded ad. Pro unlocks the
 remaining 56 lessons and removes all ads.
 To see the paywall, tap a locked lesson or the Pro entry in Settings.
 Closing the first paywall shows a discount offer with its own real
-product and price; closing that returns home. Restore Purchase is on the
-paywall and in Settings.
+product and price; closing that returns home.
+RESTORE PURCHASES (Guideline 3.1.1): a distinct outlined button labeled
+"Restore Purchases" (Arabic: استعادة المشتريات) is shown in two places:
+(1) Settings, as the first card at the top of the Settings tab, and
+(2) on the paywall screen and on the discount-offer screen, below the
+price button. Restore starts only when the user taps that button; the
+app never restores automatically at launch. After a tap the app says
+the result in plain words: the purchase is back and Pro is open, or no
+previous purchase was found for this store account, or restore did not
+finish and can be retried.
 
 IN-APP PURCHASES (both unlock the same Pro entitlement, no subscription)
 - com.roidnet.anxietytoolkit.pro_lifetime - non-consumable, USD 29.99.
@@ -63,4 +71,4 @@ REGIONAL DIFFERENCES AND DISTINCTNESS
 The same content and features in every territory and both languages; only
 store prices vary. This app is distinct from our other apps: its own
 panic-and-worry CBT content, bell icon, plum-and-apricot identity and
-practice-first home screen. Release is manual after approval.
+practice-first home screen. Release is automatic after approval.

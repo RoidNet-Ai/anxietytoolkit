@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/art/illustration.dart';
 import '../../core/billing/billing.dart';
+import '../../core/billing/restore_purchases_button.dart';
 import '../../core/data/lessons.dart';
 import '../../core/l10n/strings.dart';
 
@@ -149,17 +150,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                 ),
               ),
             const SizedBox(height: 10),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      await ref.read(billingProvider.notifier).restore();
-                      if (context.mounted &&
-                          ref.read(billingProvider).pro) {
-                        context.go('/home');
-                      }
-                    },
-              child: Text(context.tr('paywallRestore')),
+            // Distinct Restore Purchases button (Guideline 3.1.1), on the
+            // first paywall and on the discount offer alike. It restores
+            // only when tapped and says the result in plain words.
+            RestorePurchasesButton(
+              onRestored: () {
+                if (context.mounted) context.go('/home');
+              },
             ),
             TextButton(
               onPressed: _close,

@@ -355,6 +355,51 @@ jobs:
           fi
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::PrivacyInfo.xcprivacy missing from bundle"; exit 1; }
           echo "PrivacyInfo.xcprivacy present in bundle"
+          # No-tracking proof on the exact IPA (owner rule): no ATT, no
+          # NSUserTrackingUsageDescription in Info.plist or any locale,
+          # PrivacyInfo = 9 types, all Not Linked, Tracking No,
+          # NSPrivacyTracking false, empty domains, no firebase_analytics.
+          python3 - "$app" <<'PYEOF'
+          import glob, os, plistlib, sys
+          app = sys.argv[1]
+          bad = []
+          for f in [os.path.join(app, 'Info.plist')] + glob.glob(os.path.join(app, '*.lproj', 'InfoPlist.strings')):
+              data = open(f, 'rb').read()
+              if b'NSUserTrackingUsageDescription' in data:
+                  bad.append(f'NSUserTrackingUsageDescription in {f}')
+              print('checked', f)
+          frameworks = os.listdir(os.path.join(app, 'Frameworks')) if os.path.isdir(os.path.join(app, 'Frameworks')) else []
+          print('frameworks:', sorted(frameworks))
+          for fw in frameworks:
+              if 'AppTrackingTransparency' in fw or 'firebase' in fw.lower() or 'FirebaseAnalytics' in fw:
+                  bad.append(f'forbidden framework {fw}')
+          binary = open(os.path.join(app, 'Runner'), 'rb').read()
+          for needle in [b'requestTrackingAuthorization', b'firebase_analytics', b'FirebaseAnalytics']:
+              if needle in binary:
+                  bad.append(f'{needle.decode()} symbol/string in Runner binary')
+          with open(os.path.join(app, 'PrivacyInfo.xcprivacy'), 'rb') as fh:
+              manifest = plistlib.load(fh)
+          types = manifest.get('NSPrivacyCollectedDataTypes', [])
+          print('PrivacyInfo tracking:', manifest.get('NSPrivacyTracking'),
+                'domains:', manifest.get('NSPrivacyTrackingDomains'),
+                'types:', len(types))
+          for t in types:
+              print(' type', t.get('NSPrivacyCollectedDataType'),
+                    'linked', t.get('NSPrivacyCollectedDataTypeLinked'),
+                    'tracking', t.get('NSPrivacyCollectedDataTypeTracking'))
+              if t.get('NSPrivacyCollectedDataTypeLinked') or t.get('NSPrivacyCollectedDataTypeTracking'):
+                  bad.append(f"linked/tracking type {t.get('NSPrivacyCollectedDataType')}")
+          if manifest.get('NSPrivacyTracking') is not False:
+              bad.append('NSPrivacyTracking is not false')
+          if manifest.get('NSPrivacyTrackingDomains'):
+              bad.append('tracking domains not empty')
+          if len(types) != 9:
+              bad.append(f'PrivacyInfo has {len(types)} types, expected 9')
+          if bad:
+              print('::error::IPA privacy proof failed: ' + '; '.join(bad))
+              sys.exit(1)
+          print('IPA PRIVACY PROOF OK: no ATT, no tracking description, 9 types Not Linked Tracking No, no firebase_analytics')
+          PYEOF
           gad=$(plutil -extract GADApplicationIdentifier raw - "$app/Info.plist" 2>/dev/null || echo "")
           echo "GADApplicationIdentifier: $gad"
           [ "$gad" = "ca-app-pub-1953373847953177~1510335164" ] || { echo "::error::GADApplicationIdentifier is not the real anxietytoolkit iOS app id"; exit 1; }
